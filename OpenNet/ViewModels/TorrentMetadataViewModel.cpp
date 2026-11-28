@@ -674,8 +674,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 		}
 
 		// Update folder sizes (sum of children)
-		std::function<int64_t(winrt::OpenNet::ViewModels::TorrentFileNodeViewModel const&)> calculateFolderSize;
-		calculateFolderSize = [&calculateFolderSize](winrt::OpenNet::ViewModels::TorrentFileNodeViewModel const& node) -> int64_t
+		auto calculateFolderSize = [](auto const& recurse, winrt::OpenNet::ViewModels::TorrentFileNodeViewModel const& node) -> int64_t
 		{
 			if (!node.IsFolder())
 			{
@@ -686,7 +685,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 			auto children = node.Children();
 			for (uint32_t i = 0; i < children.Size(); ++i)
 			{
-				totalSize += calculateFolderSize(children.GetAt(i));
+				totalSize += recurse(recurse, children.GetAt(i));
 			}
 
 			auto impl = node.as<TorrentFileNodeViewModel>();
@@ -698,7 +697,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 
 		for (uint32_t i = 0; i < m_fileTree.Size(); ++i)
 		{
-			calculateFolderSize(m_fileTree.GetAt(i));
+			calculateFolderSize(calculateFolderSize, m_fileTree.GetAt(i));
 		}
 	}
 }

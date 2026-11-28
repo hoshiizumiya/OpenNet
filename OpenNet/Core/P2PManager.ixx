@@ -108,6 +108,8 @@ export namespace OpenNet::Core
 		using FinishedCb = std::function<void(const std::string&, const std::string&)>;
 		using ErrorCb = std::function<void(const std::string&)>;
 
+		// Callbacks run on engine threads. An invocation already in flight can
+		// finish after its registration is cleared or replaced.
 		std::uint64_t SetTaskCallbacks(ProgressCb progress, FinishedCb finished, ErrorCb error);
 		void ClearTaskCallbacks(std::uint64_t registration);
 
@@ -125,6 +127,13 @@ export namespace OpenNet::Core
 
 		void WireCoreCallbacks();
 		winrt::fire_and_forget ProbePortAfterStartupAsync();
+		struct TaskCallbacks
+		{
+			ProgressCb progress;
+			FinishedCb finished;
+			ErrorCb error;
+		};
+		std::shared_ptr<TaskCallbacks const> GetTaskCallbacks();
 
 		std::unique_ptr<::OpenNet::Core::Torrent::LibtorrentHandle> m_torrentCore;
 		std::unique_ptr<::OpenNet::Core::Torrent::TorrentStateManager> m_stateManager;
@@ -138,9 +147,7 @@ export namespace OpenNet::Core
 		std::atomic<bool> m_isTorrentCoreInitialized{ false };
 
 		std::mutex m_cbMutex;
-		ProgressCb m_progressCb;
+		std::shared_ptr<TaskCallbacks const> m_taskCallbacks;
 		std::uint64_t m_taskCallbackRegistration{};
-		FinishedCb m_finishedCb;
-		ErrorCb m_errorCb;
 	};
 }

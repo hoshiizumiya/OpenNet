@@ -44,7 +44,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 			if (auto self = weak.get())
 			{
 				self->UpdateSortHeaders();
-				self->m_forcePeerRefresh.store(true, std::memory_order_relaxed);
+				self->m_forcePeerRefresh = true;
 				self->RefreshPeerList();
 			}
 		});
@@ -54,7 +54,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		{
 			if (!m_memoryVisit) m_memoryVisit = ::OpenNet::Helpers::PageMemoryDiagnostics::Begin("Peers");
 			::OpenNet::Helpers::PageMemoryDiagnostics::WatchTree(m_memoryVisit, *this);
-			m_isActive.store(true, std::memory_order_release);
+			m_isActive = true;
 			RestoreColumn(ColPeerIP(), "Peers.IP");
 			RestoreColumn(ColPeerLocation(), "Peers.Location");
 			RestoreColumn(ColPeerProgress(), "Peers.Progress");
@@ -84,8 +84,8 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 				for (auto const& peer : group.Children()) ::OpenNet::Helpers::PageMemoryDiagnostics::Watch(m_memoryVisit, peer);
 			}
 			::OpenNet::Helpers::PageMemoryDiagnostics::Retire(std::exchange(m_memoryVisit, 0), DispatcherQueue());
-			m_isActive.store(false, std::memory_order_release);
-			m_refreshGeneration.fetch_add(1, std::memory_order_relaxed);
+			m_isActive = false;
+			++m_refreshGeneration;
 			SavePeerGroupExpansionState();
 			Unsubscribe();
 			SaveColumnWidth("Peers.IP", ColPeerIP());
@@ -143,7 +143,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 	void TaskPeersListPage::OnNavigatedTo(winrt::Microsoft::UI::Xaml::Navigation::NavigationEventArgs const& e)
 	{
 		Unsubscribe();
-		m_isActive.store(true, std::memory_order_release);
+		m_isActive = true;
 
 		m_viewModel = e.Parameter().try_as<winrt::OpenNet::ViewModels::TasksViewModel>();
 		if (!m_viewModel)
@@ -161,8 +161,8 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 
 	void TaskPeersListPage::OnNavigatedFrom(winrt::Microsoft::UI::Xaml::Navigation::NavigationEventArgs const&)
 	{
-		m_isActive.store(false, std::memory_order_release);
-		m_refreshGeneration.fetch_add(1, std::memory_order_relaxed);
+		m_isActive = false;
+		++m_refreshGeneration;
 		SavePeerGroupExpansionState();
 		m_navigationViewModel = {};
 		Unsubscribe();
@@ -203,7 +203,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		decltype(m_flagSvgCache){}.swap(m_flagSvgCache);
 		std::string{}.swap(m_flagSprite);
 		m_lastAuxiliaryRefresh = {};
-		m_forcePeerRefresh.store(true, std::memory_order_relaxed);
+		m_forcePeerRefresh = true;
 		DataContext(nullptr);
 	}
 
@@ -215,9 +215,9 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		{
 			// Task changed — force full rebuild
 			m_lastTaskId.clear();
-			m_forcePeerRefresh.store(true, std::memory_order_relaxed);
+			m_forcePeerRefresh = true;
 			m_hasPeerSnapshot = false;
-			m_refreshGeneration.fetch_add(1, std::memory_order_relaxed);
+			++m_refreshGeneration;
 			RefreshPeerList();
 		}
 	}
@@ -226,7 +226,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		winrt::Windows::Foundation::IInspectable const&,
 		winrt::hstring const& taskId)
 	{
-		if (!m_isActive.load(std::memory_order_acquire) || !m_viewModel)
+		if (!m_isActive || !m_viewModel)
 			return;
 		auto const selected = m_viewModel.SelectedTask();
 		if (!selected || selected.TaskType() != winrt::OpenNet::ViewModels::DownloadTaskType::BitTorrent)
@@ -773,19 +773,19 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		return winrt::hstring{ text };
 	}
 
-	winrt::fire_and_forget TaskPeersListPage::RefreshPeerList()
+	void TaskPeersListPage::RefreshPeerList()
 	{
-		if (!m_isActive.load(std::memory_order_acquire)) co_return;
+		if (!m_isActive) return;
 		auto listView = PeersTreeView();
 		auto emptyText = EmptyStateText();
-		if (!listView) co_return;
+		if (!listView) return;
 
 		if (!m_viewModel || !m_viewModel.SelectedTask())
 		{
 			ResetPeerGroups();
 			m_lastTaskId.clear();
 			if (emptyText) emptyText.Visibility(Visibility::Visible);
-			co_return;
+			return;
 		}
 
 		auto selectedTask = m_viewModel.SelectedTask();
@@ -797,7 +797,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 			ResetPeerGroups();
 			m_lastTaskId.clear();
 			if (emptyText) emptyText.Visibility(Visibility::Visible);
-			co_return;
+			return;
 		}
 		auto taskId = winrt::to_string(selectedTask.TaskId());
 		if (taskId.empty())
@@ -805,7 +805,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 			ResetPeerGroups();
 			m_lastTaskId.clear();
 			if (emptyText) emptyText.Visibility(Visibility::Visible);
-			co_return;
+			return;
 		}
 
 		// If task changed, clear cached items
@@ -820,20 +820,19 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		{
 			ResetPeerGroups();
 			if (emptyText) emptyText.Visibility(Visibility::Visible);
-			co_return;
+			return;
 		}
 
 		// Refresh the peer snapshot on the same cadence as libtorrent task updates.
 		// Expensive auxiliary ban/filter/event queries remain independently throttled below.
-		if (m_refreshInFlight.exchange(true, std::memory_order_acq_rel))
-			co_return;
+		if (std::exchange(m_refreshInFlight, true))
+			return;
 
 		auto const forceRefresh =
-			m_forcePeerRefresh.exchange(false, std::memory_order_relaxed);
+			std::exchange(m_forcePeerRefresh, false);
 		auto const generation =
-			m_refreshGeneration.load(std::memory_order_relaxed);
+			m_refreshGeneration;
 		FetchPeerSnapshot(get_weak(), DispatcherQueue(), std::move(taskId), forceRefresh, generation);
-		co_return;
 	}
 
 	winrt::fire_and_forget TaskPeersListPage::FetchPeerSnapshot(winrt::weak_ref<TaskPeersListPage> weak, winrt::Microsoft::UI::Dispatching::DispatcherQueue dispatcher, std::string taskId, bool forceRefresh, std::uint64_t generation)
@@ -858,15 +857,16 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		{
 			if (auto self = weak.get())
 			{
-				self->m_refreshInFlight.store(false, std::memory_order_release);
-				if (!succeeded || !self->m_isActive.load(std::memory_order_acquire)
-					|| self->m_refreshGeneration.load(std::memory_order_relaxed)
-					!= generation)
+				self->m_refreshInFlight = false;
+				if (!self->m_isActive) return;
+				if (self->m_refreshGeneration != generation)
 				{
+					self->RefreshPeerList();
 					return;
 				}
-				self->ApplyPeerSnapshot(
-					taskId, std::move(peers), forceRefresh);
+				if (succeeded)
+					self->ApplyPeerSnapshot(taskId, std::move(peers), forceRefresh);
+				if (self->m_forcePeerRefresh) self->RefreshPeerList();
 			}
 		});
 	}
@@ -1344,7 +1344,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 			if (id == 0)
 				throw std::runtime_error("failed to persist IP ban");
 			ipFilter.ApplyToSession();
-			m_forcePeerRefresh.store(true, std::memory_order_relaxed);
+			m_forcePeerRefresh = true;
 			RefreshPeerList();
 			OutputDebugStringW(
 				(L"Banned peer IP: " + winrt::to_hstring(ip) + L"\n").c_str());
@@ -1391,7 +1391,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		auto& ipFilter = ::OpenNet::Core::IPFilterManager::Instance();
 		if (ipFilter.RemoveBan(winrt::to_string(peer.Address()), "manual"))
 		{
-			m_forcePeerRefresh.store(true, std::memory_order_relaxed);
+			m_forcePeerRefresh = true;
 			RefreshPeerList();
 		}
 	}

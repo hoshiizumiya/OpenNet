@@ -26,9 +26,10 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		winrt::Microsoft::UI::Xaml::DispatcherTimer m_refreshTimer{ nullptr };
 		winrt::event_token m_timerToken{};
 		winrt::Windows::Foundation::Collections::IObservableVector<winrt::Windows::Foundation::IInspectable> m_items{ nullptr };
-		std::atomic_bool m_isActive{};
-		std::atomic_bool m_refreshInFlight{};
-		std::atomic_uint64_t m_generation{};
+		// Refresh state belongs to the UI thread.
+		bool m_isActive{};
+		bool m_refreshInFlight{};
+		std::uint64_t m_generation{};
 	};
 }
 

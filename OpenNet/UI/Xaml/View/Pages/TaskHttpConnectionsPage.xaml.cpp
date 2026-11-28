@@ -84,8 +84,8 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		{
 			if (auto self = weak.get())
 			{
-				self->m_isActive.store(false, std::memory_order_release);
-				self->m_generation.fetch_add(1, std::memory_order_relaxed);
+				self->m_isActive = false;
+				++self->m_generation;
 				self->StopRefreshTimer();
 				self->Unsubscribe();
 			}
@@ -95,7 +95,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 	void TaskHttpConnectionsPage::OnNavigatedTo(winrt::Microsoft::UI::Xaml::Navigation::NavigationEventArgs const& args)
 	{
 		Unsubscribe();
-		m_isActive.store(true, std::memory_order_release);
+		m_isActive = true;
 		m_viewModel = args.Parameter().try_as<winrt::OpenNet::ViewModels::TasksViewModel>();
 		if (!m_viewModel) m_viewModel = DataContext().try_as<winrt::OpenNet::ViewModels::TasksViewModel>();
 		if (m_viewModel)
@@ -113,8 +113,8 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 
 	void TaskHttpConnectionsPage::OnNavigatedFrom(winrt::Microsoft::UI::Xaml::Navigation::NavigationEventArgs const&)
 	{
-		m_isActive.store(false, std::memory_order_release);
-		m_generation.fetch_add(1, std::memory_order_relaxed);
+		m_isActive = false;
+		++m_generation;
 		StopRefreshTimer();
 		Unsubscribe();
 	}
@@ -159,24 +159,24 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 	void TaskHttpConnectionsPage::OnViewModelPropertyChanged(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Data::PropertyChangedEventArgs const& args)
 	{
 		if (args.PropertyName() != L"SelectedTask") return;
-		m_generation.fetch_add(1, std::memory_order_relaxed);
+		++m_generation;
 		m_items.Clear();
 		RefreshAsync();
 	}
 
 	winrt::fire_and_forget TaskHttpConnectionsPage::RefreshAsync()
 	{
-		if (!m_isActive.load(std::memory_order_acquire) || m_refreshInFlight.exchange(true)) co_return;
+		if (!m_isActive || std::exchange(m_refreshInFlight, true)) co_return;
 		auto const task = m_viewModel ? m_viewModel.SelectedTask() : nullptr;
 		if (!task || task.TaskType() != winrt::OpenNet::ViewModels::DownloadTaskType::Http)
 		{
-			m_refreshInFlight.store(false, std::memory_order_release);
+			m_refreshInFlight = false;
 			m_items.Clear();
 			EmptyStateText().Visibility(Visibility::Visible);
 			co_return;
 		}
 		auto const gid = to_string(task.Gid());
-		auto const generation = m_generation.load(std::memory_order_relaxed);
+		auto const generation = m_generation;
 		auto const configuredConnections = m_configuredConnections;
 		auto dispatcher = DispatcherQueue();
 		auto weak = get_weak();
@@ -187,9 +187,13 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		{
 			auto self = weak.get();
 			if (!self) return;
-			self->m_refreshInFlight.store(false, std::memory_order_release);
-			if (!self->m_isActive.load(std::memory_order_acquire)
-				|| self->m_generation.load(std::memory_order_relaxed) != generation) return;
+			self->m_refreshInFlight = false;
+			if (!self->m_isActive) return;
+			if (self->m_generation != generation)
+			{
+				self->RefreshAsync();
+				return;
+			}
 			if (!information)
 			{
 				self->m_items.Clear();

@@ -72,10 +72,11 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		winrt::OpenNet::ViewModels::DataTableSortViewModel m_sortState{ L"Peers" };
 		winrt::XamlToolkit::Labs::WinUI::DataColumn m_contextColumn{ nullptr };
 		bool m_rowLayoutSynchronizationQueued{};
-		std::atomic_bool m_refreshInFlight{};
-		std::atomic_bool m_forcePeerRefresh{ true };
-		std::atomic_bool m_isActive{};
-		std::atomic_uint64_t m_refreshGeneration{};
+		// Refresh state belongs to the UI thread.
+		bool m_refreshInFlight{};
+		bool m_forcePeerRefresh{ true };
+		bool m_isActive{};
+		std::uint64_t m_refreshGeneration{};
 		std::size_t m_lastPeerSnapshotHash{};
 		bool m_hasPeerSnapshot{};
 		std::chrono::steady_clock::time_point m_lastAuxiliaryRefresh{};
@@ -89,7 +90,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		void OnViewModelPropertyChanged(winrt::Windows::Foundation::IInspectable const& sender,
 										winrt::Microsoft::UI::Xaml::Data::PropertyChangedEventArgs const& args);
 		void OnTorrentUpdated(winrt::Windows::Foundation::IInspectable const& sender, winrt::hstring const& taskId);
-		winrt::fire_and_forget RefreshPeerList();
+		void RefreshPeerList();
 		static winrt::fire_and_forget FetchPeerSnapshot(winrt::weak_ref<TaskPeersListPage> weak, winrt::Microsoft::UI::Dispatching::DispatcherQueue dispatcher, std::string taskId, bool forceRefresh, std::uint64_t generation);
 		void ApplyPeerSnapshot(
 			std::string const& taskId,

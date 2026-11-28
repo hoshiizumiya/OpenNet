@@ -173,7 +173,8 @@
                                     x:Name="TrackerUrlHeaderText"
                                     x:Uid="ViewTaskTrackersPageText11"
                                     Text="Tracker URL"
-                                    TextTrimming="CharacterEllipsis" />
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap" />
                             </Button>
                         </labs:DataColumn>
                         <labs:DataColumn x:Name="ColTrackerLog" DesiredWidth="48">
@@ -186,7 +187,8 @@
                                 <TextBlock
                                     x:Name="TrackerLogHeaderText"
                                     x:Uid="ViewTaskTrackersPageText12"
-                                    Text="Log" />
+                                    Text="Log"
+                                    TextWrapping="NoWrap" />
                             </Button>
                         </labs:DataColumn>
                         <labs:DataColumn x:Name="ColTrackerRetries" CanResize="True">
@@ -201,7 +203,8 @@
                                     x:Name="TrackerRetriesHeaderText"
                                     x:Uid="ViewTaskTrackersPageText13"
                                     Text="Retries"
-                                    TextTrimming="CharacterEllipsis" />
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap" />
                             </Button>
                         </labs:DataColumn>
                         <labs:DataColumn x:Name="ColTrackerTimeRemaining" CanResize="True">
@@ -216,7 +219,8 @@
                                     x:Name="TrackerTimeHeaderText"
                                     x:Uid="ViewTaskTrackersPageText14"
                                     Text="Time remaining"
-                                    TextTrimming="CharacterEllipsis" />
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap" />
                             </Button>
                         </labs:DataColumn>
                         <labs:DataColumn x:Name="ColTrackerSeeders" CanResize="True">
@@ -231,7 +235,8 @@
                                     x:Name="TrackerSeedersHeaderText"
                                     x:Uid="ViewTaskTrackersPageText15"
                                     Text="Seeders"
-                                    TextTrimming="CharacterEllipsis" />
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap" />
                             </Button>
                         </labs:DataColumn>
                         <labs:DataColumn x:Name="ColTrackerLeechers" CanResize="True">
@@ -246,7 +251,8 @@
                                     x:Name="TrackerLeechersHeaderText"
                                     x:Uid="ViewTaskTrackersPageText16"
                                     Text="Leechers"
-                                    TextTrimming="CharacterEllipsis" />
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap" />
                             </Button>
                         </labs:DataColumn>
                         <labs:DataColumn x:Name="ColTrackerDownloaded" CanResize="True">
@@ -261,7 +267,8 @@
                                     x:Name="TrackerDownloadedHeaderText"
                                     x:Uid="CommonTextDownloaded"
                                     Text="Downloaded"
-                                    TextTrimming="CharacterEllipsis" />
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap" />
                             </Button>
                         </labs:DataColumn>
                         <labs:DataColumn x:Name="ColTrackerStatus" CanResize="True">
@@ -276,7 +283,8 @@
                                     x:Name="TrackerStatusHeaderText"
                                     x:Uid="ViewTaskTrackersPageText18"
                                     Text="Status"
-                                    TextTrimming="CharacterEllipsis" />
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap" />
                             </Button>
                         </labs:DataColumn>
                     </labs:DataTable>

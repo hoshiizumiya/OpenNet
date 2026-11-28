@@ -557,20 +557,27 @@ namespace OpenNet::Core
 
 	std::uint64_t P2PManager::SetTaskCallbacks(ProgressCb progress, FinishedCb finished, ErrorCb error)
 	{
-		std::scoped_lock lk(m_cbMutex);
-		m_progressCb = std::move(progress);
-		m_finishedCb = std::move(finished);
-		m_errorCb = std::move(error);
+		std::shared_ptr<TaskCallbacks const> callbacks = std::make_shared<TaskCallbacks>(
+			TaskCallbacks{ std::move(progress), std::move(finished), std::move(error) });
+		std::scoped_lock lock(m_cbMutex);
+		// The previous callbacks are released after the lock, even if their
+		// captures run arbitrary destructors.
+		m_taskCallbacks.swap(callbacks);
 		return ++m_taskCallbackRegistration;
 	}
 
 	void P2PManager::ClearTaskCallbacks(std::uint64_t registration)
 	{
-		std::scoped_lock lk(m_cbMutex);
+		std::shared_ptr<TaskCallbacks const> callbacks;
+		std::scoped_lock lock(m_cbMutex);
 		if (registration != m_taskCallbackRegistration) return;
-		m_progressCb = {};
-		m_finishedCb = {};
-		m_errorCb = {};
+		m_taskCallbacks.swap(callbacks);
+	}
+
+	std::shared_ptr<P2PManager::TaskCallbacks const> P2PManager::GetTaskCallbacks()
+	{
+		std::scoped_lock lock(m_cbMutex);
+		return m_taskCallbacks;
 	}
 
 	void P2PManager::WireCoreCallbacks()
@@ -578,27 +585,24 @@ namespace OpenNet::Core
 		if (!m_torrentCore) return;
 		m_torrentCore->SetProgressCallback([this](const ::OpenNet::Core::Torrent::LibtorrentHandle::ProgressEvent& e)
 		{
-			std::scoped_lock lk(m_cbMutex);
-			if (m_progressCb) m_progressCb(e);
+			if (auto callbacks = GetTaskCallbacks(); callbacks && callbacks->progress)
+				callbacks->progress(e);
 		});
 		m_torrentCore->SetFinishedCallback([this](const std::string& taskId, const std::string& name)
 		{
-			FinishedCb callback;
-			{
-				std::scoped_lock lk(m_cbMutex);
-				callback = m_finishedCb;
-			}
-			if (callback) callback(taskId, name);
+			if (auto callbacks = GetTaskCallbacks(); callbacks && callbacks->finished)
+				callbacks->finished(taskId, name);
 		});
 		m_torrentCore->SetErrorCallback([this](const std::string& err)
 		{
-			std::scoped_lock lk(m_cbMutex);
-			if (m_errorCb) m_errorCb(err);
+			if (auto callbacks = GetTaskCallbacks(); callbacks && callbacks->error)
+				callbacks->error(err);
 		});
 	}
 
 	void P2PManager::Shutdown()
 	{
+		std::shared_ptr<TaskCallbacks const> retiredCallbacks;
 		// 这个方法需要安全地关闭torrent核心
 		try
 		{
@@ -631,10 +635,8 @@ namespace OpenNet::Core
 
 			// 清空回调以避免在shutdown期间调用它们
 			{
-				std::scoped_lock cbLk(m_cbMutex);
-				m_progressCb = nullptr;
-				m_finishedCb = nullptr;
-				m_errorCb = nullptr;
+				std::scoped_lock lock(m_cbMutex);
+				m_taskCallbacks.swap(retiredCallbacks);
 			}
 
 			// 释放torrent核心资源
