@@ -32,6 +32,8 @@ using namespace winrt::Microsoft::UI::Xaml;
 
 namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 {
+	static constexpr auto FileNameColumnWidthKey = "Files.Name";
+
 	// Map libtorrent priority (0-7) to ComboBox index (0=skip, 1=low, 2=normal, 3=high)
 	static int PriorityToComboIndex(int priority)
 	{
@@ -97,6 +99,14 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 			StopRefreshTimer();
 			Unsubscribe();
 			using namespace ::OpenNet::Helpers;
+			const auto nameColumn = ColFileName();
+			const auto nameWidth = nameColumn.DesiredWidth();
+			// A Star* width depends on the viewport. Persist an explicit resize,
+			// or the measured result of the user's Auto Size command.
+			if (nameWidth.GridUnitType == GridUnitType::Pixel)
+				SaveColumnWidth(FileNameColumnWidthKey, nameWidth.Value);
+			else if (nameWidth.GridUnitType == GridUnitType::Auto)
+				SaveColumnWidth(FileNameColumnWidthKey, nameColumn);
 			SaveColumnWidth("Files.Size", ColFileSize());
 			SaveColumnWidth("Files.Progress", ColFileProgress());
 			SaveColumnWidth("Files.Done", ColFileDone());
@@ -322,11 +332,17 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 	void TaskFilesPage::ResetColumns_Click(winrt::Windows::Foundation::IInspectable const& sender, winrt::Microsoft::UI::Xaml::RoutedEventArgs const& args)
 	{
 		m_sortState.Reset();
+		auto const nameColumn = ColFileName();
+		nameColumn.Visibility(Visibility::Visible);
+		nameColumn.DesiredWidth(GridLength{ 1.0, GridUnitType::Star });
+		::OpenNet::Core::AppSettingsDatabase::Instance().Delete(::OpenNet::Core::AppSettingsDatabase::CAT_COLUMN_WIDTH, FileNameColumnWidthKey);
 		for (auto const& column : std::array{
-			ColFileName(), ColFileSize(), ColFileProgress(), ColFileDone(), ColFilePriority() })
+			ColFileSize(), ColFileProgress(), ColFileDone(), ColFilePriority() })
+		{
 			column.Visibility(Visibility::Visible);
+			AutoSizeColumn(column);
+		}
 		SynchronizeFileRows();
-		AutoSizeAllColumns_Click(sender, args);
 		RefreshFileList();
 	}
 
@@ -360,14 +376,23 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 			m_displayedTaskKey = {};
 			if (emptyText) emptyText.Visibility(Visibility::Visible);
 		};
-		if (!m_viewModel || !m_viewModel.SelectedTask()) { clear(); return; }
+		if (!m_viewModel || !m_viewModel.SelectedTask())
+		{
+			clear(); return;
+		}
 
 		auto const task = m_viewModel.SelectedTask();
 		bool const isTorrent = task.TaskType() == winrt::OpenNet::ViewModels::DownloadTaskType::BitTorrent;
 		bool const isHttp = task.TaskType() == winrt::OpenNet::ViewModels::DownloadTaskType::Http;
-		if (!isTorrent && !isHttp) { clear(); return; }
+		if (!isTorrent && !isHttp)
+		{
+			clear(); return;
+		}
 		auto const taskId = winrt::to_string(isHttp ? task.Gid() : task.TaskId());
-		if (taskId.empty()) { clear(); return; }
+		if (taskId.empty())
+		{
+			clear(); return;
+		}
 
 		struct FileSnapshot
 		{
@@ -381,20 +406,29 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		if (isHttp)
 		{
 			auto const information = ::OpenNet::Core::DownloadManager::Instance().GetHttpTaskInformation(taskId);
-			if (!information || information->Files.empty()) { clear(); return; }
+			if (!information || information->Files.empty())
+			{
+				clear(); return;
+			}
 			for (auto const& file : information->Files)
 				files.push_back({ std::wstring{ winrt::to_hstring(file.Path).c_str() }, file.Length, file.CompletedLength, file.Selected ? 1 : 0, static_cast<int>(file.Index) });
 		}
 		else
 		{
 			auto& p2p = ::OpenNet::Core::P2PManager::Instance();
-			if (!p2p.IsTorrentCoreInitialized() || !p2p.TorrentCore()) { clear(); return; }
+			if (!p2p.IsTorrentCoreInitialized() || !p2p.TorrentCore())
+			{
+				clear(); return;
+			}
 			auto const detail = p2p.TorrentCore()->GetTorrentFilesSnapshot(taskId);
 			for (auto const& file : detail.files)
 				if (!file.isPadFile)
 					files.push_back({ std::wstring{ winrt::to_hstring(file.path).c_str() }, static_cast<std::uint64_t>(file.size), static_cast<std::uint64_t>(file.bytesCompleted), file.priority, file.fileIndex });
 		}
-		if (files.empty()) { clear(); return; }
+		if (files.empty())
+		{
+			clear(); return;
+		}
 
 		// Reset the tree when the task changes; stable path keys retain expansion during refresh.
 		auto const displayKey = winrt::to_hstring(isHttp ? "http:" + taskId : "torrent:" + taskId);
@@ -724,6 +758,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 	void TaskFilesPage::DataTable_Loaded(winrt::Windows::Foundation::IInspectable const&, winrt::Microsoft::UI::Xaml::RoutedEventArgs const&)
 	{
 		using namespace ::OpenNet::Helpers;
+		RestoreColumn(ColFileName(), FileNameColumnWidthKey);
 		RestoreColumn(ColFileSize(), "Files.Size");
 		RestoreColumn(ColFileProgress(), "Files.Progress");
 		RestoreColumn(ColFileDone(), "Files.Done");
