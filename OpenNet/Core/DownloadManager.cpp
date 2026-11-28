@@ -1,4 +1,4 @@
-/*
+﻿/*
  * PROJECT:   OpenNet
  * FILE:      Core/DownloadManager.cpp
  * PURPOSE:   Unified download manager – aria2 HTTP engine integration
@@ -38,13 +38,13 @@ namespace OpenNet::Core
 		constexpr auto HttpDescriptionCategory = "http_task_description";
 
 		bool CanEditHttpDownload(HttpDownloadRecord const& record,
-			std::optional<Aria2::DownloadInformation> const& task)
+								 std::optional<Aria2::DownloadInformation> const& task)
 		{
 			using Aria2::DownloadStatus;
 			return record.status != 3 && record.activeEngine == static_cast<int>(HttpTransferEngine::Aria2)
 				&& (!task || (task->Files.size() <= 1 && task->InfoHash.empty() && task->FollowedBy.empty()
-					&& (task->Status == DownloadStatus::Paused || task->Status == DownloadStatus::Error
-						|| task->Status == DownloadStatus::Removed)));
+							  && (task->Status == DownloadStatus::Paused || task->Status == DownloadStatus::Error
+								  || task->Status == DownloadStatus::Removed)));
 		}
 
 		bool IsResourceHintSafe(
@@ -73,8 +73,8 @@ namespace OpenNet::Core
 			auto const path = url.substr(
 				pathStart,
 				pathEnd == std::string_view::npos
-					? std::string_view::npos
-					: pathEnd - pathStart);
+				? std::string_view::npos
+				: pathEnd - pathStart);
 			return !path.empty() && !path.ends_with('/');
 		}
 
@@ -109,9 +109,9 @@ namespace OpenNet::Core
 				algorithm,
 				algorithm.begin(),
 				[](unsigned char value)
-				{
-					return static_cast<char>(std::tolower(value));
-				});
+			{
+				return static_cast<char>(std::tolower(value));
+			});
 			if (algorithm != "sha-256" && algorithm != "sha256")
 				return std::nullopt;
 
@@ -383,8 +383,8 @@ namespace OpenNet::Core
 				auto legacyFallbackPath =
 					std::filesystem::path{
 						winrt::to_hstring(rec.savePath).c_str() }
-					/ std::filesystem::path{
-						winrt::to_hstring(rec.fileName).c_str() };
+						/ std::filesystem::path{
+							winrt::to_hstring(rec.fileName).c_str() };
 				legacyFallbackPath +=
 					winrt::to_hstring(
 						".opennet-p2p-" + rec.lastGid + ".part").c_str();
@@ -477,8 +477,8 @@ namespace OpenNet::Core
 				auto const targetFilePath =
 					std::filesystem::path{
 						winrt::to_hstring(rec.savePath).c_str() }
-					/ std::filesystem::path{
-						winrt::to_hstring(rec.fileName).c_str() };
+						/ std::filesystem::path{
+							winrt::to_hstring(rec.fileName).c_str() };
 
 				// A completed canonical HTTP record may have crashed after
 				// EnqueueFile() returned but before the catalog worker committed
@@ -513,12 +513,12 @@ namespace OpenNet::Core
 							recoveredSize = hashed.size;
 							recoveredComplete =
 								(rec.totalSize == 0
-									|| hashed.size
-										== static_cast<std::uint64_t>(
-											rec.totalSize))
+								 || hashed.size
+								 == static_cast<std::uint64_t>(
+									 rec.totalSize))
 								&& std::ranges::find(
 									hashed.identities, *expected)
-									!= hashed.identities.end();
+								!= hashed.identities.end();
 						}
 						catch (...)
 						{
@@ -529,67 +529,67 @@ namespace OpenNet::Core
 				auto enqueueRecoveredCatalog =
 					[&](std::optional<
 						::OpenNet::Core::Content::ContentIdentity> expected)
+				{
+					std::vector<
+						::OpenNet::Core::Content::ResourceKey>
+						resourceKeys;
+					if (recoverySettings.GetInt(
+						ResourceHintEligibilityCategory,
+						rec.recordId,
+						0) != 0)
 					{
-						std::vector<
-							::OpenNet::Core::Content::ResourceKey>
-							resourceKeys;
-						if (recoverySettings.GetInt(
-								ResourceHintEligibilityCategory,
-								rec.recordId,
-								0) != 0)
+						std::vector<std::string> resourceUris;
+						if (!rec.url.empty())
+							resourceUris.push_back(rec.url);
+						if (auto persistedWebSeed =
+							recoverySettings.GetString(
+								CanonicalWebSeedUrlCategory,
+								rec.recordId);
+							persistedWebSeed
+							&& !persistedWebSeed->empty())
 						{
-							std::vector<std::string> resourceUris;
-							if (!rec.url.empty())
-								resourceUris.push_back(rec.url);
-							if (auto persistedWebSeed =
-								recoverySettings.GetString(
-									CanonicalWebSeedUrlCategory,
-									rec.recordId);
-								persistedWebSeed
-								&& !persistedWebSeed->empty())
-							{
-								resourceUris.push_back(
-									*persistedWebSeed);
-							}
-
-							resourceKeys =
-								BuildResourceKeys(resourceUris);
-							if (auto persistedValidator =
-								recoverySettings.GetString(
-									ResourceValidatorKeyCategory,
-									rec.recordId))
-							{
-								if (auto validatorKey =
-									ParsePersistedResourceKey(
-										*persistedValidator);
-									validatorKey
-									&& std::ranges::find(
-										resourceKeys, *validatorKey)
-										== resourceKeys.end())
-								{
-									resourceKeys.push_back(
-										*validatorKey);
-								}
-							}
+							resourceUris.push_back(
+								*persistedWebSeed);
 						}
 
-						std::vector<
-							::OpenNet::Core::Content::ContentIdentity>
-							knownIdentities;
-						if (expected)
-							knownIdentities.push_back(*expected);
+						resourceKeys =
+							BuildResourceKeys(resourceUris);
+						if (auto persistedValidator =
+							recoverySettings.GetString(
+								ResourceValidatorKeyCategory,
+								rec.recordId))
+						{
+							if (auto validatorKey =
+								ParsePersistedResourceKey(
+									*persistedValidator);
+									validatorKey
+								&& std::ranges::find(
+									resourceKeys, *validatorKey)
+								== resourceKeys.end())
+							{
+								resourceKeys.push_back(
+									*validatorKey);
+							}
+						}
+					}
 
-						::OpenNet::Core::Content::ContentCatalogService::Instance()
-							.EnqueueFile(
-								targetFilePath,
-								{
-									::OpenNet::Core::Content::ContentSourceKind::Http,
-									rec.recordId,
-									std::nullopt
-								},
-								std::move(knownIdentities),
-								std::move(resourceKeys));
-					};
+					std::vector<
+						::OpenNet::Core::Content::ContentIdentity>
+						knownIdentities;
+					if (expected)
+						knownIdentities.push_back(*expected);
+
+					::OpenNet::Core::Content::ContentCatalogService::Instance()
+						.EnqueueFile(
+							targetFilePath,
+							{
+								::OpenNet::Core::Content::ContentSourceKind::Http,
+								rec.recordId,
+								std::nullopt
+							},
+							std::move(knownIdentities),
+							std::move(resourceKeys));
+				};
 
 				if (completedCanonicalRecord)
 				{
@@ -638,7 +638,7 @@ namespace OpenNet::Core
 					std::filesystem::remove(targetFilePath, error);
 					std::error_code existsError;
 					if (!std::filesystem::exists(
-							targetFilePath, existsError)
+						targetFilePath, existsError)
 						&& !existsError)
 					{
 						payloadCleanupSucceeded = true;
@@ -648,7 +648,7 @@ namespace OpenNet::Core
 						std::chrono::milliseconds(50));
 				}
 				if (!payloadCleanupSucceeded)
-				continue;
+					continue;
 
 				HttpStateManager::Instance().UpdateRecordActiveEngine(
 					rec.recordId,
@@ -832,11 +832,11 @@ namespace OpenNet::Core
 					options.ResourceFinalUrl,
 					options.ResourceStrongETag,
 					options.ResourceContentLength
-				});
+																				});
 			if (preflightValidatorKey
 				&& std::ranges::find(
 					resourceKeys, *preflightValidatorKey)
-					== resourceKeys.end())
+				== resourceKeys.end())
 				resourceKeys.push_back(*preflightValidatorKey);
 		}
 
@@ -853,8 +853,8 @@ namespace OpenNet::Core
 			canonicalHybridTarget =
 				std::filesystem::path{
 					winrt::to_hstring(options.Dir).c_str() }
-				/ std::filesystem::path{
-					winrt::to_hstring(options.OutFileName).c_str() };
+					/ std::filesystem::path{
+						winrt::to_hstring(options.OutFileName).c_str() };
 		}
 
 		bool const hybridProbe =
@@ -993,8 +993,8 @@ namespace OpenNet::Core
 					recordId,
 					static_cast<int>(
 						hybridProbe
-							? HttpTransferEngine::CanonicalProbe
-							: HttpTransferEngine::Aria2));
+						? HttpTransferEngine::CanonicalProbe
+						: HttpTransferEngine::Aria2));
 				if (options.ResourceContentLength != 0)
 				{
 					stateManager.UpdateRecordProgress(
@@ -1065,14 +1065,14 @@ namespace OpenNet::Core
 						p2pPreferred
 							? "Transfer mode: P2P preferred; aria2 is fallback only when canonical metadata is unavailable."
 							: "Transfer mode: aria2 only."
-					});
+												  });
 					if (p2pPreferred && !hybridProbe)
 					{
 						m_httpTaskLogs[gid].push_back({
 							std::chrono::duration_cast<std::chrono::seconds>(
 								std::chrono::system_clock::now().time_since_epoch()).count(),
 							"P2P acceleration prerequisites are not available; using aria2 directly."
-						});
+													  });
 					}
 				}
 			}
@@ -1213,7 +1213,7 @@ namespace OpenNet::Core
 
 		if (!sessionId.empty())
 			::OpenNet::Core::P2PManager::Instance()
-				.PauseLongSeedSession(sessionId);
+			.PauseLongSeedSession(sessionId);
 
 		if (!hybridOwned)
 		{
@@ -1280,7 +1280,7 @@ namespace OpenNet::Core
 						sessionId = state->second.job.sessionId;
 					}
 					else if (state->second.phase == CanonicalHybridPhase::Pending
-						&& !state->second.workerQueued)
+							 && !state->second.workerQueued)
 					{
 						state->second.workerQueued = true;
 						m_canonicalHybridJobs.push_back(state->second.job);
@@ -1300,7 +1300,7 @@ namespace OpenNet::Core
 			m_canonicalHybridCv.notify_one();
 		if (!sessionId.empty())
 			::OpenNet::Core::P2PManager::Instance()
-				.ResumeLongSeedSession(sessionId);
+			.ResumeLongSeedSession(sessionId);
 		if (hybridOwned)
 		{
 			if (record) stateManager.UpdateRecordTransferPolicy(record->recordId, record->transferMode, false);
@@ -1369,7 +1369,7 @@ namespace OpenNet::Core
 	}
 
 	void DownloadManager::UpdateHttpDownloadProperties(std::string const& recordId,
-		Aria2::HttpDownloadOptions const& edited)
+													   Aria2::HttpDownloadOptions const& edited)
 	{
 		if (edited.Uris.empty()) throw winrt::hresult_invalid_argument(L"Enter a download link.");
 		for (auto const& url : edited.Uris)
@@ -1389,7 +1389,7 @@ namespace OpenNet::Core
 	}
 
 	void DownloadManager::RequeueHttpDownload(HttpDownloadRecord const& record,
-		std::optional<Aria2::DownloadInformation> const& task, Aria2::HttpDownloadOptions const* edited)
+											  std::optional<Aria2::DownloadInformation> const& task, Aria2::HttpDownloadOptions const* edited)
 	{
 		using Aria2::DownloadStatus;
 		if (!CanEditHttpDownload(record, task))
@@ -1434,7 +1434,7 @@ namespace OpenNet::Core
 				existing && existing->recordId != record.recordId)
 				throw winrt::hresult_illegal_method_call(L"Another task is already using this download path.");
 			auto const path = std::filesystem::path{ winrt::to_hstring(target.Dir).c_str() }
-				/ winrt::to_hstring(target.OutFileName).c_str();
+			/ winrt::to_hstring(target.OutFileName).c_str();
 			auto controlPath = path;
 			controlPath += L".aria2";
 			if ((hasProgress || std::filesystem::exists(path))
@@ -1455,9 +1455,9 @@ namespace OpenNet::Core
 				|| (!old.Password.empty() && old.Password == target.Password)
 				|| (!old.Referer.empty() && old.Referer == target.Referer)
 				|| std::ranges::any_of(target.Headers, [&](auto const& line)
-				{
-					return std::ranges::find(old.Headers, line) != old.Headers.end();
-				});
+			{
+				return std::ranges::find(old.Headers, line) != old.Headers.end();
+			});
 			if (reusesCredentials)
 			{
 				auto origin = [](std::string const& value)
@@ -1511,7 +1511,10 @@ namespace OpenNet::Core
 						m_aria2->SaveSession();
 					}
 				}
-				catch (...) { OutputDebugStringA("Unable to requeue the previous paused aria2 request.\n"); }
+				catch (...)
+				{
+					OutputDebugStringA("Unable to requeue the previous paused aria2 request.\n");
+				}
 			}
 			throw;
 		}
@@ -1805,9 +1808,18 @@ namespace OpenNet::Core
 		}
 		for (auto const& gid : gids)
 		{
-			try { PauseHttpDownload(gid); }
-			catch (winrt::hresult_error const& error) { OutputDebugStringW(error.message().c_str()); }
-			catch (std::exception const& error) { OutputDebugStringA(error.what()); }
+			try
+			{
+				PauseHttpDownload(gid);
+			}
+			catch (winrt::hresult_error const& error)
+			{
+				OutputDebugStringW(error.message().c_str());
+			}
+			catch (std::exception const& error)
+			{
+				OutputDebugStringA(error.what());
+			}
 		}
 	}
 
@@ -1827,9 +1839,18 @@ namespace OpenNet::Core
 		}
 		for (auto const& gid : gids)
 		{
-			try { ResumeHttpDownload(gid); }
-			catch (winrt::hresult_error const& error) { OutputDebugStringW(error.message().c_str()); }
-			catch (std::exception const& error) { OutputDebugStringA(error.what()); }
+			try
+			{
+				ResumeHttpDownload(gid);
+			}
+			catch (winrt::hresult_error const& error)
+			{
+				OutputDebugStringW(error.message().c_str());
+			}
+			catch (std::exception const& error)
+			{
+				OutputDebugStringA(error.what());
+			}
 		}
 	}
 
@@ -1863,22 +1884,22 @@ namespace OpenNet::Core
 	// ------------------------------------------------------------------
 	//  Callbacks
 	// ------------------------------------------------------------------
-	void DownloadManager::SetHttpProgressCallback(HttpProgressCallback cb)
+	std::uint64_t DownloadManager::SetHttpTaskCallbacks(HttpProgressCallback progress, HttpFinishedCallback finished, HttpErrorCallback error)
 	{
 		std::lock_guard lock(m_mutex);
-		m_progressCb = std::move(cb);
+		m_progressCb = std::move(progress);
+		m_finishedCb = std::move(finished);
+		m_errorCb = std::move(error);
+		return ++m_httpCallbackRegistration;
 	}
 
-	void DownloadManager::SetHttpFinishedCallback(HttpFinishedCallback cb)
+	void DownloadManager::ClearHttpTaskCallbacks(std::uint64_t registration)
 	{
 		std::lock_guard lock(m_mutex);
-		m_finishedCb = std::move(cb);
-	}
-
-	void DownloadManager::SetHttpErrorCallback(HttpErrorCallback cb)
-	{
-		std::lock_guard lock(m_mutex);
-		m_errorCb = std::move(cb);
+		if (registration != m_httpCallbackRegistration) return;
+		m_progressCb = {};
+		m_finishedCb = {};
+		m_errorCb = {};
 	}
 
 	// ------------------------------------------------------------------
@@ -1886,19 +1907,17 @@ namespace OpenNet::Core
 	// ------------------------------------------------------------------
 	void DownloadManager::RefreshThreadEntry()
 	{
-		using clock = std::chrono::steady_clock;
+		winrt::init_apartment(winrt::apartment_type::multi_threaded);
 		constexpr auto kInterval = 1000ms;
 
 		while (!m_stopRefresh.load())
 		{
-			auto start = clock::now();
-
 			if (IsAria2Available())
 			{
 				ProcessAria2Tasks();
 			}
 
-			// Sleep remainder of interval, wake immediately if stopped
+			// Space out polling cycles, waking immediately on shutdown.
 			{
 				std::unique_lock<std::mutex> lock(m_stopMutex);
 				m_stopCv.wait_for(lock, kInterval, [this]
@@ -1907,6 +1926,7 @@ namespace OpenNet::Core
 				});
 			}
 		}
+		winrt::uninit_apartment();
 	}
 
 	void DownloadManager::QueueResourceDiscovery(
@@ -1927,7 +1947,7 @@ namespace OpenNet::Core
 				std::move(targetFilePath),
 				expectedSize,
 				std::move(webSeeds)
-			});
+											  });
 		}
 		m_resourceDiscoveryCv.notify_one();
 	}
@@ -2011,7 +2031,7 @@ namespace OpenNet::Core
 					&& std::ranges::find(
 						selected->identities,
 						*job.expectedSha256)
-						!= selected->identities.end();
+					!= selected->identities.end();
 
 				for (auto const& identity : selected->identities)
 				{
@@ -2038,7 +2058,7 @@ namespace OpenNet::Core
 				auto const timestamp =
 					std::chrono::duration_cast<std::chrono::seconds>(
 						std::chrono::system_clock::now()
-							.time_since_epoch()).count();
+						.time_since_epoch()).count();
 
 				if (!summary.contentId.empty())
 				{
@@ -2048,14 +2068,14 @@ namespace OpenNet::Core
 						+ " observation(s)";
 					if (summary.checksumValidated)
 						message +=
-							"; supplied SHA-256 and known length match candidate.";
+						"; supplied SHA-256 and known length match candidate.";
 					else
 						message +=
-							"; hint is not authoritative, origin download remains active.";
+						"; hint is not authoritative, origin download remains active.";
 					m_httpTaskLogs[job.gid].push_back({
 						timestamp,
 						std::move(message)
-					});
+													  });
 				}
 			}
 
@@ -2103,7 +2123,7 @@ namespace OpenNet::Core
 					userPaused
 						? "Canonical metadata unavailable; aria2 fallback remains paused by user."
 						: "Canonical metadata unavailable; falling back to aria2 origin download."
-				});
+												  });
 			}
 		}
 
@@ -2116,8 +2136,8 @@ namespace OpenNet::Core
 	{
 		if (record.status >= 3
 			|| record.transferMode
-				!= static_cast<int>(
-					Aria2::HttpTransferMode::P2PPreferred)
+			!= static_cast<int>(
+				Aria2::HttpTransferMode::P2PPreferred)
 			|| record.savePath.empty()
 			|| record.fileName.empty()
 			|| m_stopResourceDiscovery.load())
@@ -2128,9 +2148,9 @@ namespace OpenNet::Core
 		auto& settings = AppSettingsDatabase::Instance();
 		settings.Initialize();
 		if (settings.GetInt(
-				ResourceHintEligibilityCategory,
-				record.recordId,
-				0) == 0)
+			ResourceHintEligibilityCategory,
+			record.recordId,
+			0) == 0)
 		{
 			return false;
 		}
@@ -2212,17 +2232,17 @@ namespace OpenNet::Core
 
 		auto const expectedSize =
 			task.TotalLength != 0
-				? static_cast<std::uint64_t>(task.TotalLength)
-				: static_cast<std::uint64_t>(
-					(std::max)(std::int64_t{}, record.totalSize));
+			? static_cast<std::uint64_t>(task.TotalLength)
+			: static_cast<std::uint64_t>(
+				(std::max)(std::int64_t{}, record.totalSize));
 		if (expectedSize == 0)
 			return false;
 
 		auto targetFilePath =
 			std::filesystem::path{
 				winrt::to_hstring(record.savePath).c_str() }
-			/ std::filesystem::path{
-				winrt::to_hstring(record.fileName).c_str() };
+				/ std::filesystem::path{
+					winrt::to_hstring(record.fileName).c_str() };
 
 		// Resume is the only safe time to reconsider ownership after an
 		// aria2 fallback. Require zero completed payload bytes and prove that
@@ -2255,7 +2275,7 @@ namespace OpenNet::Core
 				validatorKey
 				&& std::ranges::find(
 					resourceKeys, *validatorKey)
-					== resourceKeys.end())
+				== resourceKeys.end())
 			{
 				resourceKeys.push_back(*validatorKey);
 			}
@@ -2270,7 +2290,7 @@ namespace OpenNet::Core
 				existing != m_canonicalHybrids.end()
 				&& !existing->second.cancelRequested
 				&& existing->second.phase
-					!= CanonicalHybridPhase::Failed)
+				!= CanonicalHybridPhase::Failed)
 			{
 				return true;
 			}
@@ -2297,7 +2317,7 @@ namespace OpenNet::Core
 					std::chrono::system_clock::now()
 						.time_since_epoch()).count(),
 				"Resume re-checking trusted canonical metadata before returning payload ownership to aria2."
-			});
+										  });
 		}
 
 		QueueResourceDiscovery(
@@ -2364,7 +2384,7 @@ namespace OpenNet::Core
 					std::chrono::system_clock::now()
 						.time_since_epoch()).count(),
 				"Trusted canonical resource matched; libtorrent hybrid transfer queued with HTTP web seed + OpenNet peers."
-			});
+											  });
 		}
 		{
 			std::lock_guard lock(m_canonicalHybridMutex);
@@ -2406,9 +2426,9 @@ namespace OpenNet::Core
 			std::erase_if(
 				m_canonicalHybridJobs,
 				[&](CanonicalHybridJob const& job)
-				{
-					return job.gid == gid;
-				});
+			{
+				return job.gid == gid;
+			});
 
 			if (it->second.phase == CanonicalHybridPhase::Pending
 				|| it->second.phase == CanonicalHybridPhase::Ready
@@ -2530,7 +2550,7 @@ namespace OpenNet::Core
 						? "Canonical HTTP/P2P hybrid failed; aria2 fallback remains paused by user: "
 						: "Canonical HTTP/P2P hybrid failed; falling back to aria2 origin download: ")
 						+ message
-				});
+												  });
 			}
 		};
 
@@ -2604,14 +2624,14 @@ namespace OpenNet::Core
 			{
 				started =
 					::OpenNet::Core::P2PManager::Instance()
-						.StartLongSeedDownloadAsync(
-							job.bep52Identity,
-							job.targetFilePath,
-							20,
-							job.sessionId,
-							job.webSeeds,
-							stopToken)
-						.get();
+					.StartLongSeedDownloadAsync(
+						job.bep52Identity,
+						job.targetFilePath,
+						20,
+						job.sessionId,
+						job.webSeeds,
+						stopToken)
+					.get();
 			}
 			catch (std::exception const& exception)
 			{
@@ -2632,7 +2652,7 @@ namespace OpenNet::Core
 
 			auto const initialStatus =
 				::OpenNet::Core::P2PManager::Instance()
-					.GetLongSeedSessionStatus(job.sessionId);
+				.GetLongSeedSessionStatus(job.sessionId);
 			job.canonicalInfoHashV2 = initialStatus.infoHashV2;
 			if (!recordId.empty())
 			{
@@ -2667,7 +2687,7 @@ namespace OpenNet::Core
 							.time_since_epoch()).count(),
 					"Canonical libtorrent session started; v2 info-hash: "
 						+ job.canonicalInfoHashV2
-				});
+												  });
 			}
 
 			auto deadline =
@@ -2703,7 +2723,7 @@ namespace OpenNet::Core
 
 				auto status =
 					::OpenNet::Core::P2PManager::Instance()
-						.GetLongSeedSessionStatus(job.sessionId);
+					.GetLongSeedSessionStatus(job.sessionId);
 
 				if (!status.exists || !status.valid)
 				{
@@ -2763,8 +2783,8 @@ namespace OpenNet::Core
 				fail(
 					job,
 					failure.empty()
-						? "Peer fallback timed out."
-						: std::move(failure));
+					? "Peer fallback timed out."
+					: std::move(failure));
 				continue;
 			}
 
@@ -2776,7 +2796,7 @@ namespace OpenNet::Core
 
 				bool const sizeMatches =
 					(job.expectedSize == 0
-						|| hashed.size == job.expectedSize);
+					 || hashed.size == job.expectedSize);
 				bool const checksumMatches =
 					std::ranges::find(
 						hashed.identities,
@@ -2833,7 +2853,7 @@ namespace OpenNet::Core
 						std::chrono::system_clock::now()
 							.time_since_epoch()).count(),
 					"Canonical HTTP/P2P hybrid completed and passed caller SHA-256 verification."
-				});
+												  });
 			}
 		}
 
@@ -2900,8 +2920,8 @@ namespace OpenNet::Core
 				recordId,
 				winrt::to_string(winrt::hstring{
 					job.targetFilePath.parent_path().wstring() }),
-				winrt::to_string(winrt::hstring{
-					job.targetFilePath.filename().wstring() }));
+					winrt::to_string(winrt::hstring{
+						job.targetFilePath.filename().wstring() }));
 			stateManager.UpdateRecordProgress(
 				recordId,
 				static_cast<std::int64_t>(completedSize),
@@ -2956,7 +2976,7 @@ namespace OpenNet::Core
 					std::chrono::system_clock::now()
 						.time_since_epoch()).count(),
 				"Canonical HTTP/P2P hybrid completed through libtorrent with one writer."
-			});
+										  });
 			finishedCallback = m_finishedCb;
 		}
 
@@ -3033,7 +3053,8 @@ namespace OpenNet::Core
 				try
 				{
 					auto const includeStaticDetails = !previousSnapshot
-						|| previousSnapshot->Files.empty();
+						|| previousSnapshot->Files.empty()
+						|| previousSnapshot->Files.front().Path.empty();
 					task = m_aria2->GetTaskInformation(gid, includeStaticDetails);
 					if (!includeStaticDetails && previousSnapshot)
 					{
@@ -3089,9 +3110,9 @@ namespace OpenNet::Core
 									m_aria2->GetTaskInformation(
 										record.lastGid);
 								if (previous.Status
-										== Aria2::DownloadStatus::Removed
+									== Aria2::DownloadStatus::Removed
 									|| previous.Status
-										== Aria2::DownloadStatus::Error)
+									== Aria2::DownloadStatus::Error)
 								{
 									return true;
 								}
@@ -3195,6 +3216,13 @@ namespace OpenNet::Core
 					}
 				}
 
+				// tellStopped can still return an old result after session recovery
+				// has associated this record with a different, live GID.
+				auto const persisted = recordId.empty()
+					? std::nullopt : HttpStateManager::Instance().FindByRecordId(recordId);
+				if (!recordId.empty() && (!persisted || persisted->lastGid != gid))
+					continue;
+
 				// aria2 may learn the final filename only after redirects or
 				// Content-Disposition. Claim that physical path as soon as it is
 				// observable. The SQLite unique output_key makes this atomic with
@@ -3213,19 +3241,16 @@ namespace OpenNet::Core
 						winrt::hstring{
 							resolvedPath.filename().wstring() });
 
-					auto const persisted =
-						HttpStateManager::Instance()
-							.FindByRecordId(recordId);
 					bool const changed =
 						persisted
 						&& (persisted->savePath != resolvedDir
 							|| persisted->fileName != resolvedName);
 					if (changed
 						&& !HttpStateManager::Instance()
-							.UpdateRecordOutputPath(
-								recordId,
-								resolvedDir,
-								resolvedName))
+						.UpdateRecordOutputPath(
+							recordId,
+							resolvedDir,
+							resolvedName))
 					{
 						CancelCanonicalHybrid(gid);
 						auto const removed =
@@ -3242,7 +3267,7 @@ namespace OpenNet::Core
 								removed
 									? "Download stopped: the resolved output path is already owned by another active HTTP task."
 									: "Output collision detected, but aria2 did not confirm task removal; ownership remains failed until cleanup succeeds."
-							});
+														  });
 						}
 						if (errorCb)
 							errorCb(
@@ -3294,7 +3319,7 @@ namespace OpenNet::Core
 						std::lock_guard fallbackLock(m_canonicalHybridMutex);
 						if (m_hybridProbeGids.contains(gid))
 							progress.engine =
-								HttpTransferEngine::CanonicalProbe;
+							HttpTransferEngine::CanonicalProbe;
 					}
 					if (hybridState)
 					{
@@ -3320,8 +3345,8 @@ namespace OpenNet::Core
 							hybridState->progressPercent;
 						progress.engine =
 							hybridState->phase == CanonicalHybridPhase::Pending
-								? HttpTransferEngine::CanonicalProbe
-								: HttpTransferEngine::CanonicalHybrid;
+							? HttpTransferEngine::CanonicalProbe
+							: HttpTransferEngine::CanonicalHybrid;
 					}
 
 					progressCb(progress);
@@ -3403,20 +3428,20 @@ namespace OpenNet::Core
 						{
 							auto const text =
 								task.Status == Aria2::DownloadStatus::Complete
-									? "Download completed."
+								? "Download completed."
 								: task.Status == Aria2::DownloadStatus::Error
-									? "Download failed: " + task.ErrorMessage
+								? "Download failed: " + task.ErrorMessage
 								: task.Status == Aria2::DownloadStatus::Paused
-									? "Task paused."
+								? "Task paused."
 								: task.Status == Aria2::DownloadStatus::Active
-									? "Task active."
+								? "Task active."
 								: "Task state changed.";
 							m_httpTaskLogs[gid].push_back({
 								std::chrono::duration_cast<std::chrono::seconds>(
 									std::chrono::system_clock::now()
 										.time_since_epoch()).count(),
 								text
-							});
+														  });
 						}
 					}
 				}
@@ -3453,7 +3478,7 @@ namespace OpenNet::Core
 							std::vector<std::string> uris;
 							if (auto record =
 								HttpStateManager::Instance()
-									.FindByRecordId(recordId))
+								.FindByRecordId(recordId))
 							{
 								if (!record->url.empty())
 									uris.push_back(record->url);
@@ -3499,7 +3524,7 @@ namespace OpenNet::Core
 									validatorKey
 									&& std::ranges::find(
 										resourceKeys, *validatorKey)
-										== resourceKeys.end())
+									== resourceKeys.end())
 								{
 									resourceKeys.push_back(
 										*validatorKey);
@@ -3556,14 +3581,14 @@ namespace OpenNet::Core
 								m_canonicalHybrids.find(gid);
 								failed != m_canonicalHybrids.end()
 								&& failed->second.phase
-									== CanonicalHybridPhase::Failed)
+								== CanonicalHybridPhase::Failed)
 							{
 								m_canonicalHybrids.erase(failed);
 							}
 						}
 						if (!recordId.empty())
 							HttpStateManager::Instance()
-								.UpdateRecordStatus(recordId, 4);
+							.UpdateRecordStatus(recordId, 4);
 
 						if (errorCb)
 							errorCb(

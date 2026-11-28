@@ -136,8 +136,14 @@ namespace winrt::OpenNet::ViewModels::implementation
 				if (taskType == winrt::OpenNet::ViewModels::DownloadTaskType::Http)
 				{
 					auto const title = ResourceGetString(L"HttpDownloadResumeFailedTitle");
-					try { co_await self->m_taskCommandService->StartAsync(MakeTaskOperation(selectedTask)); }
-					catch (...) { ShowHttpCommandError(title, winrt::hresult_error(winrt::to_hresult(), winrt::take_ownership_from_abi).message()); }
+					try
+					{
+						co_await self->m_taskCommandService->StartAsync(MakeTaskOperation(selectedTask));
+					}
+					catch (...)
+					{
+						ShowHttpCommandError(title, winrt::hresult_error(winrt::to_hresult(), winrt::take_ownership_from_abi).message());
+					}
 					co_return;
 				}
 				co_await self->m_taskCommandService->StartAsync(MakeTaskOperation(selectedTask));
@@ -185,8 +191,14 @@ namespace winrt::OpenNet::ViewModels::implementation
 				if (selectedTask.TaskType() == winrt::OpenNet::ViewModels::DownloadTaskType::Http)
 				{
 					auto const title = ResourceGetString(L"HttpDownloadPauseFailedTitle");
-					try { co_await self->m_taskCommandService->PauseAsync(MakeTaskOperation(selectedTask)); }
-					catch (...) { ShowHttpCommandError(title, winrt::hresult_error(winrt::to_hresult(), winrt::take_ownership_from_abi).message()); }
+					try
+					{
+						co_await self->m_taskCommandService->PauseAsync(MakeTaskOperation(selectedTask));
+					}
+					catch (...)
+					{
+						ShowHttpCommandError(title, winrt::hresult_error(winrt::to_hresult(), winrt::take_ownership_from_abi).message());
+					}
 					co_return;
 				}
 				co_await self->m_taskCommandService->PauseAsync(MakeTaskOperation(selectedTask));
@@ -361,34 +373,30 @@ namespace winrt::OpenNet::ViewModels::implementation
 	{
 		if (m_initialized.exchange(true)) return;
 		auto weak = get_weak();
-		::OpenNet::Core::P2PManager::Instance().SetProgressCallback(
+		m_torrentCallbackRegistration = ::OpenNet::Core::P2PManager::Instance().SetTaskCallbacks(
 			[weak](::OpenNet::Core::Torrent::LibtorrentHandle::ProgressEvent const& event)
 		{
 			if (auto self = weak.get()) self->OnProgress(event);
-		});
-		::OpenNet::Core::P2PManager::Instance().SetFinishedCallback(
+		},
 			[weak](std::string const& taskId, std::string const& name)
 		{
 			if (auto self = weak.get()) self->OnFinished(taskId, name);
-		});
-		::OpenNet::Core::P2PManager::Instance().SetErrorCallback(
+		},
 			[weak](std::string const& message)
 		{
 			if (auto self = weak.get()) self->OnError(message);
 		});
 
 		auto& downloadManager = ::OpenNet::Core::DownloadManager::Instance();
-		downloadManager.SetHttpProgressCallback(
+		m_httpCallbackRegistration = downloadManager.SetHttpTaskCallbacks(
 			[weak](::OpenNet::Core::HttpTaskProgress const& progress)
 		{
 			if (auto self = weak.get()) self->OnHttpProgress(progress);
-		});
-		downloadManager.SetHttpFinishedCallback(
+		},
 			[weak](std::string const& gid, std::string const& name)
 		{
 			if (auto self = weak.get()) self->OnHttpFinished(gid, name);
-		});
-		downloadManager.SetHttpErrorCallback(
+		},
 			[weak](std::string const& gid, std::string const& message)
 		{
 			if (auto self = weak.get()) self->OnHttpError(gid, message);
@@ -408,11 +416,26 @@ namespace winrt::OpenNet::ViewModels::implementation
 		::OpenNet::Core::IPFilterManager::Instance().Initialize();
 		::OpenNet::Core::ClientFilterManager::Instance().Initialize();
 
-		// Fire-and-forget: await torrent core init on background, then load tasks
+		// Restore each engine's history independently. Torrent startup may take
+		// longer, and must not delay existing HTTP tasks appearing in All Tasks.
 		[](auto weak, auto httpInitialization) -> winrt::Windows::Foundation::IAsyncAction
 		{
 			co_await winrt::resume_background();
-			co_await httpInitialization;
+			try
+			{
+				co_await httpInitialization;
+			}
+			catch (winrt::hresult_error const& error)
+			{
+				OutputDebugStringW(error.message().c_str());
+			}
+			if (auto self = weak.get(); self && self->m_initialized.load())
+				self->LoadSavedHttpTasks();
+		}(weak, httpInitialization);
+
+		[](auto weak) -> winrt::Windows::Foundation::IAsyncAction
+		{
+			co_await winrt::resume_background();
 			co_await ::OpenNet::Core::P2PManager::Instance().EnsureTorrentCoreInitializedAsync();
 
 			// Apply stored IP filter rules to the now-running session
@@ -422,7 +445,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 			{
 				self->LoadSavedTasks();
 			}
-		}(get_weak(), httpInitialization);
+		}(weak);
 	}
 
 	void TasksViewModel::Shutdown()
@@ -432,13 +455,8 @@ namespace winrt::OpenNet::ViewModels::implementation
 			std::lock_guard lock(m_progressSnapshotMutex);
 			m_progressSnapshots.clear();
 		}
-		::OpenNet::Core::P2PManager::Instance().SetProgressCallback({});
-		::OpenNet::Core::P2PManager::Instance().SetFinishedCallback({});
-		::OpenNet::Core::P2PManager::Instance().SetErrorCallback({});
-		auto& downloadManager = ::OpenNet::Core::DownloadManager::Instance();
-		downloadManager.SetHttpProgressCallback({});
-		downloadManager.SetHttpFinishedCallback({});
-		downloadManager.SetHttpErrorCallback({});
+		::OpenNet::Core::P2PManager::Instance().ClearTaskCallbacks(m_torrentCallbackRegistration);
+		::OpenNet::Core::DownloadManager::Instance().ClearHttpTaskCallbacks(m_httpCallbackRegistration);
 	}
 
 	void TasksViewModel::LoadSavedTasks()
@@ -463,7 +481,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 							  missingPaths = std::move(missingPaths),
 							  details = std::move(details)]()
 		{
-			if (auto self = weak.get())
+			if (auto self = weak.get(); self && self->m_initialized.load())
 			{
 				for (auto const& task : tasks)
 				{
@@ -471,12 +489,13 @@ namespace winrt::OpenNet::ViewModels::implementation
 						? winrt::to_hstring(task.magnetUri.substr(0, 40) + "...")
 						: winrt::to_hstring(task.name);
 
+					auto const sizeBefore = self->m_tasks.Size();
 					auto vm = self->FindOrCreateItemByTaskId(task.taskId, name);
+					vm.AddDate(FormatTimestamp(task.addedTimestamp));
+					if (self->m_tasks.Size() == sizeBefore) continue;
 					vm.TargetPathMissing(missingPaths.contains(task.taskId));
 					vm.Transport(L"libtorrent · BitTorrent");
 
-					// Set add date from timestamp
-					vm.AddDate(FormatTimestamp(task.addedTimestamp));
 
 					// Set progress based on status
 					if (task.status == 3) // Completed
@@ -578,22 +597,46 @@ namespace winrt::OpenNet::ViewModels::implementation
 			}
 		});
 
-		// Also load persisted HTTP download records
-		auto httpRecords = ::OpenNet::Core::HttpStateManager::Instance().LoadAllRecords();
+	}
+
+	void TasksViewModel::LoadSavedHttpTasks()
+	{
+		auto dispatcher = m_dispatcher;
+		if (!dispatcher) return;
+		auto& state = ::OpenNet::Core::HttpStateManager::Instance();
+		state.Initialize();
+		auto httpRecords = state.LoadAllRecords();
 
 		dispatcher.TryEnqueue([weak = get_weak(), httpRecords = std::move(httpRecords)]()
 		{
-			if (auto self = weak.get())
+			if (auto self = weak.get(); self && self->m_initialized.load())
 			{
 				for (auto const& rec : httpRecords)
 				{
 					winrt::hstring name = winrt::to_hstring(rec.name);
 					winrt::hstring gid = winrt::to_hstring(rec.lastGid.empty() ? rec.recordId : rec.lastGid);
 
+					auto const stableId = winrt::to_hstring(rec.recordId);
+					winrt::OpenNet::ViewModels::TaskViewModel live{ nullptr };
+					for (auto const& item : self->m_tasks)
+					{
+						if (item.TaskType() == winrt::OpenNet::ViewModels::DownloadTaskType::Http
+							&& (item.TaskId() == stableId || item.Gid() == gid))
+						{
+							live = item;
+							break;
+						}
+					}
+					if (live)
+					{
+						live.AddDate(FormatTimestamp(rec.addedTimestamp));
+						continue;
+					}
 					auto vm = self->FindOrCreateHttpItem(gid, name);
+					if (!vm) continue;
 
 					// Ensure TaskId always points to the stable recordId
-					vm.TaskId(winrt::to_hstring(rec.recordId));
+					vm.TaskId(stableId);
 
 					// Set add date
 					vm.AddDate(FormatTimestamp(rec.addedTimestamp));
@@ -636,9 +679,6 @@ namespace winrt::OpenNet::ViewModels::implementation
 
 					switch (rec.status)
 					{
-						case 1:
-							vm.State(winrt::OpenNet::ViewModels::DownloadTaskState::Downloading);
-							break;
 						case 2:
 							vm.State(winrt::OpenNet::ViewModels::DownloadTaskState::Paused);
 							break;
@@ -649,6 +689,8 @@ namespace winrt::OpenNet::ViewModels::implementation
 							vm.State(winrt::OpenNet::ViewModels::DownloadTaskState::Failed);
 							break;
 						default:
+							// A saved active status does not confirm that aria2 restored
+							// the job. Keep Start available until live progress arrives.
 							vm.State(winrt::OpenNet::ViewModels::DownloadTaskState::Pending);
 							break;
 					}
@@ -765,7 +807,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 		// First try to find by taskId
 		for (auto const& item : m_tasks)
 		{
-			if (item.TaskId() == htaskId)
+			if (item.TaskType() == winrt::OpenNet::ViewModels::DownloadTaskType::BitTorrent && item.TaskId() == htaskId)
 			{
 				return item;
 			}
@@ -865,9 +907,9 @@ namespace winrt::OpenNet::ViewModels::implementation
 		auto taskId = winrt::to_hstring(e.taskId);
 		dispatcher.TryEnqueue(
 			[weak = get_weak(), name, taskId, e, payloadChanged,
-			 hasTorrentUpdatedSubscribers]()
+			hasTorrentUpdatedSubscribers]()
 		{
-			if (auto self = weak.get())
+			if (auto self = weak.get(); self && self->m_initialized.load())
 			{
 				// Peer detail data is not part of ProgressEvent equality. When a
 				// detail view is subscribed, use every libtorrent update as its
@@ -880,7 +922,8 @@ namespace winrt::OpenNet::ViewModels::implementation
 				item.TargetPathMissing(false);
 				item.Transport(L"libtorrent · BitTorrent");
 				bool isNewItem = (self->m_tasks.Size() > sizeBefore);
-				if (!name.empty() && item.Name() != name)
+				bool const nameChanged = !name.empty() && item.Name() != name;
+				if (nameChanged)
 				{
 					item.Name(name);
 				}
@@ -929,9 +972,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 				{
 					item.Remaining(e.isFinished ? L"0" : L"-");
 				}
-				// Only RebuildFiltered when a brand-new item was created so it
-				// appears in the filtered list. Subsequent ticks skip this.
-				if (isNewItem || previousState != nextState)
+				if (isNewItem || previousState != nextState || (nameChanged && !self->m_searchText.empty()))
 					self->RebuildFiltered();
 			}
 		});
@@ -945,7 +986,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 		auto hname = winrt::to_hstring(name);
 		dispatcher.TryEnqueue([weak = get_weak(), taskId, hname]()
 		{
-			if (auto self = weak.get())
+			if (auto self = weak.get(); self && self->m_initialized.load())
 			{
 				auto item = self->FindOrCreateItemByTaskId(taskId, hname);
 				if (!hname.empty() && item.Name() != hname)
@@ -999,8 +1040,9 @@ namespace winrt::OpenNet::ViewModels::implementation
 		// Lookup by GID for records that have not been associated yet.
 		for (auto const& item : m_tasks)
 		{
-			if (item.Gid() == gid)
+			if (item.TaskType() == winrt::OpenNet::ViewModels::DownloadTaskType::Http && item.Gid() == gid)
 			{
+				if (!recordId.empty()) item.TaskId(winrt::to_hstring(recordId));
 				return item;
 			}
 		}
@@ -1052,15 +1094,16 @@ namespace winrt::OpenNet::ViewModels::implementation
 
 		dispatcher.TryEnqueue([weak = get_weak(), gid, name, totalLen, completedLen, dlSpeed, ulSpeed, connectedPeers, connectedSeeds, percent, status, engine]()
 		{
-			if (auto self = weak.get())
+			if (auto self = weak.get(); self && self->m_initialized.load())
 			{
 				auto sizeBefore = self->m_tasks.Size();
 				auto item = self->FindOrCreateHttpItem(gid, name);
 				if (!item) return; // GID was deleted
 				bool isNewItem = (self->m_tasks.Size() > sizeBefore);
 
-				// Update name if it changed (aria2 resolves filename later)
-				if (!name.empty() && item.Name() != name)
+				// aria2 can resolve the filename after the first status update.
+				bool const nameChanged = !name.empty() && item.Name() != name;
+				if (nameChanged)
 					item.Name(name);
 
 				switch (engine)
@@ -1158,9 +1201,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 				{
 					item.Remaining(L"-");
 				}
-				// Only RebuildFiltered when a brand-new item was created so it
-				// appears in the filtered list. Subsequent ticks skip this.
-				if (isNewItem || previousState != nextState)
+				if (isNewItem || previousState != nextState || (nameChanged && !self->m_searchText.empty()))
 					self->RebuildFiltered();
 			}
 		});
@@ -1175,7 +1216,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 		auto hname = winrt::to_hstring(name);
 		dispatcher.TryEnqueue([weak = get_weak(), hgid, hname]()
 		{
-			if (auto self = weak.get())
+			if (auto self = weak.get(); self && self->m_initialized.load())
 			{
 				auto item = self->FindOrCreateHttpItem(hgid, hname);
 				if (!item) return; // GID was deleted
@@ -1201,7 +1242,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 		auto hgid = winrt::to_hstring(gid);
 		dispatcher.TryEnqueue([weak = get_weak(), hgid, reason = winrt::to_hstring(message)]()
 		{
-			if (auto self = weak.get())
+			if (auto self = weak.get(); self && self->m_initialized.load())
 			{
 				auto item = self->FindOrCreateHttpItem(hgid, L"");
 				if (!item) return; // GID was deleted
@@ -1245,16 +1286,17 @@ namespace winrt::OpenNet::ViewModels::implementation
 
 	void TasksViewModel::RebuildFiltered()
 	{
-		auto dispatcher = m_dispatcher;
-		if (!dispatcher)
-			return;
-		auto tag = m_currentFilter;
-		auto searchText = m_searchText;
-		auto tasks = m_tasks;
-		auto filtered = m_filteredTasks;
-		dispatcher.TryEnqueue([tag, searchText, tasks, filtered]()
+		if (!m_dispatcher || m_filterUpdateQueued) return;
+		m_filterUpdateQueued = true;
+		if (!m_dispatcher.TryEnqueue([weak = get_weak()]()
 		{
-			if (!tasks || !filtered) return;
+			auto self = weak.get();
+			if (!self) return;
+			self->m_filterUpdateQueued = false;
+			auto const tag = self->m_currentFilter;
+			auto const searchText = self->m_searchText;
+			auto const tasks = self->m_tasks;
+			auto const filtered = self->m_filteredTasks;
 
 			// Build desired set
 			std::vector<winrt::OpenNet::ViewModels::TaskViewModel> desired;
@@ -1262,8 +1304,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 			{
 				auto const state = item.State();
 				bool const completed =
-					item.ProgressPercent() >= 100.0
-					|| state
+					state
 					== winrt::OpenNet::ViewModels::DownloadTaskState::Completed
 					|| state
 					== winrt::OpenNet::ViewModels::DownloadTaskState::Seeding;
@@ -1359,7 +1400,8 @@ namespace winrt::OpenNet::ViewModels::implementation
 					filtered.Append(d);
 				}
 			}
-		});
+		}))
+			m_filterUpdateQueued = false;
 	}
 
 	bool TasksViewModel::IsColNameLoad()

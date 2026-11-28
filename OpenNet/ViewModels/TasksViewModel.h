@@ -183,10 +183,13 @@ namespace winrt::OpenNet::ViewModels::implementation
 		winrt::Microsoft::UI::Dispatching::DispatcherQueue m_dispatcher{ nullptr };
 		std::shared_ptr<::OpenNet::Application::Tasks::ITaskCommandService> m_taskCommandService;
 		std::atomic_bool m_initialized{};
+		std::uint64_t m_torrentCallbackRegistration{};
+		std::uint64_t m_httpCallbackRegistration{};
 
 		// Current filter tag
 		winrt::hstring m_currentFilter{ L"AllTasks" };
 		winrt::hstring m_searchText;
+		bool m_filterUpdateQueued{};
 
 		winrt::OpenNet::ViewModels::TaskViewModel FindOrCreateItem(winrt::hstring const& name);
 		winrt::OpenNet::ViewModels::TaskViewModel FindOrCreateItemByTaskId(std::string const& taskId, winrt::hstring const& name);
@@ -198,6 +201,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 		void OnHttpFinished(std::string const& gid, std::string const& name);
 		void OnHttpError(std::string const& gid, std::string const& message);
 		void LoadSavedTasks();
+		void LoadSavedHttpTasks();
 
 		// Rebuild filtered view from full list according to current filter
 		void RebuildFiltered();

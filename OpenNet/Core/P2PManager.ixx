@@ -108,9 +108,8 @@ export namespace OpenNet::Core
 		using FinishedCb = std::function<void(const std::string&, const std::string&)>;
 		using ErrorCb = std::function<void(const std::string&)>;
 
-		void SetProgressCallback(ProgressCb cb);
-		void SetFinishedCallback(FinishedCb cb);
-		void SetErrorCallback(ErrorCb cb);
+		std::uint64_t SetTaskCallbacks(ProgressCb progress, FinishedCb finished, ErrorCb error);
+		void ClearTaskCallbacks(std::uint64_t registration);
 
 	private:
 		enum class InitializationState
@@ -140,6 +139,7 @@ export namespace OpenNet::Core
 
 		std::mutex m_cbMutex;
 		ProgressCb m_progressCb;
+		std::uint64_t m_taskCallbackRegistration{};
 		FinishedCb m_finishedCb;
 		ErrorCb m_errorCb;
 	};

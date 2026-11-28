@@ -123,9 +123,8 @@ export namespace OpenNet::Core
 		std::uint64_t TotalHttpUploadSpeed() const;
 
 		// Callbacks
-		void SetHttpProgressCallback(HttpProgressCallback cb);
-		void SetHttpFinishedCallback(HttpFinishedCallback cb);
-		void SetHttpErrorCallback(HttpErrorCallback cb);
+		std::uint64_t SetHttpTaskCallbacks(HttpProgressCallback progress, HttpFinishedCallback finished, HttpErrorCallback error);
+		void ClearHttpTaskCallbacks(std::uint64_t registration);
 
 		// Direct access for advanced usage (LocalAria2Instance IS-A Aria2Instance)
 		Aria2::LocalAria2Instance* Aria2()
@@ -263,6 +262,7 @@ export namespace OpenNet::Core
 
 		// Callbacks
 		HttpProgressCallback m_progressCb;
+		std::uint64_t m_httpCallbackRegistration{};
 		HttpFinishedCallback m_finishedCb;
 		HttpErrorCallback m_errorCb;
 

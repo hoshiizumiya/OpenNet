@@ -555,20 +555,22 @@ namespace OpenNet::Core
 		co_return result;
 	}
 
-	void P2PManager::SetProgressCallback(ProgressCb cb)
+	std::uint64_t P2PManager::SetTaskCallbacks(ProgressCb progress, FinishedCb finished, ErrorCb error)
 	{
 		std::scoped_lock lk(m_cbMutex);
-		m_progressCb = std::move(cb);
+		m_progressCb = std::move(progress);
+		m_finishedCb = std::move(finished);
+		m_errorCb = std::move(error);
+		return ++m_taskCallbackRegistration;
 	}
-	void P2PManager::SetFinishedCallback(FinishedCb cb)
+
+	void P2PManager::ClearTaskCallbacks(std::uint64_t registration)
 	{
 		std::scoped_lock lk(m_cbMutex);
-		m_finishedCb = std::move(cb);
-	}
-	void P2PManager::SetErrorCallback(ErrorCb cb)
-	{
-		std::scoped_lock lk(m_cbMutex);
-		m_errorCb = std::move(cb);
+		if (registration != m_taskCallbackRegistration) return;
+		m_progressCb = {};
+		m_finishedCb = {};
+		m_errorCb = {};
 	}
 
 	void P2PManager::WireCoreCallbacks()
