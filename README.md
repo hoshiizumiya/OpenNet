@@ -26,7 +26,7 @@ The main open-source library we currently use are `libtorrent` and `aria2`.
 
 * Windows 11 25H2 or later — we recommend using the latest version of Windows 11.
 * Visual Studio 2026 (Latest, at least 18.11+).
-* More than 64GB RAM is adviced(or increase your machine virtual memory - Auto management is not stable). Machine with less RAM may still build the project, but your code and debug experience may be impacted.
+* More than 64GB RAM is adviced(at least 16GB or increase your machine virtual memory - Auto management is not stable). Machine with less RAM may still build the project, but your code and debug experience may be impacted.
 * Workloads: C++ Desktop Development, WinUI Desktop Development, and C++ WinUI app tools.
 * Windows 11 SDK (10.0.26100.0+)
 * MSVC v145/MSVC preview(or open solution and follow vs install prompts, the [MSVC Build Tools version](https://learn.microsoft.com/cpp/overview/compiler-versions#version-macros) needs V14.52+, older version will fail in compilation with module or other issues)
@@ -36,7 +36,7 @@ The main open-source library we currently use are `libtorrent` and `aria2`.
 2. Build the project 
 
 * Open Visual Studio and choose to clone the repository.
-* Enter the project's Git repository URL and choose a local path with more than 50GB free space and short path as the cl couldn't handle long path https://developercommunity.visualstudio.com/t/compiler-cant-find-source-file-in-path/10221576 (Strongly advise fast SSD/ReFS). Avoid spaces and non-ASCII characters in the path, as some older dependencies may fail. Then click "Clone". If your network is unreliable, consider using SSH or a TUN proxy for Git.
+* Enter the project's Git repository URL and choose a local path with more than 100GB free space (x64typical: vcpkg:20GB (single-platform build x86, ARM64 may require doubling), OpenNet:20GB - related to C++ cache size, nuget:5-10GB, Visual Studio:20-30GB) and short path as the cl couldn't handle long path https://developercommunity.visualstudio.com/t/compiler-cant-find-source-file-in-path/10221576 (Strongly advise fast SSD/ReFS). Avoid spaces and non-ASCII characters in the path, as some older dependencies may fail. Then click "Clone". If your network is unreliable, consider using SSH or a TUN proxy for Git.
 * Init the submodules by running the following command in the directory of the cloned repository:
   ```bash
   git submodule update --init --recursive
@@ -49,6 +49,12 @@ The main open-source library we currently use are `libtorrent` and `aria2`.
 * In Solution Explorer, ensure the bolded project is `OpenNet` and configured as the startup project.
 * Click the green Start button to begin debugging and launch the application.
 * On first run, the application will automatically download required NuGet and `vcpkg` dependencies and build them. This may take some time depending on configuration (around 30–100 minutes). Since `vcpkg` is hosted on GitHub, use a proxy if your network is restricted.
+
+3. Debugging
+
+* For windows app sdk/winui related debugging: I recommend clone the [microsoft-ui-xaml repo](https://github.com/microsoft/microsoft-ui-xaml) and check out the same branch as the one used in OpenNet (framework app will always use the latest version installed in the system, do check the version)
+you don't need to build the `microsoft-ui-xaml` project, set the target src folder as the source path in the VS->Debug->Debug Source File. 
+* For winui-essential: You may need to set the pdb path ("C:\Users\<username>\.nuget\packages\winuiessential.winui3\<version>\lib\native\<config>\<architecture>\WinUI3Package.pdb") in the VS->Tools->Options->Debugging->Symbols, or you can build the winui-essential project and set the pdb path to the output folder.
 
 ## Features
 
