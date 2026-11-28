@@ -17,7 +17,6 @@ import OpenNet.Core.P2PManager;
 import OpenNet.Core.TorrentSettings;
 import OpenNet.Helpers.WindowHelper;
 import winrt.WinUI3Package;
-import winrtplus_coroutine;
 import winrt.Windows.ApplicationModel;
 import winrt.Windows.ApplicationModel.DataTransfer;
 import winrt.Microsoft.UI.Xaml.Controls;
@@ -385,6 +384,9 @@ namespace winrt::OpenNet::UI::Shell::implementation
 
 	void NotifyIconContextMenu::SetClipboardCaptureEnabled(bool enabled)
 	{
+		auto const subscription = ++m_clipboardSubscription;
+		++m_clipboardReadGeneration;
+		m_lastCapturedClipboardUrl.clear();
 		try
 		{
 			m_clipboardRevoker.revoke();
@@ -396,99 +398,91 @@ namespace winrt::OpenNet::UI::Shell::implementation
 		{
 			return;
 		}
-		auto weak = get_weak();
-		m_clipboardRevoker = winrt::Windows::ApplicationModel::DataTransfer::Clipboard::ContentChanged(winrt::auto_revoke, [weak](auto const&, auto const&)
+		auto const weak = get_weak();
+		auto const dispatcher = DispatcherQueue();
+		m_clipboardRevoker = winrt::Windows::ApplicationModel::DataTransfer::Clipboard::ContentChanged(winrt::auto_revoke, [weak, dispatcher, subscription](auto const&, auto const&)
 		{
-			if (auto self = weak.get())
+			dispatcher.TryEnqueue([weak, subscription]()
 			{
-				self->HandleClipboardChangedAsync();
-			}
+				if (auto self = weak.get(); self && self->m_clipboardSubscription == subscription)
+				{
+					self->HandleClipboardChangedAsync();
+				}
+			});
 		});
 	}
 
 	winrt::fire_and_forget NotifyIconContextMenu::HandleClipboardChangedAsync()
 	{
 		auto strong = get_strong();
-		auto dispatcher = DispatcherQueue();
-		co_await winrtplus::resume_foreground(dispatcher);
-		if (m_clipboardDialogOpen || winrt::OpenNet::implementation::App::s_isExiting.load())
+		if (winrt::OpenNet::implementation::App::s_isExiting.load())
 		{
 			co_return;
 		}
 
+		auto const generation = ++m_clipboardReadGeneration;
+		auto const isCurrent = [this, generation]
+		{
+			return generation == m_clipboardReadGeneration
+				&& !winrt::OpenNet::implementation::App::s_isExiting.load();
+		};
+		Core::Utils::Misc::ClipboardDownloadLink link;
 		try
 		{
-			auto content = winrt::Windows::ApplicationModel::DataTransfer::Clipboard::GetContent();
-			if (!content.Contains(winrt::Windows::ApplicationModel::DataTransfer::StandardDataFormats::Text()))
-			{
-				co_return;
-			}
+			using Clock = std::chrono::steady_clock;
+			constexpr auto retryInterval = std::chrono::milliseconds{ 200 };
+			constexpr auto retryWindow = std::chrono::seconds{ 10 };
+			winrt::apartment_context ui;
+			std::optional<Clock::time_point> deadline;
 			winrt::hstring text;
-
-			bool retrying = false;
-			std::chrono::steady_clock::time_point deadline{};
-
 			while (true)
 			{
-				if (retrying)
-				{
-					if (std::chrono::steady_clock::now() >= deadline)
-					{
-						break;
-					}
-
-					co_await winrt::resume_after(200ms);
-
-					if (std::chrono::steady_clock::now() >= deadline)
-					{
-						break;
-					}
-				}
-
 				try
 				{
-					text = co_await content.GetTextAsync();
+					text = co_await Core::Utils::Misc::getCurrentClipboardText();
 					break;
 				}
-				catch (...)
+				catch (winrt::hresult_error const&)
 				{
-					if (!retrying)
-					{
-						retrying = true;
-						deadline = std::chrono::steady_clock::now() + 10s;
-					}
 				}
-			}
+				if (!isCurrent())
+					co_return;
 
-			std::wstring normalized{ text.c_str() };
-			auto const first = normalized.find_first_not_of(L" \t\r\n");
-			if (first == std::wstring::npos)
+				auto const now = Clock::now();
+				if (!deadline)
+					deadline = now + retryWindow;
+				if (now + retryInterval >= *deadline)
+					co_return;
+
+				co_await winrt::resume_after(retryInterval);
+				co_await ui;
+				if (!isCurrent() || Clock::now() >= *deadline)
+					co_return;
+			}
+			if (!isCurrent())
 			{
 				co_return;
 			}
-			auto const last = normalized.find_last_not_of(L" \t\r\n");
-			normalized = normalized.substr(first, last - first + 1);
-			text = winrt::hstring{ normalized };
-			std::wstring lower(text);
-			std::transform(
-				lower.begin(),
-				lower.end(),
-				lower.begin(),
-				::towlower);
-			bool const torrent = lower.starts_with(L"magnet:");
-			bool const httpDownload =
-				Core::Utils::Misc::isHttpDownloadUrl(text);
-			if ((!torrent && !httpDownload)
-				|| text == m_lastCapturedClipboardUrl)
-			{
-				co_return;
-			}
+			link = Core::Utils::Misc::classifyClipboardDownloadLink(text);
+		}
+		catch (...)
+		{
+			co_return;
+		}
 
-			// Do not mutate capture state or activate the main window until the
-			// clipboard value has passed the protocol-specific validation.
-			m_lastCapturedClipboardUrl = text;
-			m_clipboardDialogOpen = true;
-			if (torrent)
+		if (link.url == m_lastCapturedClipboardUrl)
+			co_return;
+		if (link.url.empty() || m_clipboardDialogOpen)
+		{
+			m_lastCapturedClipboardUrl.clear();
+			co_return;
+		}
+
+		m_lastCapturedClipboardUrl = link.url;
+		m_clipboardDialogOpen = true;
+		try
+		{
+			if (link.kind == Core::Utils::Misc::ClipboardDownloadKind::Magnet)
 			{
 				try
 				{
@@ -499,24 +493,20 @@ namespace winrt::OpenNet::UI::Shell::implementation
 				}
 				if (winrt::OpenNet::implementation::App::CreateSetMainWindow())
 				{
-					auto checkWindow = winrt::make_self<winrt::OpenNet::UI::Xaml::View::Windows::implementation::TorrentCheckModalWindow>(text);
+					auto checkWindow = winrt::make_self<winrt::OpenNet::UI::Xaml::View::Windows::implementation::TorrentCheckModalWindow>(link.url);
 					::OpenNet::Helpers::WinUIWindowHelper::WindowHelper::TrackWindow(*checkWindow);
 					checkWindow->Activate();
 				}
 			}
 			else
 			{
-				// Pass the exact snapshot that was validated above. The dialog
-				// must not re-read a different clipboard value after the main
-				// window has been activated.
-				co_await OpenAddDialogAsync(L"http", text);
+				co_await OpenAddDialogAsync(L"http", link.url);
 			}
-			m_clipboardDialogOpen = false;
 		}
 		catch (...)
 		{
-			m_clipboardDialogOpen = false;
 		}
+		m_clipboardDialogOpen = false;
 	}
 
 	void NotifyIconContextMenu::CaptureClipboardToggle_Click(winrt::Windows::Foundation::IInspectable const&, winrt::Microsoft::UI::Xaml::RoutedEventArgs const&)

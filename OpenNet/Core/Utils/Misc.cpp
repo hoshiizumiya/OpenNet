@@ -33,6 +33,8 @@ module;
 
 #include <boost/version.hpp>
 #include "LibtorrentIncludeGuard.h"
+#include <libtorrent/add_torrent_params.hpp>
+#include <libtorrent/magnet_uri.hpp>
 #include <libtorrent/sha1_hash.hpp>
 #include <libtorrent/version.hpp>
 #include "LibtorrentIncludeRestore.h"
@@ -84,7 +86,7 @@ namespace
 			value /= 1024.0;
 			++i;
 		}
-		return { {value, static_cast<Core::Utils::Misc::SizeUnit>(i)} };
+		return { { value, static_cast<Core::Utils::Misc::SizeUnit>(i) } };
 	}
 
 	std::wstring doubleToWString(double value, int precision)
@@ -108,7 +110,7 @@ namespace
 	std::wstring toLower(std::wstring_view str)
 	{
 		std::wstring result(str);
-		std::transform(result.begin(), result.end(), result.begin(), ::tolower);
+		std::transform(result.begin(), result.end(), result.begin(), ::towlower);
 		return result;
 	}
 
@@ -128,29 +130,105 @@ namespace
 		size_t pos = str.length() - suffix.length();
 		return toLower(str.substr(pos)) == toLower(suffix);
 	}
-}
 
-namespace Core::Utils::Misc
-{
-	bool isHttpDownloadUrl(winrt::hstring const& value)
+	winrt::Windows::Foundation::Uri tryGetDownloadUri(winrt::hstring const& value)
 	{
 		if (value.empty())
-			return false;
+			return nullptr;
 
 		try
 		{
 			winrt::Windows::Foundation::Uri const uri{ value };
 			auto scheme = std::wstring{ uri.SchemeName() };
 			std::ranges::transform(scheme, scheme.begin(), ::towlower);
-			return (scheme == L"http"
-					|| scheme == L"https"
-					|| scheme == L"ftp")
-				&& !uri.Host().empty();
+			if ((scheme == L"http"
+				 || scheme == L"https"
+				 || scheme == L"ftp")
+				&& !uri.Host().empty())
+			{
+				return uri;
+			}
 		}
-		catch (...)
+		catch (winrt::hresult_error const&)
+		{
+		}
+		return nullptr;
+	}
+
+	bool hasDownloadFileExtension(winrt::Windows::Foundation::Uri const& uri)
+	{
+		auto const path = uri.Path();
+		auto const view = std::wstring_view{ path };
+		auto const slash = view.find_last_of(L'/');
+		auto const fileName = winrt::Windows::Foundation::Uri::UnescapeComponent(
+			winrt::hstring{ view.substr(slash == std::wstring_view::npos ? 0 : slash + 1) });
+		auto const name = std::wstring_view{ fileName };
+		auto const dot = name.find_last_of(L'.');
+		if (dot == std::wstring_view::npos || dot == 0
+			|| name.find_first_of(L"/\\") != std::wstring_view::npos)
 		{
 			return false;
 		}
+
+		auto extension = std::wstring{ name.substr(dot + 1) };
+		std::ranges::transform(extension, extension.begin(), ::towlower);
+		// Automatic clipboard capture requires a known file suffix. A host,
+		// query value, or arbitrary suffix can also belong to a normal page.
+		constexpr std::wstring_view extensions[] = {
+			L"7z", L"apk", L"appimage", L"appx", L"appxbundle", L"avi", L"bz2",
+			L"cab", L"csv", L"deb", L"dmg", L"doc", L"docx", L"epub", L"exe",
+			L"flac", L"gif", L"gz", L"iso", L"jpeg", L"jpg", L"m4a", L"m4v",
+			L"mkv", L"mov", L"mp3", L"mp4", L"msi", L"msix", L"msixbundle",
+			L"odf", L"ods", L"odt", L"ogg", L"opus", L"pdf", L"pkg", L"png",
+			L"ppt", L"pptx", L"rar", L"rpm", L"tar", L"torrent", L"wav",
+			L"webm", L"webp", L"xls", L"xlsx", L"xz", L"zip", L"zst",
+		};
+		return std::ranges::find(extensions, std::wstring_view{ extension })
+			!= std::end(extensions);
+	}
+}
+
+namespace Core::Utils::Misc
+{
+	bool isHttpDownloadUrl(winrt::hstring const& value)
+	{
+		return static_cast<bool>(tryGetDownloadUri(value));
+	}
+
+	ClipboardDownloadLink classifyClipboardDownloadLink(winrt::hstring const& text)
+	{
+		constexpr std::wstring_view whitespace = L" \t\r\n\v\f";
+		auto const view = std::wstring_view{ text };
+		auto const first = view.find_first_not_of(whitespace);
+		if (first == std::wstring_view::npos)
+			return {};
+
+		auto const last = view.find_last_not_of(whitespace);
+		auto const value = view.substr(first, last - first + 1);
+		if (std::ranges::any_of(value, [](wchar_t ch)
+		{
+			return ch <= L' ' || ch == 0x7f;
+		}))
+			return {};
+
+		winrt::hstring url{ value };
+		if (auto const uri = tryGetDownloadUri(url); uri && hasDownloadFileExtension(uri))
+			return { ClipboardDownloadKind::File, std::move(url) };
+
+		constexpr std::wstring_view magnetPrefix = L"magnet:?";
+		if (startsWithIgnoreCase(value, magnetPrefix))
+		{
+			// libtorrent expects a lowercase scheme. Preserve query values.
+			auto normalized = std::wstring{ magnetPrefix };
+			normalized.append(value.substr(magnetPrefix.size()));
+			url = winrt::hstring{ normalized };
+			libtorrent::error_code error;
+			libtorrent::add_torrent_params params;
+			libtorrent::parse_magnet_uri(winrt::to_string(url), params, error);
+			if (!error && (params.info_hashes.has_v1() || params.info_hashes.has_v2()))
+				return { ClipboardDownloadKind::Magnet, std::move(url) };
+		}
+		return {};
 	}
 
 	winrt::hstring Core::Utils::Misc::unitString(const SizeUnit unit, const bool isSpeed)
@@ -316,7 +394,7 @@ namespace Core::Utils::Misc
 
 		using namespace std::chrono;
 
-		auto tp = sys_seconds{ seconds{timestamp} };
+		auto tp = sys_seconds{ seconds{ timestamp } };
 
 		auto local = zoned_time{
 			current_zone(),
@@ -471,17 +549,19 @@ namespace Core::Utils::Misc
 
 	winrt::Windows::Foundation::IAsyncOperation<winrt::hstring> Core::Utils::Misc::getCurrentClipboardText()
 	{
-		try
+		using namespace winrt::Windows::ApplicationModel::DataTransfer;
+		auto const clipboard = Clipboard::GetContent();
+		if (clipboard.Contains(StandardDataFormats::Text()))
 		{
-			auto clipboard = winrt::Windows::ApplicationModel::DataTransfer::Clipboard::GetContent();
-			if (clipboard.Contains(winrt::Windows::ApplicationModel::DataTransfer::StandardDataFormats::Text()))
-			{
-				co_return co_await clipboard.GetTextAsync();
-			}
+			co_return co_await clipboard.GetTextAsync();
 		}
-		catch (...)
+		// GetContent can return an empty view while the clipboard is unavailable.
+		// A native text format still being advertised distinguishes that case.
+		if (::IsClipboardFormatAvailable(CF_UNICODETEXT))
 		{
+			winrt::throw_hresult(CLIPBRD_E_CANT_OPEN);
 		}
+		co_return winrt::hstring{};
 	}
 
 	winrt::hstring Core::Utils::Misc::osName()

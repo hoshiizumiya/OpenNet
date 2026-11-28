@@ -60,6 +60,16 @@ export namespace Core::Utils::Misc
 	winrt::Windows::Foundation::IAsyncOperation<winrt::hstring> getCurrentClipboardText();
 	bool isHttpDownloadUrl(winrt::hstring const& value);
 
+	enum class ClipboardDownloadKind { None, File, Magnet };
+
+	struct ClipboardDownloadLink
+	{
+		ClipboardDownloadKind kind{ ClipboardDownloadKind::None };
+		winrt::hstring url;
+	};
+
+	ClipboardDownloadLink classifyClipboardDownloadLink(winrt::hstring const& text);
+
 	winrt::hstring osName();
 	winrt::hstring boostVersionString();
 	winrt::hstring libtorrentVersionString();

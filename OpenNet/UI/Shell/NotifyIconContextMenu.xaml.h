@@ -18,6 +18,8 @@ namespace winrt::OpenNet::UI::Shell::implementation
 		bool m_lastSuspendIncludedHttp{ false };
 		bool m_loadingToggleSettings{ false };
 		bool m_clipboardDialogOpen{ false };
+		std::uint64_t m_clipboardSubscription{};
+		std::uint64_t m_clipboardReadGeneration{};
 		winrt::hstring m_lastCapturedClipboardUrl;
 
 		void LoadToggleSettings();

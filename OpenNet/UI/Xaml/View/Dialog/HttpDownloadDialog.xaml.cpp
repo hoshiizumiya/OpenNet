@@ -331,7 +331,8 @@ namespace winrt::OpenNet::UI::Xaml::View::Dialog::implementation
 		(void)sender;
 		(void)e;
 		if (!m_recordId.empty()) co_return;
-		// preview clipboard content whether it's a valid URL
+		auto lifetime = get_strong();
+		auto urlToFetch = m_url;
 		try
 		{
 			auto weak = this->get_weak();
@@ -343,37 +344,31 @@ namespace winrt::OpenNet::UI::Xaml::View::Dialog::implementation
 				{
 					co_return;
 				}
-				auto const text = co_await Core::Utils::Misc::getCurrentClipboardText();
-				strong->SetProperty(strong->m_clipboardPreviewText, text, L"ClipboardPreviewText");
-				strong->m_clipboardPreviewVisibility = text.empty() ? Visibility::Collapsed : Visibility::Visible;
-				strong->RaisePropertyChanged(L"ClipboardPreviewVisibility");
+				try
+				{
+					auto const text = co_await Core::Utils::Misc::getCurrentClipboardText();
+					strong->SetProperty(strong->m_clipboardPreviewText, text, L"ClipboardPreviewText");
+					strong->m_clipboardPreviewVisibility = text.empty() ? Visibility::Collapsed : Visibility::Visible;
+					strong->RaisePropertyChanged(L"ClipboardPreviewVisibility");
+				}
+				catch (...)
+				{
+					// Keep the current preview if the clipboard is temporarily unavailable.
+				}
 			});
 
-			auto clipboardContent =
-				winrt::Windows::ApplicationModel::DataTransfer::Clipboard::
-					GetContent();
-			if (clipboardContent.Contains(
-					winrt::Windows::ApplicationModel::DataTransfer::
-						StandardDataFormats::Text()))
-			{
-				auto const text = co_await clipboardContent.GetTextAsync();
-				SetProperty(
-					m_clipboardPreviewText,
-					text,
-					L"ClipboardPreviewText");
-				m_clipboardPreviewVisibility =
-					text.empty()
-						? Visibility::Collapsed
-						: Visibility::Visible;
-				RaisePropertyChanged(L"ClipboardPreviewVisibility");
+			auto const text = co_await Core::Utils::Misc::getCurrentClipboardText();
+			SetProperty(m_clipboardPreviewText, text, L"ClipboardPreviewText");
+			m_clipboardPreviewVisibility = text.empty() ? Visibility::Collapsed : Visibility::Visible;
+			RaisePropertyChanged(L"ClipboardPreviewVisibility");
 
-				// Tray clipboard capture supplies a validated snapshot before
-				// ShowAsync(). Do not overwrite it by sampling the clipboard a
-				// second time after the main window becomes visible.
-				if (m_url.empty() && Core::Utils::Misc::isHttpDownloadUrl(text))
+			if (m_url.empty())
+			{
+				auto const link = Core::Utils::Misc::classifyClipboardDownloadLink(text);
+				if (link.kind == Core::Utils::Misc::ClipboardDownloadKind::File)
 				{
-					Url(text);
-					co_await FetchMetadataAsync();
+					Url(link.url);
+					urlToFetch = link.url;
 				}
 			}
 		}
@@ -381,7 +376,8 @@ namespace winrt::OpenNet::UI::Xaml::View::Dialog::implementation
 		{
 			// Clipboard access may fail
 		}
-		if (m_isUrlValid && m_fileSizeText == ResourceGetString(L"HttpDownloadSizeUnknown"))
+		if (m_isUrlValid && !m_isMetadataLoading && m_url == urlToFetch
+			&& m_fileSizeText == ResourceGetString(L"HttpDownloadSizeUnknown"))
 		{
 			co_await FetchMetadataAsync();
 		}
