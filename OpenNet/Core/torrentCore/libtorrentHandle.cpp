@@ -56,12 +56,19 @@ using namespace std::chrono_literals;
 static_assert(
 	LIBTORRENT_VERSION_MAJOR == 2
 	&& LIBTORRENT_VERSION_MINOR == 1
-	&& LIBTORRENT_VERSION_TINY >= 2,
-	"OpenNet requires libtorrent >= 2.1.2 for v2 WebSeed, pread and priority fixes.");
+	&& LIBTORRENT_VERSION_TINY >= 3,
+	"OpenNet requires libtorrent 2.1.3 or later in the 2.1 series for WebSeed and pread fixes.");
 static_assert(TORRENT_USE_RTC == 1);
 
 namespace
 {
+	// A tracker scrape reports -1 when no count is available. A nonempty
+	// local peer list can provide a lower bound even without a scrape.
+	int KnownPeerCount(int trackerCount, int localCount)
+	{
+		return (std::max)(trackerCount, localCount > 0 ? localCount : -1);
+	}
+
 	constexpr auto TorrentTaskSettingsCategory = "torrent_task_settings";
 	constexpr auto TorrentTlsCategory = "torrent_tls_protected";
 
@@ -81,9 +88,9 @@ namespace
 		}
 		if (!params.ti && !metadata.taskId.empty()
 			&& std::ranges::all_of(metadata.taskId, [](unsigned char value)
-			{
-				return std::isalnum(value) || value == '-' || value == '_';
-			}))
+		{
+			return std::isalnum(value) || value == '-' || value == '_';
+		}))
 		{
 			try
 			{
@@ -109,10 +116,12 @@ namespace
 					loaded = true;
 				}
 			}
-			catch (...) {}
+			catch (...)
+			{
+			}
 		}
 		return loaded ? std::optional<lt::add_torrent_params>{ std::move(params) }
-			: std::nullopt;
+		: std::nullopt;
 	}
 
 	OpenNet::Core::Torrent::LibtorrentHandle::TorrentDetailInfo LoadStoredDetail(
@@ -145,11 +154,11 @@ namespace
 		detail.isPaused = task->status != 3;
 		if (task->totalSize > 0)
 			detail.progressPpm = static_cast<int>(std::clamp(
-			static_cast<long double>(task->downloadedSize) * 1'000'000.0L
-			/ task->totalSize, 0.0L, 1'000'000.0L));
+				static_cast<long double>(task->downloadedSize) * 1'000'000.0L
+				/ task->totalSize, 0.0L, 1'000'000.0L));
 		if (task->downloadedSize > 0)
 			detail.shareRatio = static_cast<double>(task->uploadedSize)
-				/ task->downloadedSize;
+			/ task->downloadedSize;
 		try
 		{
 			auto const stored = LoadStoredTorrentParams(*task);
@@ -196,14 +205,14 @@ namespace
 					file.lastPiece = static_cast<int>(
 						files.map_file(index, file.size - 1, 0).piece);
 					for (int piece = file.firstPiece; piece <= file.lastPiece
-						&& piece < static_cast<int>(stored->have_pieces.size()); ++piece)
+						 && piece < static_cast<int>(stored->have_pieces.size()); ++piece)
 					{
 						if (!stored->have_pieces[lt::piece_index_t{ piece }]) continue;
 						auto const pieceStart = static_cast<std::int64_t>(piece)
 							* detail.pieceSize;
 						auto const fileStart = files.file_offset(index);
 						file.bytesCompleted += (std::min)(fileStart + file.size,
-							pieceStart + detail.pieceSize)
+														  pieceStart + detail.pieceSize)
 							- (std::max)(fileStart, pieceStart);
 					}
 				}
@@ -217,7 +226,7 @@ namespace
 		catch (std::exception const& error)
 		{
 			OutputDebugStringA(("Unable to read saved torrent metadata: "
-				+ std::string(error.what()) + "\n").c_str());
+								+ std::string(error.what()) + "\n").c_str());
 		}
 		return detail;
 	}
@@ -245,7 +254,7 @@ namespace
 						&& stored->have_pieces[lt::piece_index_t{ index }]))
 					result.states[static_cast<std::size_t>(index)] = 2;
 				else if (index < static_cast<int>(stored->piece_priorities.size())
-					&& static_cast<std::uint8_t>(stored->piece_priorities[index]) == 0)
+						 && static_cast<std::uint8_t>(stored->piece_priorities[index]) == 0)
 					result.states[static_cast<std::size_t>(index)] = 3;
 			}
 			result.webSeeds = stored->url_seeds;
@@ -260,7 +269,9 @@ namespace
 				}
 			}
 		}
-		catch (...) {}
+		catch (...)
+		{
+		}
 		return result;
 	}
 
@@ -302,7 +313,7 @@ namespace
 					identities.push_back({
 						::OpenNet::Core::Content::ContentIdentityAlgorithm::Bep52FileRootSha256,
 						std::vector<std::uint8_t>(first, first + root.size())
-					});
+										 });
 				}
 
 				::OpenNet::Core::Content::ContentCatalogService::Instance().EnqueueFile(
@@ -329,7 +340,7 @@ namespace
 	}
 
 	bool ValidateTlsBuffers(std::string const& certificate, std::string const& key,
-		std::string const& dh)
+							std::string const& dh)
 	{
 		constexpr std::size_t maximum = 1024 * 1024;
 		if (certificate.empty() || key.empty() || certificate.size() > maximum
@@ -344,7 +355,10 @@ namespace
 		if (!certBio || !keyBio) return false;
 		std::unique_ptr<X509, decltype(&X509_free)> cert(
 			PEM_read_bio_X509(certBio.get(), nullptr, nullptr, nullptr), X509_free);
-		auto noPassword = [](char*, int, int, void*) -> int { return 0; };
+		auto noPassword = [](char*, int, int, void*) -> int
+		{
+			return 0;
+		};
 		std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> privateKey(
 			PEM_read_bio_PrivateKey(keyBio.get(), nullptr, noPassword, nullptr), EVP_PKEY_free);
 		if (!cert || !privateKey || X509_check_private_key(cert.get(), privateKey.get()) != 1)
@@ -366,7 +380,7 @@ namespace
 			reinterpret_cast<BYTE*>(plaintext.data()) };
 		DATA_BLOB output{};
 		auto const ok = CryptProtectData(&input, L"OpenNet torrent TLS", nullptr,
-			nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &output);
+										 nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &output);
 		SecureZeroMemory(plaintext.data(), plaintext.size());
 		if (!ok) throw std::runtime_error("Unable to protect TLS credentials");
 		std::unique_ptr<BYTE, decltype(&LocalFree)> memory(output.pbData, LocalFree);
@@ -959,7 +973,7 @@ namespace OpenNet::Core::Torrent
 			if (!value.sourceDescription.empty()) value.sourceDescription.pop_back();
 			value.isIncoming = bool(peer.source & lt::peer_info::incoming);
 			value.isConnecting = bool(peer.flags
-				& (lt::peer_info::connecting | lt::peer_info::handshake));
+									  & (lt::peer_info::connecting | lt::peer_info::handshake));
 			value.isInteresting = bool(peer.flags & lt::peer_info::interesting);
 			value.isChoked = bool(peer.flags & lt::peer_info::choked);
 			value.isRemoteInterested = bool(peer.flags & lt::peer_info::remote_interested);
@@ -1698,7 +1712,10 @@ namespace OpenNet::Core::Torrent
 				}
 			}
 
-			try { ApplyTrackers(handle, extraTrackers); }
+			try
+			{
+				ApplyTrackers(handle, extraTrackers);
+			}
 			catch (std::exception const& error)
 			{
 				OutputDebugStringA(("Unable to apply extra trackers: " + std::string(error.what()) + "\n").c_str());
@@ -1721,7 +1738,7 @@ namespace OpenNet::Core::Torrent
 			}
 
 			handle.set_flags(requestedFlags,
-				lt::torrent_flags::paused | lt::torrent_flags::auto_managed);
+							 lt::torrent_flags::paused | lt::torrent_flags::auto_managed);
 			if (startImmediately) handle.resume();
 			RequestResumeDataForTorrent(handle);
 			return { AddTorrentOutcome::Added, taskId, {} };
@@ -1834,7 +1851,10 @@ namespace OpenNet::Core::Torrent
 				}
 			}
 
-			try { ApplyTrackers(handle, extraTrackers); }
+			try
+			{
+				ApplyTrackers(handle, extraTrackers);
+			}
 			catch (std::exception const& error)
 			{
 				OutputDebugStringA(("Unable to apply extra trackers: " + std::string(error.what()) + "\n").c_str());
@@ -1867,7 +1887,7 @@ namespace OpenNet::Core::Torrent
 					"saveTorrentCopyToDownloadDirectory").value_or(false));
 
 			handle.set_flags(requestedFlags,
-				lt::torrent_flags::paused | lt::torrent_flags::auto_managed);
+							 lt::torrent_flags::paused | lt::torrent_flags::auto_managed);
 			if (startImmediately) handle.resume();
 			RequestResumeDataForTorrent(handle);
 			return { AddTorrentOutcome::Added, taskId, {} };
@@ -1930,7 +1950,7 @@ namespace OpenNet::Core::Torrent
 			params.save_path = winrt::to_string(
 				winrt::hstring{ parent.wstring() });
 			params.renamed_files.insert_or_assign(
-				lt::file_index_t{0},
+				lt::file_index_t{ 0 },
 				winrt::to_string(winrt::hstring{ filename.wstring() }));
 
 			params.flags |= lt::torrent_flags::seed_mode
@@ -1964,21 +1984,21 @@ namespace OpenNet::Core::Torrent
 				{
 					m_session->remove_torrent(handle);
 					if (it->second.handle.is_valid())
-						return { true, it->second.infoHashV2, {} };
+						return { true, it->second.infoHashV2,{} };
 					it->second = { handle, infoHash };
 				}
 			}
 
 			handle.resume();
-			return { true, infoHash, {} };
+			return { true, infoHash,{} };
 		}
 		catch (std::exception const& exception)
 		{
-			return { false, {}, exception.what() };
+			return { false,{}, exception.what() };
 		}
 		catch (...)
 		{
-			return { false, {}, "Unknown long-seed session error" };
+			return { false,{}, "Unknown long-seed session error" };
 		}
 	}
 
@@ -2221,7 +2241,7 @@ namespace OpenNet::Core::Torrent
 			params.save_path = winrt::to_string(
 				winrt::hstring{ targetFilePath.parent_path().wstring() });
 			params.renamed_files.insert_or_assign(
-				lt::file_index_t{0},
+				lt::file_index_t{ 0 },
 				winrt::to_string(
 					winrt::hstring{ targetFilePath.filename().wstring() }));
 			for (auto const& urlSeed : urlSeeds)
@@ -2263,7 +2283,7 @@ namespace OpenNet::Core::Torrent
 					return it->second.handle.is_valid()
 						? LongSeedSessionResult{
 							true, it->second.infoHashV2, {} }
-						: LongSeedSessionResult{
+							: LongSeedSessionResult{
 							false, {}, "Long-seed session ID collision" };
 				}
 			}
@@ -2303,7 +2323,7 @@ namespace OpenNet::Core::Torrent
 				lt::error_code error;
 				params = lt::read_resume_data(
 					lt::span<char const>(reinterpret_cast<char const*>(metadata->resumeData.data()),
-						metadata->resumeData.size()), error);
+										 metadata->resumeData.size()), error);
 				restored = !error;
 			}
 			if (!restored)
@@ -2327,7 +2347,9 @@ namespace OpenNet::Core::Torrent
 						params = lt::load_torrent_file(winrt::to_string(cache.wstring()), limits);
 						restored = bool(params.ti);
 					}
-					catch (...) {}
+					catch (...)
+					{
+					}
 				}
 				if (!restored && !metadata->magnetUri.empty())
 				{
@@ -2359,7 +2381,7 @@ namespace OpenNet::Core::Torrent
 			TaskMetadata identity;
 			FillTaskInfoHashes(identity, hashes);
 			if ((!metadata->infoHashV1.empty() && !identity.infoHashV1.empty()
-					&& metadata->infoHashV1 != identity.infoHashV1)
+				 && metadata->infoHashV1 != identity.infoHashV1)
 				|| (!metadata->infoHashV2.empty() && !identity.infoHashV2.empty()
 					&& metadata->infoHashV2 != identity.infoHashV2))
 				throw std::runtime_error("Restored torrent identity does not match its task");
@@ -2558,7 +2580,9 @@ namespace OpenNet::Core::Torrent
 				if (!identity.infoHashV2.empty())
 					m_pendingDeleteByHash.insert_or_assign(identity.infoHashV2, taskId);
 			}
-			catch (...) {}
+			catch (...)
+			{
+			}
 		}
 
 		EraseTorrentRuntimeState(taskId, handle);
@@ -2810,7 +2834,7 @@ namespace OpenNet::Core::Torrent
 						peer.client,
 						peer.ip,
 						taskId,
-									   });
+										   });
 				}
 			}
 			catch (...)
@@ -3004,7 +3028,7 @@ namespace OpenNet::Core::Torrent
 					status.handle,
 					Impl::UploadActivity{ status.all_time_upload, now });
 				if (!inserted && (activity->second.uploaded != status.all_time_upload
-					|| !status.is_finished || bool(status.flags & lt::torrent_flags::paused)))
+								  || !status.is_finished || bool(status.flags & lt::torrent_flags::paused)))
 				{
 					activity->second.uploaded = status.all_time_upload;
 					activity->second.lastChange = now;
@@ -3270,7 +3294,10 @@ namespace OpenNet::Core::Torrent
 						timing.pieces = pieces;
 					}
 				}
-				std::erase_if(timings, [&active](auto const& entry) { return !active.contains(entry.first); });
+				std::erase_if(timings, [&active](auto const& entry)
+				{
+					return !active.contains(entry.first);
+				});
 				m_peerSnapshots.insert_or_assign(
 					peerSnapshot->handle, std::move(peers));
 			}
@@ -3482,9 +3509,8 @@ namespace OpenNet::Core::Torrent
 					evt.completedTimestamp = static_cast<std::int64_t>(s.completed_time);
 					evt.connectedPeers = s.num_peers;
 					evt.connectedSeeds = s.num_seeds;
-					evt.knownPeers = (std::max)(
-						s.num_incomplete, (std::max)(0, s.list_peers - s.list_seeds));
-					evt.knownSeeds = (std::max)(s.num_complete, s.list_seeds);
+					evt.knownPeers = KnownPeerCount(s.num_incomplete, s.list_peers - s.list_seeds);
+					evt.knownSeeds = KnownPeerCount(s.num_complete, s.list_seeds);
 					evt.name = s.name;
 					evt.isFinished = s.is_finished;
 					evt.isSeeding = s.is_seeding;
@@ -3784,7 +3810,7 @@ namespace OpenNet::Core::Torrent
 						std::lock_guard moveLock(m_completionMoveMutex);
 						m_completionMoves.insert_or_assign(
 							taskId, continueSeeding);
-					if (notifyCompletion) m_completionNotificationsPending.insert(taskId);
+						if (notifyCompletion) m_completionNotificationsPending.insert(taskId);
 					}
 					tf->handle.move_storage(winrt::to_string(
 						winrt::hstring{ settings.moveCompletedPath }));
@@ -4548,7 +4574,7 @@ namespace OpenNet::Core::Torrent
 
 		if (!handle.is_valid())
 			return LoadStoredDetail(m_stateManager, taskId,
-				includeTrackers, includeFiles);
+									includeTrackers, includeFiles);
 		info.isResident = true;
 
 		try
@@ -4569,9 +4595,8 @@ namespace OpenNet::Core::Torrent
 			info.numPeers = st.num_peers;
 			info.numSeeds = st.num_seeds;
 			info.numConnections = st.num_connections;
-			info.numComplete = (std::max)(st.num_complete, st.list_seeds);
-			info.numIncomplete = (std::max)(
-				st.num_incomplete, (std::max)(0, st.list_peers - st.list_seeds));
+			info.numComplete = KnownPeerCount(st.num_complete, st.list_seeds);
+			info.numIncomplete = KnownPeerCount(st.num_incomplete, st.list_peers - st.list_seeds);
 			info.state = static_cast<int>(st.state);
 			info.addedTimestamp =
 				static_cast<std::int64_t>(st.added_time);
@@ -4825,7 +4850,7 @@ namespace OpenNet::Core::Torrent
 	}
 
 	LibtorrentHandle::TorrentPieceInfo
-	LibtorrentHandle::GetTorrentPieceInfo(
+		LibtorrentHandle::GetTorrentPieceInfo(
 			std::string const& taskId) const
 	{
 		TorrentPieceInfo result;
@@ -4981,7 +5006,10 @@ namespace OpenNet::Core::Torrent
 					*stored, lt::write_torrent_flags_t{});
 				return { encoded.begin(), encoded.end() };
 			}
-			catch (...) { return {}; }
+			catch (...)
+			{
+				return {};
+			}
 		}
 
 		try
@@ -5718,7 +5746,7 @@ namespace OpenNet::Core::Torrent
 			}
 			DATA_BLOB input{ static_cast<DWORD>(bytes.size()), bytes.data() }, output{};
 			if (!CryptUnprotectData(&input, nullptr, nullptr, nullptr, nullptr,
-				CRYPTPROTECT_UI_FORBIDDEN, &output)) return false;
+									CRYPTPROTECT_UI_FORBIDDEN, &output)) return false;
 			auto wipe = [size = output.cbData](BYTE* memory)
 			{
 				SecureZeroMemory(memory, size);
@@ -5746,7 +5774,10 @@ namespace OpenNet::Core::Torrent
 			SecureZeroMemory(key.data(), key.size());
 			return result;
 		}
-		catch (...) { return false; }
+		catch (...)
+		{
+			return false;
+		}
 	}
 
 	// ---------------------------------------------------------------

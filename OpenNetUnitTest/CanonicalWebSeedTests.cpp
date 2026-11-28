@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 
 #include <CppUnitTest.h>
 #define NOMINMAX
@@ -55,7 +55,7 @@ namespace OpenNetUnitTest
 		{
 			auto const maximum = static_cast<std::size_t>(
 				(std::numeric_limits<
-					libtorrent::span<char const>::difference_type>::max)());
+				 libtorrent::span<char const>::difference_type>::max)());
 			if (size > maximum)
 				throw std::length_error(
 					"libtorrent span length is out of range");
@@ -93,8 +93,9 @@ namespace OpenNetUnitTest
 		class RangeHttpServer
 		{
 		public:
-			explicit RangeHttpServer(std::vector<std::uint8_t> bytes)
-				: m_bytes(std::move(bytes))
+			explicit RangeHttpServer(std::vector<std::uint8_t> bytes,
+									 std::unordered_map<std::string, std::string> redirects = {})
+				: m_bytes(std::move(bytes)), m_redirects(std::move(redirects))
 			{
 				Start();
 			}
@@ -147,7 +148,7 @@ namespace OpenNetUnitTest
 			~RangeHttpServer()
 			{
 				if (m_thread.joinable())
-				m_thread.request_stop();
+					m_thread.request_stop();
 				if (m_listener != INVALID_SOCKET)
 				{
 					::closesocket(m_listener);
@@ -272,8 +273,8 @@ namespace OpenNetUnitTest
 				{
 					auto valueStart = rangeHeader + 8;
 					while (valueStart < request.size()
-						&& (request[valueStart] == ' '
-							|| request[valueStart] == '\t'))
+						   && (request[valueStart] == ' '
+							   || request[valueStart] == '\t'))
 						++valueStart;
 					auto const valueEnd = request.find("\r\n", valueStart);
 					range = request.substr(
@@ -285,6 +286,15 @@ namespace OpenNetUnitTest
 					std::lock_guard lock(m_mutex);
 					m_targets.push_back(target);
 					m_ranges.push_back(range);
+				}
+
+				if (auto const redirect = m_redirects.find(target); redirect != m_redirects.end())
+				{
+					auto const header = std::format(
+						"HTTP/1.1 302 Found\r\nLocation: {}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+						redirect->second);
+					SendAll(client, header.data(), header.size());
+					return;
 				}
 
 				auto const payload = PayloadFor(target);
@@ -345,7 +355,7 @@ namespace OpenNetUnitTest
 
 				if (partial
 					&& m_successfulRangeResponses.load()
-						>= m_maxSuccessfulRangeResponses.load())
+					>= m_maxSuccessfulRangeResponses.load())
 				{
 					constexpr std::string_view unavailable =
 						"HTTP/1.1 503 Service Unavailable\r\n"
@@ -396,6 +406,7 @@ namespace OpenNetUnitTest
 
 			std::vector<std::uint8_t> m_bytes;
 			std::unordered_map<std::string, std::vector<std::uint8_t>> m_routes;
+			std::unordered_map<std::string, std::string> m_redirects;
 			mutable std::mutex m_mutex;
 			std::vector<std::string> m_targets;
 			std::vector<std::string> m_ranges;
@@ -459,7 +470,7 @@ namespace OpenNetUnitTest
 			fixture.bytes.resize(2 * 1024 * 1024 + 12345);
 			for (std::size_t index = 0; index < fixture.bytes.size(); ++index)
 				fixture.bytes[index] =
-					static_cast<std::uint8_t>((index * 131u + 17u) & 0xffu);
+				static_cast<std::uint8_t>((index * 131u + 17u) & 0xffu);
 
 			auto const sourceFile = canonicalDirectory / L"content";
 			std::ofstream output(sourceFile, std::ios::binary);
@@ -477,7 +488,7 @@ namespace OpenNetUnitTest
 				{},
 				0,
 				{}
-			});
+							});
 			lt::create_torrent creator(
 				std::move(files),
 				1024 * 1024,
@@ -568,8 +579,8 @@ namespace OpenNetUnitTest
 				outputRoot,
 				webSeed,
 				std::pair{
-					lt::file_index_t{0},
-					std::string{"download.bin"} });
+					lt::file_index_t{ 0 },
+					std::string{ "download.bin" } });
 			return outputRoot / L"download.bin";
 		}
 		struct MultiFileV2Fixture
@@ -624,13 +635,13 @@ namespace OpenNetUnitTest
 			fixture.second.resize(1024 * 1024 + 23456);
 			for (std::size_t index = 0; index < fixture.first.size(); ++index)
 				fixture.first[index] =
-					static_cast<std::uint8_t>((index * 17u + 11u) & 0xffu);
+				static_cast<std::uint8_t>((index * 17u + 11u) & 0xffu);
 			for (std::size_t index = 0; index < fixture.second.size(); ++index)
 				fixture.second[index] =
-					static_cast<std::uint8_t>((index * 29u + 7u) & 0xffu);
+				static_cast<std::uint8_t>((index * 29u + 7u) & 0xffu);
 
 			auto writeFile = [](std::filesystem::path const& path,
-				std::vector<std::uint8_t> const& bytes)
+								std::vector<std::uint8_t> const& bytes)
 			{
 				std::ofstream output(path, std::ios::binary);
 				if (!output)
@@ -837,9 +848,9 @@ namespace OpenNetUnitTest
 			{
 				auto params = lt::load_torrent_buffer(
 					lt::span<char const>{
-						metainfo.data(),
+					metainfo.data(),
 						LtSpanLength(metainfo.size())
-					});
+				});
 				if (!params.ti)
 					throw std::runtime_error(
 						"failed to load peer-seed manifest");
@@ -869,8 +880,8 @@ namespace OpenNetUnitTest
 				{
 					throw std::runtime_error(
 						error
-							? error.message()
-							: "invalid peer-seed torrent handle");
+						? error.message()
+						: "invalid peer-seed torrent handle");
 				}
 				m_handle.resume();
 
@@ -880,7 +891,7 @@ namespace OpenNetUnitTest
 				{
 					auto const status = m_handle.status(
 						lt::torrent_handle::
-							query_accurate_download_counters);
+						query_accurate_download_counters);
 					auto const port = m_session->listen_port();
 					if ((status.is_seeding || status.is_finished)
 						&& port > 0)
@@ -908,7 +919,7 @@ namespace OpenNetUnitTest
 			{
 				return m_handle.status(
 					lt::torrent_handle::
-						query_accurate_download_counters)
+					query_accurate_download_counters)
 					.total_upload;
 			}
 
@@ -927,9 +938,9 @@ namespace OpenNetUnitTest
 		{
 			auto params = lt::load_torrent_buffer(
 				lt::span<char const>{
-					reinterpret_cast<char const*>(manifest.data()),
+				reinterpret_cast<char const*>(manifest.data()),
 					LtSpanLength(manifest.size())
-				});
+			});
 			if (!params.ti)
 				throw std::runtime_error(
 					"failed to load directory manifest");
@@ -937,13 +948,13 @@ namespace OpenNetUnitTest
 			std::filesystem::create_directories(outputRoot);
 			params.save_path = Utf8Path(outputRoot);
 			params.renamed_files.insert_or_assign(
-				lt::file_index_t{0},
-				std::string{"hybrid.bin"});
+				lt::file_index_t{ 0 },
+				std::string{ "hybrid.bin" });
 			params.url_seeds.push_back(webSeed);
 			params.flags |=
 				lt::torrent_flags::disable_dht
-					| lt::torrent_flags::disable_lsd
-					| lt::torrent_flags::disable_pex;
+				| lt::torrent_flags::disable_lsd
+				| lt::torrent_flags::disable_pex;
 			params.flags &= ~lt::torrent_flags::auto_managed;
 			params.flags &= ~lt::torrent_flags::paused;
 
@@ -970,8 +981,8 @@ namespace OpenNetUnitTest
 			{
 				throw std::runtime_error(
 					error
-						? error.message()
-						: "invalid hybrid torrent handle");
+					? error.message()
+					: "invalid hybrid torrent handle");
 			}
 
 			// Do not connect the peer until one HTTP range has really
@@ -980,12 +991,12 @@ namespace OpenNetUnitTest
 			auto const webSeedDeadline =
 				std::chrono::steady_clock::now() + 10s;
 			while (origin.SuccessfulRangeResponses() == 0
-				&& std::chrono::steady_clock::now()
-					< webSeedDeadline)
+				   && std::chrono::steady_clock::now()
+				   < webSeedDeadline)
 			{
 				auto const status = handle.status(
 					lt::torrent_handle::
-						query_accurate_download_counters);
+					query_accurate_download_counters);
 				if (status.errc)
 					throw std::runtime_error(
 						status.errc.message());
@@ -1008,11 +1019,11 @@ namespace OpenNetUnitTest
 			auto const completionDeadline =
 				std::chrono::steady_clock::now() + 30s;
 			while (std::chrono::steady_clock::now()
-				< completionDeadline)
+				   < completionDeadline)
 			{
 				auto const status = handle.status(
 					lt::torrent_handle::
-						query_accurate_download_counters);
+					query_accurate_download_counters);
 				if (status.errc)
 					throw std::runtime_error(
 						status.errc.message());
@@ -1061,10 +1072,30 @@ namespace OpenNetUnitTest
 				std::ranges::any_of(
 					ranges,
 					[](std::string const& range)
-					{
-						return range.starts_with("bytes=");
-					}),
+			{
+				return range.starts_with("bytes=");
+			}),
 				L"libtorrent must use HTTP byte ranges for the URL seed");
+		}
+
+		TEST_METHOD(DirectFileWebSeedCompletesAfterRedirectChain)
+		{
+			auto fixture = MakeCanonicalFixture();
+			RangeHttpServer server{ fixture.bytes,{
+				{ "/entry.bin", "/redirect/one" },
+				{ "/redirect/one", "/redirect/two" },
+				{ "/redirect/two", "/redirect/three" },
+				{ "/redirect/three", "/origin/file.bin" }
+			} };
+			auto const output = DownloadFromWebSeed(fixture, server.Url("/entry.bin"));
+			std::ifstream input(output, std::ios::binary);
+			std::vector<std::uint8_t> downloaded(
+				std::istreambuf_iterator<char>{ input }, std::istreambuf_iterator<char>{});
+			Assert::IsTrue(downloaded == fixture.bytes,
+						   L"A redirected Web Seed must deliver the verified canonical file");
+			auto const targets = server.Targets();
+			Assert::IsTrue(std::ranges::find(targets, "/origin/file.bin") != targets.end(),
+						   L"The final URL must be reached after four redirects");
 		}
 
 		TEST_METHOD(V2MultiFileBoundaryDoesNotCoalesceAcrossFiles)
@@ -1090,11 +1121,11 @@ namespace OpenNetUnitTest
 			};
 			Assert::IsTrue(
 				readFile(outputRoot / L"v2-boundary" / L"first.bin")
-					== fixture.first,
+				== fixture.first,
 				L"the first unaligned v2 file must pass its piece hashes");
 			Assert::IsTrue(
 				readFile(outputRoot / L"v2-boundary" / L"second.bin")
-					== fixture.second,
+				== fixture.second,
 				L"the second v2 file must not be corrupted by a coalesced request from the previous file");
 
 			auto const targets = server.Targets();
@@ -1102,13 +1133,13 @@ namespace OpenNetUnitTest
 				std::ranges::find(
 					targets,
 					"/origin/v2-boundary/first.bin")
-					!= targets.end(),
+				!= targets.end(),
 				L"the first file must be requested independently");
 			Assert::IsTrue(
 				std::ranges::find(
 					targets,
 					"/origin/v2-boundary/second.bin")
-					!= targets.end(),
+				!= targets.end(),
 				L"the second file must be requested independently");
 		}
 
@@ -1119,16 +1150,16 @@ namespace OpenNetUnitTest
 
 			auto metainfo = lt::load_torrent_buffer(
 				lt::span<char const>{
-					fixture.metainfo.data(),
+				fixture.metainfo.data(),
 					LtSpanLength(fixture.metainfo.size())
-				});
+			});
 			Assert::IsNotNull(
 				metainfo.ti.get(),
 				L"canonical fixture must have torrent metadata");
 
 			auto const fileRoot =
 				metainfo.ti->layout().root(
-					lt::file_index_t{0});
+					lt::file_index_t{ 0 });
 			auto const bep52Hex = Hex(fileRoot);
 			auto const wholeFileHex =
 				Hex(Sha256(fixture.bytes));
@@ -1240,7 +1271,7 @@ namespace OpenNetUnitTest
 			auto const candidates =
 				candidateJson.GetNamedArray(L"candidates");
 			Assert::AreEqual<std::uint32_t>(
-				std::uint32_t{1},
+				std::uint32_t{ 1 },
 				candidates.Size(),
 				L"directory must return one deterministic candidate");
 
@@ -1249,7 +1280,7 @@ namespace OpenNetUnitTest
 			Assert::IsTrue(
 				static_cast<std::uint64_t>(
 					candidate.GetNamedNumber(L"size"))
-					== fixture.bytes.size(),
+				== fixture.bytes.size(),
 				L"candidate size must match the caller-known size");
 
 			bool wholeFileMatched = false;
@@ -1257,8 +1288,8 @@ namespace OpenNetUnitTest
 			auto const identities =
 				candidate.GetNamedArray(L"identities");
 			for (std::uint32_t index = 0;
-				index < identities.Size();
-				++index)
+				 index < identities.Size();
+				 ++index)
 			{
 				auto const identity =
 					identities.GetObjectAt(index);
@@ -1296,7 +1327,7 @@ namespace OpenNetUnitTest
 				static_cast<std::uint32_t>(
 					lookupJson.GetNamedNumber(
 						L"canonicalProtocolVersion"))
-					== 1,
+				== 1,
 				L"fixture must use OpenNet canonical protocol v1");
 			Assert::IsTrue(
 				lookupJson.GetNamedBoolean(
@@ -1306,23 +1337,23 @@ namespace OpenNetUnitTest
 				winrt::to_string(
 					lookupJson.GetNamedString(
 						L"canonicalInfoHashV2"))
-					== infoHashHex,
+				== infoHashHex,
 				L"directory info-hash must match canonical manifest");
 
 			auto const peers =
 				lookupJson.GetNamedArray(L"peers");
 			Assert::AreEqual<std::uint32_t>(
-				std::uint32_t{1},
+				std::uint32_t{ 1 },
 				peers.Size(),
 				L"directory must expose one deterministic peer");
 			auto const endpoint =
 				peers.GetObjectAt(0)
-					.GetNamedArray(L"endpoints")
-					.GetObjectAt(0);
+				.GetNamedArray(L"endpoints")
+				.GetObjectAt(0);
 			Assert::IsTrue(
 				winrt::to_string(
 					endpoint.GetNamedString(L"transport"))
-					== "Tcp",
+				== "Tcp",
 				L"fixture peer transport must be TCP");
 			auto const directoryPeerPort =
 				static_cast<std::uint16_t>(
@@ -1337,10 +1368,10 @@ namespace OpenNetUnitTest
 			auto validatedManifest =
 				lt::load_torrent_buffer(
 					lt::span<char const>{
-						reinterpret_cast<char const*>(
-							manifest.data()),
-						LtSpanLength(manifest.size())
-					});
+				reinterpret_cast<char const*>(
+					manifest.data()),
+					LtSpanLength(manifest.size())
+			});
 			Assert::IsNotNull(
 				validatedManifest.ti.get(),
 				L"Directory manifest must parse as torrent metadata");
@@ -1353,17 +1384,17 @@ namespace OpenNetUnitTest
 				L"Directory manifest size must match candidate");
 			Assert::IsTrue(
 				validatedManifest.ti->layout().file_path(
-					lt::file_index_t{0})
-					== "OpenNet.Content.v1/content",
+					lt::file_index_t{ 0 })
+				== "OpenNet.Content.v1/content",
 				L"manifest must use canonical OpenNet.Content.v1 path");
 			Assert::IsTrue(
 				Hex(validatedManifest.ti->layout().root(
-					lt::file_index_t{0}))
-					== selectedBep52,
+					lt::file_index_t{ 0 }))
+				== selectedBep52,
 				L"manifest BEP52 root must match selected candidate identity");
 			Assert::IsTrue(
 				Hex(validatedManifest.ti->info_hashes().v2)
-					== infoHashHex,
+				== infoHashHex,
 				L"manifest v2 info-hash must match Directory metadata");
 
 			// One successful bounded HTTP range is allowed; every later range
@@ -1385,7 +1416,7 @@ namespace OpenNetUnitTest
 				L"BEP52-verified hybrid output must match source bytes");
 			Assert::IsTrue(
 				Hex(Sha256(downloaded))
-					== wholeFileHex,
+				== wholeFileHex,
 				L"HTTP Complete gate must pass caller WholeFile SHA-256");
 			Assert::IsTrue(
 				origin.SuccessfulRangeResponses() == 1,
@@ -1400,19 +1431,19 @@ namespace OpenNetUnitTest
 				std::ranges::find(
 					directoryTargets,
 					resourceLookupTarget)
-					!= directoryTargets.end(),
+				!= directoryTargets.end(),
 				L"fixture must perform ResourceKey lookup");
 			Assert::IsTrue(
 				std::ranges::find(
 					directoryTargets,
 					contentLookupTarget)
-					!= directoryTargets.end(),
+				!= directoryTargets.end(),
 				L"fixture must perform canonical content lookup");
 			Assert::IsTrue(
 				std::ranges::find(
 					directoryTargets,
 					std::string{ manifestTarget })
-					!= directoryTargets.end(),
+				!= directoryTargets.end(),
 				L"fixture must fetch the canonical manifest");
 		}
 

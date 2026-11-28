@@ -57,6 +57,7 @@ namespace OpenNet::Core::Torrent
 
 	TorrentCreationResult TorrentCreator::Create(TorrentCreationOptions const& options, ProgressCallback progress, std::stop_token const stopToken)
 	{
+		if (stopToken.stop_requested()) throw std::runtime_error("Torrent creation canceled");
 		std::error_code filesystemError;
 		if (options.sourcePath.empty()
 			|| !std::filesystem::exists(options.sourcePath, filesystemError)
@@ -111,13 +112,17 @@ namespace OpenNet::Core::Torrent
 		hashingSettings.set_int(libtorrent::settings_pack::aio_threads, std::max(1, torrentSettings.aioThreads));
 		hashingSettings.set_int(libtorrent::settings_pack::hashing_threads, std::max(1, torrentSettings.hashingThreads));
 		auto const pieceCount = creator.num_pieces();
+		if (stopToken.stop_requested()) throw std::runtime_error("Torrent creation canceled");
 		if (progress) progress(0, pieceCount);
-		auto const completedPieces = std::make_shared<std::atomic<int>>(0);
-		libtorrent::set_piece_hashes(creator, PathUtf8(options.sourcePath.parent_path()), hashingSettings, libtorrent::pread_disk_io_constructor, [progress = std::move(progress), stopToken, pieceCount, completedPieces](libtorrent::piece_index_t)
+		// set_piece_hashes drives its completion handlers on the calling thread.
+		int completedPieces{};
+		auto const onPieceHashed = [&](libtorrent::piece_index_t)
 		{
 			if (stopToken.stop_requested()) throw std::runtime_error("Torrent creation canceled");
-			if (progress) progress(completedPieces->fetch_add(1, std::memory_order_relaxed) + 1, pieceCount);
-		}, error);
+			if (progress) progress(++completedPieces, pieceCount);
+		};
+		libtorrent::set_piece_hashes(creator, PathUtf8(options.sourcePath.parent_path()),
+									 hashingSettings, libtorrent::pread_disk_io_constructor, onPieceHashed, error);
 		if (error) throw std::runtime_error(error.message());
 		if (stopToken.stop_requested()) throw std::runtime_error("Torrent creation canceled");
 
