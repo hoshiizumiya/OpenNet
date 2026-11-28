@@ -147,6 +147,7 @@ namespace OpenNet::Core::Content
                 }
 
                 bool directoryReachable = false;
+                bool registrationFailed = false;
                 std::uint64_t attemptRevision{};
                 bool dirty{};
                 {
@@ -229,6 +230,7 @@ namespace OpenNet::Core::Content
                                 stopToken);
                             if (stopToken.stop_requested())
                                 break;
+                            registrationFailed = !result;
                             if (result)
                             {
                                 generation = result->acceptedGeneration;
@@ -473,16 +475,19 @@ namespace OpenNet::Core::Content
 
                 std::unique_lock lock(m_mutex);
                 if (m_stopping) break;
-                auto const delay = directoryReachable
+                // An unsynced revision survives a failed registration. Honor
+                // the retry delay even if polling with an older lease succeeds.
+                bool const canWakeForChanges = directoryReachable && !registrationFailed;
+                auto const delay = canWakeForChanges
                     ? std::chrono::seconds(3)
                     : std::chrono::seconds(15);
                 m_condition.wait_for(
                     lock,
                     delay,
-                    [this]
+                    [this, canWakeForChanges, attemptRevision]
                     {
                         return m_stopping
-                            || m_syncedRevision != m_revision;
+                            || (canWakeForChanges && m_revision != attemptRevision);
                     });
             }
         }

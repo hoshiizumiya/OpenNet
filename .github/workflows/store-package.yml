@@ -163,6 +163,10 @@ jobs:
         run: |
           $packageDir = "$env:GITHUB_WORKSPACE\OpenNet\AppPackages\"
           New-Item -ItemType Directory -Force $packageDir | Out-Null
+          $symbolDir = Join-Path $env:RUNNER_TEMP 'opennet-store-symbols'
+          foreach ($architecture in 'x64', 'ARM64') {
+            New-Item -ItemType Directory -Force (Join-Path $symbolDir $architecture) | Out-Null
+          }
           $arguments = @(
             'OpenNet\OpenNet.vcxproj',
             '/p:Configuration=Release',
@@ -175,6 +179,7 @@ jobs:
             "/p:AppxPackageDir=$packageDir",
             '/p:AppxPackageSigningEnabled=false',
             '/p:GenerateTemporaryStoreCertificate=false',
+            "/p:OpenNetStoreSymbolsDirectory=$symbolDir",
             "/p:AppxPackageVersion=${{ steps.meta.outputs.version }}",
             '/p:CGTHREADS=1',
             '/m:1'
@@ -222,6 +227,23 @@ jobs:
           path: OpenNet/AppPackages/**/*.msixupload
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload Store symbols to Sentry
+        continue-on-error: true
+        shell: pwsh
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_API_TOKEN }}
+        run: |
+          $symbolDir = Join-Path $env:RUNNER_TEMP 'opennet-store-symbols'
+          $pdbs = foreach ($architecture in 'x64', 'ARM64') {
+            $pdb = Join-Path $symbolDir "$architecture\OpenNet.pdb"
+            if (!(Test-Path -LiteralPath $pdb -PathType Leaf) -or (Get-Item -LiteralPath $pdb).Length -eq 0) {
+              throw "Missing OpenNet Store PDB for $architecture"
+            }
+            $pdb
+          }
+          npx.cmd --yes --package=@sentry/cli sentry-cli debug-files upload --org 4510805000454144 --project 4510939441397840 --wait-for 120 @pdbs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Publish GitHub Release
         uses: ncipollo/release-action@v1

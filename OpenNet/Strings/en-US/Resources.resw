@@ -7387,4 +7387,31 @@ Availability: {}</value>
   <data name="GlassPointerLightInfluence.Text" xml:space="preserve">
     <value>Pointer light influence</value>
   </data>
+  <data name="TasksContextReplaceHttpLink.Text" xml:space="preserve">
+    <value>Replace download link</value>
+  </data>
+  <data name="HttpDownloadPropertiesTitle" xml:space="preserve">
+    <value>HTTP download properties</value>
+  </data>
+  <data name="HttpDownloadPropertiesEditHint" xml:space="preserve">
+    <value>Use links to the same file so the download can resume at its current location.</value>
+  </data>
+  <data name="HttpDownloadPropertiesReadOnlyHint" xml:space="preserve">
+    <value>Pause an active aria2 download to edit its properties. Completed downloads and ongoing P2P transfers are read-only.</value>
+  </data>
+  <data name="HttpDownloadSaveAndResume" xml:space="preserve">
+    <value>Save and resume</value>
+  </data>
+  <data name="HttpDownloadSavePaused" xml:space="preserve">
+    <value>Save and keep paused</value>
+  </data>
+  <data name="HttpDownloadPropertiesSaveFailed" xml:space="preserve">
+    <value>Could not save download properties</value>
+  </data>
+  <data name="HttpDownloadResumeFailedTitle" xml:space="preserve">
+    <value>Could not resume the download</value>
+  </data>
+  <data name="HttpDownloadPauseFailedTitle" xml:space="preserve">
+    <value>Could not pause the download</value>
+  </data>
 </root>

@@ -52,6 +52,8 @@ export namespace OpenNet::Core
         // Record CRUD
         std::string AddRecord(std::string const& url, std::string const& savePath, std::string const& fileName);
         void UpdateRecordGid(std::string const& recordId, std::string const& gid);
+        bool UpdateResumedRecord(HttpDownloadRecord const& record, std::string const& gid,
+            std::string const& url, std::string const& savePath, std::string const& fileName);
         void UpdateRecordName(std::string const& recordId, std::string const& name);
         bool UpdateRecordOutputPath(
             std::string const& recordId,

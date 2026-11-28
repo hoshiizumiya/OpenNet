@@ -13,6 +13,7 @@ module;
 #include <objbase.h>
 #include <iphlpapi.h>
 #include <nlohmann/json.hpp>
+#include <sstream>
 
 #pragma comment(lib, "ws2_32.lib")
 
@@ -233,42 +234,108 @@ std::string OpenNet::Core::Aria2::Aria2Instance::AddUri(std::string const& Sourc
 	nlohmann::json uris;
 	uris.push_back(Source);
 	params.push_back(uris);
-	return SimpleJsonRpcCall("aria2.addUri", params.dump(2));
+	return nlohmann::json::parse(SimpleJsonRpcCall("aria2.addUri", params.dump())).get<std::string>();
+}
+
+namespace
+{
+	nlohmann::json BuildHttpOptions(OpenNet::Core::Aria2::HttpDownloadOptions const& downloadOptions)
+	{
+		nlohmann::json options = nlohmann::json::object();
+		if (!downloadOptions.Dir.empty()) options["dir"] = downloadOptions.Dir;
+		if (!downloadOptions.OutFileName.empty()) options["out"] = downloadOptions.OutFileName;
+		auto const connections = std::clamp(downloadOptions.ConnectionsPerServer, 1u, 16u);
+		options["split"] = std::to_string(connections);
+		options["max-connection-per-server"] = std::to_string(connections);
+		if (downloadOptions.MaximumDownloadRate > 0) options["max-download-limit"] = std::to_string(downloadOptions.MaximumDownloadRate);
+		if (downloadOptions.StartPaused) options["pause"] = "true";
+		if (!downloadOptions.Referer.empty()) options["referer"] = downloadOptions.Referer;
+		if (!downloadOptions.UserAgent.empty()) options["user-agent"] = downloadOptions.UserAgent;
+		if (!downloadOptions.Username.empty()) options["http-user"] = downloadOptions.Username;
+		if (!downloadOptions.Password.empty()) options["http-passwd"] = downloadOptions.Password;
+		if (!downloadOptions.Checksum.empty()) options["checksum"] = downloadOptions.Checksum;
+		if (!downloadOptions.Headers.empty() || !downloadOptions.Cookie.empty())
+		{
+			auto headers = downloadOptions.Headers;
+			if (!downloadOptions.Cookie.empty()) headers.push_back("Cookie: " + downloadOptions.Cookie);
+			options["header"] = std::move(headers);
+		}
+		return options;
+	}
 }
 
 std::string OpenNet::Core::Aria2::Aria2Instance::AddUriWithOptions(HttpDownloadOptions const& downloadOptions)
 {
-	if (downloadOptions.Uris.empty()) return {};
-	nlohmann::json params;
-	params.push_back("token:" + m_ServerToken);
+	auto uris = downloadOptions.Uris;
+	std::erase(uris, std::string{});
+	if (uris.empty()) return {};
+	auto const params = nlohmann::json::array({ "token:" + m_ServerToken, uris, BuildHttpOptions(downloadOptions) });
+	return nlohmann::json::parse(SimpleJsonRpcCall("aria2.addUri", params.dump())).get<std::string>();
+}
 
-	nlohmann::json uris;
-	for (auto const& uri : downloadOptions.Uris)
-		if (!uri.empty()) uris.push_back(uri);
-	params.push_back(uris);
+std::string OpenNet::Core::Aria2::Aria2Instance::GetDownloadOptions(std::string const& gid)
+{
+	return SimpleJsonRpcCall("aria2.getOption", nlohmann::json::array({ "token:" + m_ServerToken, gid }).dump());
+}
 
-	nlohmann::json options;
-	if (!downloadOptions.Dir.empty()) options["dir"] = downloadOptions.Dir;
-	if (!downloadOptions.OutFileName.empty()) options["out"] = downloadOptions.OutFileName;
-	auto const connections = std::clamp(downloadOptions.ConnectionsPerServer, 1u, 16u);
-	options["split"] = std::to_string(connections);
-	options["max-connection-per-server"] = std::to_string(connections);
-	if (downloadOptions.MaximumDownloadRate > 0) options["max-download-limit"] = std::to_string(downloadOptions.MaximumDownloadRate);
-	if (downloadOptions.StartPaused) options["pause"] = "true";
-	if (!downloadOptions.Referer.empty()) options["referer"] = downloadOptions.Referer;
-	if (!downloadOptions.UserAgent.empty()) options["user-agent"] = downloadOptions.UserAgent;
-	if (!downloadOptions.Username.empty()) options["http-user"] = downloadOptions.Username;
-	if (!downloadOptions.Password.empty()) options["http-passwd"] = downloadOptions.Password;
-	if (!downloadOptions.Checksum.empty()) options["checksum"] = downloadOptions.Checksum;
-	if (!downloadOptions.Headers.empty() || !downloadOptions.Cookie.empty())
+OpenNet::Core::Aria2::HttpDownloadOptions OpenNet::Core::Aria2::Aria2Instance::ReadHttpOptions(
+	std::string const& gid, HttpDownloadOptions defaults)
+{
+	auto const options = nlohmann::json::parse(GetDownloadOptions(gid));
+	auto read = [&](char const* key)
 	{
-		auto headers = downloadOptions.Headers;
-		if (!downloadOptions.Cookie.empty()) headers.push_back("Cookie: " + downloadOptions.Cookie);
-		options["header"] = std::move(headers);
+		return JsonToString(JsonGetSubKey(options, key));
+	};
+	if (auto const connections = ToUInt32(read("max-connection-per-server")); connections != 0)
+		defaults.ConnectionsPerServer = connections;
+	defaults.MaximumDownloadRate = ToUInt64(read("max-download-limit"));
+	defaults.Referer = read("referer");
+	defaults.UserAgent = read("user-agent");
+	defaults.Username = read("http-user");
+	defaults.Password = read("http-passwd");
+	if (auto checksum = read("checksum"); !checksum.empty()) defaults.Checksum = std::move(checksum);
+	std::istringstream headers{ read("header") };
+	for (std::string line; std::getline(headers, line);)
+	{
+		if (!line.empty() && line.back() == '\r') line.pop_back();
+		if (line.empty()) continue;
+		if (defaults.Cookie.empty() && line.starts_with("Cookie: ")) defaults.Cookie = line.substr(8);
+		else defaults.Headers.push_back(std::move(line));
 	}
-	params.push_back(options);
+	return defaults;
+}
 
-	return SimpleJsonRpcCall("aria2.addUri", params.dump(2));
+std::string OpenNet::Core::Aria2::Aria2Instance::AddResumableHttp(
+	HttpDownloadOptions const& target, std::string const& gid,
+	std::string const& previousOptions, bool useEditedOptions)
+{
+	auto options = useEditedOptions ? BuildHttpOptions(target) : nlohmann::json::object();
+	auto const previous = nlohmann::json::parse(previousOptions);
+	for (auto key : { "piece-length", "split", "min-split-size", "max-connection-per-server",
+		"max-download-limit", "checksum", "user-agent", "header", "referer", "http-user", "http-passwd" })
+	{
+		if (useEditedOptions && std::string_view(key) != "piece-length" && std::string_view(key) != "min-split-size")
+			continue;
+		if (auto it = previous.find(key); it != previous.end() && it->is_string() && !it->get_ref<std::string const&>().empty())
+			options[key] = *it;
+	}
+	if (!options.contains("checksum") && !target.Checksum.empty()) options["checksum"] = target.Checksum;
+	if (!target.Dir.empty()) options["dir"] = target.Dir;
+	if (!target.OutFileName.empty()) options["out"] = target.OutFileName;
+	if (!gid.empty()) options["gid"] = gid;
+	options["pause"] = "true";
+	// aria2 loads its control file independently of --continue. Do not infer
+	// progress from the length of a possibly preallocated partial file.
+	options["continue"] = "false";
+	options["always-resume"] = "true";
+	options["allow-overwrite"] = "false";
+	options["auto-file-renaming"] = "false";
+	options["remove-control-file"] = "false";
+	options["parameterized-uri"] = "false";
+	options["follow-torrent"] = "false";
+	options["follow-metalink"] = "false";
+	auto params = nlohmann::json::array({ "token:" + m_ServerToken, target.Uris, options });
+	return nlohmann::json::parse(SimpleJsonRpcCall("aria2.addUri", params.dump())).get<std::string>();
 }
 
 // ----- Status -----
@@ -341,6 +408,23 @@ OpenNet::Core::Aria2::DownloadInformation OpenNet::Core::Aria2::Aria2Instance::G
 	auto response = nlohmann::json::parse(
 		SimpleJsonRpcCall("aria2.tellStatus", params.dump(2)));
 	return ToDownloadInformation(response);
+}
+
+std::optional<OpenNet::Core::Aria2::DownloadInformation>
+OpenNet::Core::Aria2::Aria2Instance::FindTaskInformation(std::string const& gid)
+{
+	if (gid.empty()) return std::nullopt;
+	try
+	{
+		return GetTaskInformation(gid);
+	}
+	catch (winrt::hresult_illegal_method_call const& error)
+	{
+		auto const message = winrt::to_string(error.message());
+		if (message == "GID " + gid + " is not found" || message == "No such download for GID#" + gid)
+			return std::nullopt;
+		throw;
+	}
 }
 
 std::vector<OpenNet::Core::Aria2::ServersInformation> OpenNet::Core::Aria2::Aria2Instance::GetTaskServers(std::string const& Gid)
@@ -453,7 +537,8 @@ std::string OpenNet::Core::Aria2::Aria2Instance::SimpleJsonRpcCall(
 
 	if (!response.IsSucceeded)
 	{
-		throw winrt::hresult_illegal_method_call(winrt::to_hstring(response.Message));
+		auto const error = JsonRpc2::ToErrorMessage(nlohmann::json::parse(response.Message));
+		throw winrt::hresult_illegal_method_call(winrt::to_hstring(error.Message));
 	}
 
 	return response.Message;
@@ -642,6 +727,8 @@ winrt::Windows::Foundation::IAsyncAction OpenNet::Core::Aria2::LocalAria2Instanc
 	settings.emplace_back(L"rpc-secret", serverToken.c_str());
 	settings.emplace_back(L"dir", downloadsPath.c_str());
 	settings.emplace_back(L"continue", L"true");
+	settings.emplace_back(L"max-tries", L"5");
+	settings.emplace_back(L"retry-wait", L"5");
 	settings.emplace_back(L"auto-save-interval", L"1");
 	if (std::filesystem::exists(sessionFile))
 	{

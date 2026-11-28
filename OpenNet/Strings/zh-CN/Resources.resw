@@ -7387,4 +7387,31 @@
   <data name="GlassPointerLightInfluence.Text" xml:space="preserve">
     <value>指针光照影响强度</value>
   </data>
+  <data name="TasksContextReplaceHttpLink.Text" xml:space="preserve">
+    <value>更换下载链接</value>
+  </data>
+  <data name="HttpDownloadPropertiesTitle" xml:space="preserve">
+    <value>HTTP 下载属性</value>
+  </data>
+  <data name="HttpDownloadPropertiesEditHint" xml:space="preserve">
+    <value>请使用指向同一文件的链接，以便在原保存位置继续下载。</value>
+  </data>
+  <data name="HttpDownloadPropertiesReadOnlyHint" xml:space="preserve">
+    <value>请先暂停正在运行的 aria2 任务再编辑属性。已完成的任务和正在进行的 P2P 传输仅供查看。</value>
+  </data>
+  <data name="HttpDownloadSaveAndResume" xml:space="preserve">
+    <value>保存并继续下载</value>
+  </data>
+  <data name="HttpDownloadSavePaused" xml:space="preserve">
+    <value>保存并保持暂停</value>
+  </data>
+  <data name="HttpDownloadPropertiesSaveFailed" xml:space="preserve">
+    <value>无法保存下载属性</value>
+  </data>
+  <data name="HttpDownloadResumeFailedTitle" xml:space="preserve">
+    <value>无法继续下载</value>
+  </data>
+  <data name="HttpDownloadPauseFailedTitle" xml:space="preserve">
+    <value>无法暂停下载</value>
+  </data>
 </root>

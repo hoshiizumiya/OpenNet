@@ -68,9 +68,6 @@ The main open-source library we currently use are `libtorrent` and `aria2`.
 
 * Support for HTTP/HTTPS/FTP file downloads.
 * Support for automatic NAT traversal.
-* Support for distributed network features such as DHT, PEX, and LSD.
-* Support for NAT detection.
-* Support for remote control.
 * Support for user login and multi-user management.
 
 ## Learn about the project

@@ -36,9 +36,7 @@ export namespace OpenNet::Core::Aria2
 	class Aria2Instance
 	{
 	public:
-		Aria2Instance(
-			winrt::Windows::Foundation::Uri const& ServerUri,
-			std::string const& ServerToken);
+		Aria2Instance(winrt::Windows::Foundation::Uri const& ServerUri, std::string const& ServerToken);
 
 		virtual ~Aria2Instance();
 
@@ -58,6 +56,12 @@ export namespace OpenNet::Core::Aria2
 
 		std::string AddUri(std::string const& Source);
 		std::string AddUriWithOptions(HttpDownloadOptions const& options);
+		std::string GetDownloadOptions(std::string const& gid);
+		HttpDownloadOptions ReadHttpOptions(std::string const& gid, HttpDownloadOptions defaults);
+		std::string AddResumableHttp(HttpDownloadOptions const& target,
+									 std::string const& gid,
+									 std::string const& previousOptions,
+									 bool useEditedOptions);
 
 		std::mutex& InstanceLock();
 
@@ -70,6 +74,7 @@ export namespace OpenNet::Core::Aria2
 		void RefreshInformation();
 
 		DownloadInformation GetTaskInformation(std::string const& Gid, bool includeStaticDetails = true);
+		std::optional<DownloadInformation> FindTaskInformation(std::string const& gid);
 		std::vector<ServersInformation> GetTaskServers(std::string const& Gid);
 		std::vector<std::string> GetTaskList(bool includeStopped = true);
 

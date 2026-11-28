@@ -778,6 +778,13 @@
                                 Icon="{essential:FontIcon Glyph=&#xE769;}"
                                 Text="Stop" />
                             <MenuFlyoutItem
+                                x:Name="ReplaceHttpLinkMenuItem"
+                                x:Uid="TasksContextReplaceHttpLink"
+                                AutomationProperties.AutomationId="TasksContextReplaceHttpLink"
+                                Click="ReplaceHttpLinkMenuItem_Click"
+                                Text="Replace download link"
+                                Visibility="Collapsed" />
+                            <MenuFlyoutItem
                                 x:Name="PreviewTaskMenuItem"
                                 x:Uid="TasksContextPreview"
                                 AutomationProperties.AutomationId="TasksContextPreview"

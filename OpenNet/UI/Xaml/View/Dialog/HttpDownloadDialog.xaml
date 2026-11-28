@@ -40,6 +40,12 @@
             Loaded="DialogRoot_Loaded"
             Spacing="12">
 
+            <TextBlock
+                x:Name="PropertiesHint"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
+
             <!--  URL Input  -->
             <wl:LiquidGlassTextBox
                 x:Name="UrlBox"

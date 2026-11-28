@@ -58,6 +58,65 @@ namespace winrt::OpenNet::UI::Xaml::View::Dialog::implementation
 		RequestedTheme(::OpenNet::Helpers::ThemeHelper::RootTheme());
 	}
 
+	void HttpDownloadDialog::ConfigureProperties(std::string recordId, ::OpenNet::Core::HttpDownloadProperties const& properties)
+	{
+		m_recordId = std::move(recordId);
+		m_propertiesEditable = properties.canEdit;
+		auto const& options = properties.options;
+		if (!options.Uris.empty()) Url(winrt::to_hstring(options.Uris.front()));
+		SaveDirectory(winrt::to_hstring(options.Dir));
+		FileName(winrt::to_hstring(options.OutFileName));
+		ConnectionsPerServer(options.ConnectionsPerServer);
+		MaximumDownloadRate(static_cast<double>(options.MaximumDownloadRate) / 1024.0);
+		UseP2PAcceleration(options.TransferMode == ::OpenNet::Core::Aria2::HttpTransferMode::P2PPreferred);
+		Referer(winrt::to_hstring(options.Referer));
+		UserAgent(winrt::to_hstring(options.UserAgent));
+		Cookie(winrt::to_hstring(options.Cookie));
+		Username(winrt::to_hstring(options.Username));
+		Password(winrt::to_hstring(options.Password));
+		Checksum(winrt::to_hstring(options.Checksum));
+		Description(winrt::to_hstring(options.Description));
+		auto joinLines = [](auto first, auto last)
+		{
+			std::string text;
+			for (; first != last; ++first)
+			{
+				if (!text.empty()) text += '\n';
+				text += *first;
+			}
+			return winrt::to_hstring(text);
+		};
+		Headers(joinLines(options.Headers.begin(), options.Headers.end()));
+		if (!options.Uris.empty()) Mirrors(joinLines(options.Uris.begin() + 1, options.Uris.end()));
+		if (properties.totalLength > 0)
+			SetProperty(m_fileSizeText, Core::Utils::Misc::friendlyUnit(static_cast<std::int64_t>(properties.totalLength)), L"FileSizeText");
+
+		Title(box_value(ResourceGetString(L"HttpDownloadPropertiesTitle")));
+		PrimaryButtonText(properties.canEdit ? ResourceGetString(L"HttpDownloadSaveAndResume") : hstring{});
+		SecondaryButtonText(properties.canEdit ? ResourceGetString(L"HttpDownloadSavePaused") : hstring{});
+		CloseButtonText(ResourceGetString(properties.canEdit ? L"CommonCancel" : L"CommonClose"));
+		PropertiesHint().Text(ResourceGetString(properties.canEdit ? L"HttpDownloadPropertiesEditHint" : L"HttpDownloadPropertiesReadOnlyHint"));
+		PropertiesHint().Visibility(Visibility::Visible);
+		BrowseDirButton().Visibility(Visibility::Collapsed);
+		FetchMetadataButton().Visibility(Visibility::Collapsed);
+		PasteUrlButton().IsEnabled(properties.canEdit);
+		FileNameBox().IsReadOnly(true);
+		P2PAccelerationToggle().IsEnabled(false);
+		bool const readOnly = !properties.canEdit;
+		UrlBox().IsReadOnly(readOnly);
+		RefererBox().IsReadOnly(readOnly);
+		UserAgentBox().IsReadOnly(readOnly);
+		CookieBox().IsReadOnly(readOnly);
+		HeadersBox().IsReadOnly(readOnly);
+		UsernameBox().IsReadOnly(readOnly);
+		PasswordBox().IsEnabled(!readOnly);
+		MirrorsBox().IsReadOnly(readOnly);
+		ChecksumBox().IsReadOnly(readOnly);
+		DescriptionBox().IsReadOnly(readOnly);
+		ConnectionsNumberBox().IsEnabled(!readOnly);
+		MaximumRateNumberBox().IsEnabled(!readOnly);
+	}
+
 	// ------------------------------------------------------------------
 	//  Properties
 	// ------------------------------------------------------------------
@@ -121,6 +180,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Dialog::implementation
 	}
 	void HttpDownloadDialog::ConnectionsPerServer(double const value)
 	{
+		if (!std::isfinite(value)) return;
 		SetProperty(m_connectionsPerServer, static_cast<int32_t>(std::clamp(value, 1.0, 16.0)), L"ConnectionsPerServer");
 	}
 	double HttpDownloadDialog::MaximumDownloadRate() const
@@ -129,7 +189,8 @@ namespace winrt::OpenNet::UI::Xaml::View::Dialog::implementation
 	}
 	void HttpDownloadDialog::MaximumDownloadRate(double const value)
 	{
-		SetProperty(m_maximumDownloadRate, static_cast<int64_t>((std::max)(0.0, value)), L"MaximumDownloadRate");
+		if (!std::isfinite(value)) return;
+		SetProperty(m_maximumDownloadRate, static_cast<int64_t>(std::clamp(value, 0.0, 1048576.0)), L"MaximumDownloadRate");
 	}
 	bool HttpDownloadDialog::UseP2PAcceleration() const
 	{
@@ -269,6 +330,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Dialog::implementation
 	{
 		(void)sender;
 		(void)e;
+		if (!m_recordId.empty()) co_return;
 		// preview clipboard content whether it's a valid URL
 		try
 		{
@@ -381,6 +443,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Dialog::implementation
 	winrt::fire_and_forget HttpDownloadDialog::StartDownloadAsync(bool const startPaused)
 	{
 		auto lifetime = get_strong();
+		if (!m_recordId.empty() && !m_propertiesEditable) co_return;
 		if (!Core::Utils::Misc::isHttpDownloadUrl(m_url))
 		{
 			SetError(ResourceGetString(L"HttpDownloadInvalidUrlTitle"), ResourceGetString(L"HttpDownloadInvalidUrlMessage"));
@@ -426,7 +489,34 @@ namespace winrt::OpenNet::UI::Xaml::View::Dialog::implementation
 		options.Checksum = std::move(checksum);
 		auto dispatcher = DispatcherQueue();
 		auto weak = get_weak();
+		auto const recordId = m_recordId;
 		co_await winrt::resume_background();
+		if (!recordId.empty())
+		{
+			winrt::hstring error;
+			try
+			{
+				::OpenNet::Core::DownloadManager::Instance().UpdateHttpDownloadProperties(recordId, options);
+			}
+			catch (...)
+			{
+				error = winrt::hresult_error(winrt::to_hresult(), winrt::take_ownership_from_abi).message();
+			}
+			dispatcher.TryEnqueue([weak, error = std::move(error)]()
+			{
+				if (auto self = weak.get())
+				{
+					if (error.empty()) self->Hide();
+					else
+					{
+						self->IsPrimaryButtonEnabled(true);
+						self->IsSecondaryButtonEnabled(true);
+						self->SetError(ResourceGetString(L"HttpDownloadPropertiesSaveFailed"), error);
+					}
+				}
+			});
+			co_return;
+		}
 		auto gid = ::OpenNet::Core::DownloadManager::Instance().AddHttpDownload(options);
 		dispatcher.TryEnqueue([weak, gid = std::move(gid)]()
 		{
@@ -631,7 +721,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Dialog::implementation
 			{
 				auto text = co_await clipboard.GetTextAsync();
 				Url(text);
-				co_await FetchMetadataAsync();
+				if (m_recordId.empty()) co_await FetchMetadataAsync();
 			}
 		}
 		catch (...)

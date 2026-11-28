@@ -35,6 +35,17 @@ namespace OpenNet::Core
 			"http_expected_sha256";
 		constexpr auto CanonicalWebSeedUrlCategory =
 			"http_canonical_webseed_url";
+		constexpr auto HttpDescriptionCategory = "http_task_description";
+
+		bool CanEditHttpDownload(HttpDownloadRecord const& record,
+			std::optional<Aria2::DownloadInformation> const& task)
+		{
+			using Aria2::DownloadStatus;
+			return record.status != 3 && record.activeEngine == static_cast<int>(HttpTransferEngine::Aria2)
+				&& (!task || (task->Files.size() <= 1 && task->InfoHash.empty() && task->FollowedBy.empty()
+					&& (task->Status == DownloadStatus::Paused || task->Status == DownloadStatus::Error
+						|| task->Status == DownloadStatus::Removed)));
+		}
 
 		bool IsResourceHintSafe(
 			Aria2::HttpDownloadOptions const& options)
@@ -933,7 +944,6 @@ namespace OpenNet::Core
 			// Persist the download record
 			if (!gid.empty())
 			{
-				if (!effectiveOptions.Description.empty()) database.SetString("http_task_description", gid, effectiveOptions.Description);
 				auto recordId = stateManager.AddRecord(
 					effectiveOptions.Uris.front(),
 					effectiveOptions.Dir,
@@ -973,6 +983,8 @@ namespace OpenNet::Core
 				}
 
 				stateManager.UpdateRecordGid(recordId, gid);
+				if (!effectiveOptions.Description.empty())
+					database.SetString(HttpDescriptionCategory, recordId, effectiveOptions.Description);
 				stateManager.UpdateRecordTransferPolicy(
 					recordId,
 					static_cast<int>(options.TransferMode),
@@ -1175,15 +1187,7 @@ namespace OpenNet::Core
 	void DownloadManager::PauseHttpDownload(std::string const& gid)
 	{
 		if (!IsAria2Available() || gid.empty())
-			return;
-
-		if (auto record = HttpStateManager::Instance().FindByGid(gid))
-		{
-			HttpStateManager::Instance().UpdateRecordTransferPolicy(
-				record->recordId,
-				record->transferMode,
-				true);
-		}
+			throw winrt::hresult_illegal_method_call(L"The aria2 task is unavailable.");
 
 		bool hybridOwned = false;
 		std::string sessionId;
@@ -1212,30 +1216,25 @@ namespace OpenNet::Core
 				.PauseLongSeedSession(sessionId);
 
 		if (!hybridOwned)
-			CancelCanonicalHybrid(gid);
-
-		try
 		{
 			std::lock_guard rpcLock(m_aria2->InstanceLock());
-			m_aria2->Pause(gid);
+			if (m_aria2->GetTaskInformation(gid, false).Status != Aria2::DownloadStatus::Paused)
+				m_aria2->Pause(gid);
+			CancelCanonicalHybrid(gid);
 		}
-		catch (...)
+		if (auto record = HttpStateManager::Instance().FindByGid(gid))
 		{
+			HttpStateManager::Instance().UpdateRecordTransferPolicy(record->recordId, record->transferMode, true);
 		}
 	}
 
 	void DownloadManager::ResumeHttpDownload(std::string const& gid)
 	{
 		if (!IsAria2Available() || gid.empty())
-			return;
-
-		if (auto record = HttpStateManager::Instance().FindByGid(gid))
-		{
-			HttpStateManager::Instance().UpdateRecordTransferPolicy(
-				record->recordId,
-				record->transferMode,
-				false);
-		}
+			throw winrt::hresult_illegal_method_call(L"The aria2 task is unavailable.");
+		auto& stateManager = HttpStateManager::Instance();
+		auto record = stateManager.FindByGid(gid);
+		if (!record) record = stateManager.FindByRecordId(gid);
 
 		bool hybridOwned = false;
 		bool queueWorker = false;
@@ -1303,24 +1302,251 @@ namespace OpenNet::Core
 			::OpenNet::Core::P2PManager::Instance()
 				.ResumeLongSeedSession(sessionId);
 		if (hybridOwned)
-			return;
-
-		if (auto record =
-			HttpStateManager::Instance().FindByGid(gid);
-			record
-			&& TryQueueResumeResourceDiscovery(gid, *record))
 		{
+			if (record) stateManager.UpdateRecordTransferPolicy(record->recordId, record->transferMode, false);
 			return;
 		}
 
-		try
+		if (record && TryQueueResumeResourceDiscovery(gid, *record))
+		{
+			stateManager.UpdateRecordTransferPolicy(record->recordId, record->transferMode, false);
+			return;
+		}
+
+		std::lock_guard rpcLock(m_aria2->InstanceLock());
+		record = record ? stateManager.FindByRecordId(record->recordId) : stateManager.FindByGid(gid);
+		auto const currentGid = record ? record->lastGid : gid;
+		auto const task = m_aria2->FindTaskInformation(currentGid);
+		if (!task || task->Status == Aria2::DownloadStatus::Error || task->Status == Aria2::DownloadStatus::Removed)
+		{
+			if (!record) throw winrt::hresult_illegal_method_call(L"The saved download record is unavailable.");
+			RequeueHttpDownload(*record, task);
+			return;
+		}
+		if (task->Status == Aria2::DownloadStatus::Complete) return;
+		if (task->Status == Aria2::DownloadStatus::Paused) m_aria2->Resume(currentGid);
+		if (record) stateManager.UpdateRecordTransferPolicy(record->recordId, record->transferMode, false);
+	}
+
+	HttpDownloadProperties DownloadManager::GetHttpDownloadProperties(std::string const& recordId)
+	{
+		auto const record = HttpStateManager::Instance().FindByRecordId(recordId);
+		if (!record) throw winrt::hresult_illegal_method_call(L"The saved download record is unavailable.");
+		HttpDownloadProperties properties;
+		auto& options = properties.options;
+		options.Uris.push_back(record->url);
+		options.Dir = record->savePath;
+		options.OutFileName = record->fileName;
+		options.TransferMode = static_cast<Aria2::HttpTransferMode>(record->transferMode);
+		properties.totalLength = static_cast<std::uint64_t>((std::max)(record->totalSize, std::int64_t{}));
+		auto& settings = AppSettingsDatabase::Instance();
+		settings.Initialize();
+		if (auto hash = settings.GetString(ExpectedSha256Category, recordId)) options.Checksum = "sha-256=" + *hash;
+		auto const description = settings.GetString(HttpDescriptionCategory, recordId);
+		options.Description = description.value_or(settings.GetString(HttpDescriptionCategory, record->lastGid).value_or(""));
+		if (IsAria2Available())
 		{
 			std::lock_guard rpcLock(m_aria2->InstanceLock());
-			m_aria2->Resume(gid);
+			auto const task = m_aria2->FindTaskInformation(record->lastGid);
+			if (task)
+			{
+				if (options.Uris.front().empty() && !task->Files.empty() && !task->Files.front().Uris.empty())
+					options.Uris.front() = task->Files.front().Uris.front().Uri;
+				if (!task->Files.empty())
+				{
+					for (auto const& uri : task->Files.front().Uris)
+						if (!uri.Uri.empty() && std::ranges::find(options.Uris, uri.Uri) == options.Uris.end())
+							options.Uris.push_back(uri.Uri);
+				}
+				options = m_aria2->ReadHttpOptions(record->lastGid, options);
+				if (task->TotalLength > 0) properties.totalLength = task->TotalLength;
+			}
+			std::lock_guard hybridLock(m_canonicalHybridMutex);
+			properties.canEdit = CanEditHttpDownload(*record, task)
+				&& !m_canonicalHybrids.contains(record->lastGid) && !m_hybridProbeGids.contains(record->lastGid);
+		}
+		return properties;
+	}
+
+	void DownloadManager::UpdateHttpDownloadProperties(std::string const& recordId,
+		Aria2::HttpDownloadOptions const& edited)
+	{
+		if (edited.Uris.empty()) throw winrt::hresult_invalid_argument(L"Enter a download link.");
+		for (auto const& url : edited.Uris)
+		{
+			winrt::Windows::Foundation::Uri const uri{ winrt::to_hstring(url) };
+			if ((uri.SchemeName() != L"http" && uri.SchemeName() != L"https" && uri.SchemeName() != L"ftp")
+				|| uri.Host().empty())
+				throw winrt::hresult_invalid_argument(L"Enter an HTTP, HTTPS or FTP link.");
+		}
+		if (!IsAria2Available()) throw winrt::hresult_illegal_method_call(L"The aria2 engine is unavailable.");
+
+		std::lock_guard rpcLock(m_aria2->InstanceLock());
+		auto const record = HttpStateManager::Instance().FindByRecordId(recordId);
+		if (!record) throw winrt::hresult_illegal_method_call(L"The saved download record is unavailable.");
+		auto const task = m_aria2->FindTaskInformation(record->lastGid);
+		RequeueHttpDownload(*record, task, &edited);
+	}
+
+	void DownloadManager::RequeueHttpDownload(HttpDownloadRecord const& record,
+		std::optional<Aria2::DownloadInformation> const& task, Aria2::HttpDownloadOptions const* edited)
+	{
+		using Aria2::DownloadStatus;
+		if (!CanEditHttpDownload(record, task))
+			throw winrt::hresult_illegal_method_call(L"Only paused or failed single-file aria2 downloads can be updated.");
+		auto& stateManager = HttpStateManager::Instance();
+		auto const& url = edited ? edited->Uris.front() : record.url;
+		if (url.empty()) throw winrt::hresult_illegal_method_call(L"This task has no saved download link.");
+		if (auto existing = stateManager.FindActiveByUrl(url); existing && existing->recordId != record.recordId)
+			throw winrt::hresult_illegal_method_call(L"Another task is already using this download link.");
+
+		Aria2::HttpDownloadOptions target = edited ? *edited : Aria2::HttpDownloadOptions{};
+		if (!edited) target.Uris.push_back(url);
+		target.Dir = task && !task->Dir.empty() ? task->Dir : record.savePath;
+		target.OutFileName = record.fileName;
+		if (task && !task->Files.empty())
+		{
+			auto const& file = task->Files.front();
+			if (!file.Path.empty())
+			{
+				auto const path = std::filesystem::path{ winrt::to_hstring(file.Path).c_str() };
+				if (path.is_absolute() && path.has_filename())
+				{
+					target.Dir = winrt::to_string(winrt::hstring{ path.parent_path().wstring() });
+					target.OutFileName = winrt::to_string(winrt::hstring{ path.filename().wstring() });
+				}
+			}
+			if (!edited)
+			{
+				for (auto const& source : file.Uris)
+					if (!source.Uri.empty() && std::ranges::find(target.Uris, source.Uri) == target.Uris.end())
+						target.Uris.push_back(source.Uri);
+			}
+		}
+		bool const hasProgress = record.completedSize > 0 || (task && task->CompletedLength > 0);
+		if (target.Dir.empty() || target.OutFileName.empty())
+		{
+			if (hasProgress) throw winrt::hresult_illegal_method_call(L"The original download path is unavailable.");
+		}
+		else
+		{
+			if (auto existing = stateManager.FindActiveByOutputPath(target.Dir, target.OutFileName);
+				existing && existing->recordId != record.recordId)
+				throw winrt::hresult_illegal_method_call(L"Another task is already using this download path.");
+			auto const path = std::filesystem::path{ winrt::to_hstring(target.Dir).c_str() }
+				/ winrt::to_hstring(target.OutFileName).c_str();
+			auto controlPath = path;
+			controlPath += L".aria2";
+			if ((hasProgress || std::filesystem::exists(path))
+				&& !(std::filesystem::is_regular_file(path) && std::filesystem::is_regular_file(controlPath)))
+				throw winrt::hresult_illegal_method_call(L"The partial file or its .aria2 resume data is missing. Start a new download at a different path.");
+		}
+
+		auto& settings = AppSettingsDatabase::Instance();
+		settings.Initialize();
+		if (auto hash = settings.GetString(ExpectedSha256Category, record.recordId); !edited && hash)
+			target.Checksum = "sha-256=" + *hash;
+		if (edited && task && !IsResourceHintSafe(target))
+		{
+			// Only allow reusing prefilled request credentials for existing origins.
+			auto old = m_aria2->ReadHttpOptions(record.lastGid, {});
+			bool const reusesCredentials = (!old.Cookie.empty() && old.Cookie == target.Cookie)
+				|| (!old.Username.empty() && old.Username == target.Username)
+				|| (!old.Password.empty() && old.Password == target.Password)
+				|| (!old.Referer.empty() && old.Referer == target.Referer)
+				|| std::ranges::any_of(target.Headers, [&](auto const& line)
+				{
+					return std::ranges::find(old.Headers, line) != old.Headers.end();
+				});
+			if (reusesCredentials)
+			{
+				auto origin = [](std::string const& value)
+				{
+					winrt::Windows::Foundation::Uri const uri{ winrt::to_hstring(value) };
+					return std::tuple{ uri.SchemeName(), uri.Host(), uri.Port() };
+				};
+				auto const original = origin(record.url);
+				for (auto const& source : target.Uris)
+					if (origin(source) != original)
+						throw winrt::hresult_invalid_argument(L"Clear or replace the existing credentials and HTTP headers before using links on another origin.");
+			}
+		}
+		auto const previousOptions = task ? m_aria2->GetDownloadOptions(record.lastGid) : std::string{ "{}" };
+		if (!record.lastGid.empty())
+		{
+			std::lock_guard lock(m_canonicalHybridMutex);
+			if (m_canonicalHybrids.contains(record.lastGid) || m_hybridProbeGids.contains(record.lastGid))
+				throw winrt::hresult_illegal_method_call(L"Wait for the P2P transfer to finish releasing this task.");
+			m_canonicalHybridSuppressedGids.insert(record.lastGid);
+		}
+		if (task)
+		{
+			if (task->Status == DownloadStatus::Paused) m_aria2->Cancel(record.lastGid, true);
+			if (m_aria2->FindTaskInformation(record.lastGid)) m_aria2->Remove(record.lastGid);
+		}
+		std::string gid;
+		try
+		{
+			gid = m_aria2->AddResumableHttp(target, record.lastGid, previousOptions, edited != nullptr);
 		}
 		catch (...)
 		{
+			// The dialog remains open on error. Restore the old paused request if
+			// one was removed and aria2 rejected the edited options.
+			if (edited && task && !record.url.empty())
+			{
+				try
+				{
+					if (!m_aria2->FindTaskInformation(record.lastGid))
+					{
+						target.Uris = { record.url };
+						if (!task->Files.empty())
+						{
+							for (auto const& source : task->Files.front().Uris)
+								if (!source.Uri.empty() && std::ranges::find(target.Uris, source.Uri) == target.Uris.end())
+									target.Uris.push_back(source.Uri);
+						}
+						target.Checksum.clear();
+						(void)m_aria2->AddResumableHttp(target, record.lastGid, previousOptions, false);
+						m_aria2->SaveSession();
+					}
+				}
+				catch (...) { OutputDebugStringA("Unable to requeue the previous paused aria2 request.\n"); }
+			}
+			throw;
 		}
+		if (!stateManager.UpdateResumedRecord(record, gid, url, target.Dir, target.OutFileName))
+		{
+			RemoveAria2TaskUnlocked(*m_aria2, gid);
+			throw winrt::hresult_illegal_method_call(L"Could not save the download. Its partial files were kept.");
+		}
+		if (edited)
+		{
+			settings.SetString(HttpDescriptionCategory, record.recordId, target.Description);
+			if (auto checksum = ParseExpectedSha256(target.Checksum))
+				settings.SetString(ExpectedSha256Category, record.recordId, checksum->ToHex());
+			else settings.Delete(ExpectedSha256Category, record.recordId);
+			settings.Delete(ResourceHintEligibilityCategory, record.recordId);
+			settings.Delete(ResourceValidatorKeyCategory, record.recordId);
+			settings.Delete(CanonicalWebSeedUrlCategory, record.recordId);
+		}
+		{
+			std::lock_guard lock(m_mutex);
+			m_gidToRecordId[gid] = record.recordId;
+			m_httpTaskSnapshots.erase(gid);
+			m_httpServerSnapshots.erase(gid);
+			m_httpResourceDiscoveries.erase(gid);
+			m_lastHttpStatuses[gid] = DownloadStatus::Paused;
+			m_httpTaskLogs[gid].push_back({
+				std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count(),
+				edited ? "Download properties updated." : "Retrying download on the original path." });
+		}
+		if (!edited || !edited->StartPaused)
+		{
+			m_aria2->Resume(gid);
+			stateManager.UpdateRecordTransferPolicy(record.recordId, record.transferMode, false);
+		}
+		m_aria2->SaveSession();
 	}
 
 	void DownloadManager::CancelHttpDownload(std::string const& gid)
@@ -1578,7 +1804,11 @@ namespace OpenNet::Core
 			return;
 		}
 		for (auto const& gid : gids)
-			PauseHttpDownload(gid);
+		{
+			try { PauseHttpDownload(gid); }
+			catch (winrt::hresult_error const& error) { OutputDebugStringW(error.message().c_str()); }
+			catch (std::exception const& error) { OutputDebugStringA(error.what()); }
+		}
 	}
 
 	void DownloadManager::ResumeAllHttp()
@@ -1596,7 +1826,11 @@ namespace OpenNet::Core
 			return;
 		}
 		for (auto const& gid : gids)
-			ResumeHttpDownload(gid);
+		{
+			try { ResumeHttpDownload(gid); }
+			catch (winrt::hresult_error const& error) { OutputDebugStringW(error.message().c_str()); }
+			catch (std::exception const& error) { OutputDebugStringA(error.what()); }
+		}
 	}
 
 	void DownloadManager::ClearCompletedHttp()
@@ -3164,8 +3398,8 @@ namespace OpenNet::Core
 					if (!canonicalHybridHoldingError)
 					{
 						m_lastHttpStatuses[gid] = task.Status;
-						if (previousStatus
-							&& *previousStatus != task.Status)
+						if ((previousStatus && *previousStatus != task.Status)
+							|| (!previousStatus && task.Status == Aria2::DownloadStatus::Error))
 						{
 							auto const text =
 								task.Status == Aria2::DownloadStatus::Complete
@@ -3309,9 +3543,7 @@ namespace OpenNet::Core
 						continue;
 					}
 
-					if (previousStatus
-						&& *previousStatus
-							!= Aria2::DownloadStatus::Error)
+					if (previousStatus != Aria2::DownloadStatus::Error)
 					{
 						// Do not suppress an in-flight ResourceKey lookup here.
 						// A very fast origin failure may happen before discovery
@@ -3336,7 +3568,8 @@ namespace OpenNet::Core
 						if (errorCb)
 							errorCb(
 								gid,
-								Aria2::ToFriendlyName(task));
+								(task.ErrorMessage.empty() ? std::string{ "aria2 download failed" } : task.ErrorMessage)
+								+ " (aria2 " + std::to_string(task.ErrorCode) + ")");
 					}
 				}
 			}

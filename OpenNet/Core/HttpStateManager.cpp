@@ -150,6 +150,10 @@ namespace OpenNet::Core
                 output_key      TEXT NOT NULL DEFAULT ''
             );
             CREATE INDEX IF NOT EXISTS idx_http_gid ON http_downloads(last_gid);
+            UPDATE http_downloads SET last_gid = substr(last_gid, 2, 16)
+            WHERE length(last_gid) = 18 AND substr(last_gid, 1, 1) = '"'
+                AND substr(last_gid, -1, 1) = '"'
+                AND substr(last_gid, 2, 16) NOT GLOB '*[^0-9a-fA-F]*';
         )";
 
         char* errMsg = nullptr;
@@ -533,6 +537,32 @@ namespace OpenNet::Core
         sqlite3_bind_text(stmt, 2, recordId.c_str(), -1, SQLITE_TRANSIENT);
         sqlite3_step(stmt);
         sqlite3_finalize(stmt);
+    }
+
+    bool HttpStateManager::UpdateResumedRecord(HttpDownloadRecord const& record, std::string const& gid,
+        std::string const& url, std::string const& savePath, std::string const& fileName)
+    {
+        auto const outputKey = NormalizeHttpOutputKey(savePath, fileName);
+        std::lock_guard lock(m_mutex);
+        if (!m_db) return false;
+
+        constexpr char sql[] = R"(
+            UPDATE http_downloads SET url = ?, last_gid = ?, save_path = ?, file_name = ?,
+                output_key = ?, status = 2, user_requested_paused = 1
+            WHERE record_id = ? AND last_gid = ? AND status <> 3 AND active_engine = 0;
+        )";
+        sqlite3_stmt* stmt = nullptr;
+        if (sqlite3_prepare_v2(m_db, sql, -1, &stmt, nullptr) != SQLITE_OK) return false;
+        sqlite3_bind_text(stmt, 1, url.c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(stmt, 2, gid.c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(stmt, 3, savePath.c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(stmt, 4, fileName.c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(stmt, 5, outputKey.c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(stmt, 6, record.recordId.c_str(), -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(stmt, 7, record.lastGid.c_str(), -1, SQLITE_TRANSIENT);
+        auto const updated = sqlite3_step(stmt) == SQLITE_DONE && sqlite3_changes(m_db) == 1;
+        sqlite3_finalize(stmt);
+        return updated;
     }
 
     void HttpStateManager::UpdateRecordName(std::string const& recordId, std::string const& name)

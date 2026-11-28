@@ -1351,8 +1351,13 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		auto const magnetUri = GetMagnetUri(task, detail);
 		auto const savePath = GetTaskSavePath(task, detail);
 
-		StartTaskMenuItem().IsEnabled(hasSelection && !isActive);
-		StopTaskMenuItem().IsEnabled(hasSelection && isActive);
+		StartTaskMenuItem().IsEnabled(hasSelection && m_viewModel.CanStartSelectedTask());
+		StopTaskMenuItem().IsEnabled(hasSelection && m_viewModel.CanPauseSelectedTask());
+		bool const isHttp = hasSelection && task.TaskType() == winrt::OpenNet::ViewModels::DownloadTaskType::Http;
+		ReplaceHttpLinkMenuItem().Visibility(isHttp ? Visibility::Visible : Visibility::Collapsed);
+		ReplaceHttpLinkMenuItem().IsEnabled(isHttp && (
+			state == winrt::OpenNet::ViewModels::DownloadTaskState::Failed ||
+			state == winrt::OpenNet::ViewModels::DownloadTaskState::Paused));
 		PreviewTaskMenuItem().IsEnabled(isBitTorrent && hasPreview);
 		UpdateTrackerMenuItem().IsEnabled(
 			isBitTorrent && detail.has_value() && isActive);
@@ -1391,7 +1396,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		SendToMenuItem().IsEnabled(isBitTorrent && hasFile);
 		SendToDefaultApplicationMenuItem().IsEnabled(isBitTorrent && hasFile);
 		CopyTaskMenuItem().IsEnabled(hasSelection);
-		PropertiesMenuItem().IsEnabled(isBitTorrent);
+		PropertiesMenuItem().IsEnabled(hasSelection);
 	}
 
 	void TasksPage::TasksColumnAutoSizeSelectedWidth_Click(winrt::Windows::Foundation::IInspectable const&, winrt::Microsoft::UI::Xaml::RoutedEventArgs const&)
@@ -1441,6 +1446,12 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		SynchronizeTaskRows();
 		m_sortState.Reset();
 		AutoSizeAllTaskColumns();
+	}
+
+	winrt::fire_and_forget TasksPage::ReplaceHttpLinkMenuItem_Click(
+		winrt::Windows::Foundation::IInspectable const&, winrt::Microsoft::UI::Xaml::RoutedEventArgs const&)
+	{
+		co_await ShowTaskPropertiesAsync();
 	}
 
 	void TasksPage::StartTaskMenuItem_Click(winrt::Windows::Foundation::IInspectable const&, winrt::Microsoft::UI::Xaml::RoutedEventArgs const&)
@@ -2019,9 +2030,39 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 
 	winrt::Windows::Foundation::IAsyncAction TasksPage::ShowTaskPropertiesAsync()
 	{
+		auto lifetime = get_strong();
+		auto const task = m_viewModel ? m_viewModel.SelectedTask() : nullptr;
+		if (!task) co_return;
+		if (task.TaskType() == winrt::OpenNet::ViewModels::DownloadTaskType::Http)
+		{
+			auto const root = XamlRoot();
+			if (!root) co_return;
+			auto const recordId = winrt::to_string(task.TaskId());
+			winrt::apartment_context ui;
+			try
+			{
+				co_await winrt::resume_background();
+				auto const properties = ::OpenNet::Core::DownloadManager::Instance().GetHttpDownloadProperties(recordId);
+				co_await ui;
+				if (XamlRoot() != root) co_return;
+
+				using Dialog = winrt::OpenNet::UI::Xaml::View::Dialog::implementation::HttpDownloadDialog;
+				auto dialog = winrt::make<Dialog>();
+				winrt::get_self<Dialog>(dialog)->ConfigureProperties(recordId, properties);
+				dialog.XamlRoot(root);
+				co_await dialog.ShowAsync();
+			}
+			catch (...)
+			{
+				::OpenNet::Service::Notification::InfoBarService::Instance().Show(
+					::OpenNet::Service::Notification::InfoBarMessage::Error(
+						ResourceGetString(L"HttpDownloadPropertiesTitle"),
+						winrt::hresult_error(winrt::to_hresult(), winrt::take_ownership_from_abi).message()));
+			}
+			co_return;
+		}
 		try
 		{
-			auto task = m_viewModel ? m_viewModel.SelectedTask() : nullptr;
 			if (!IsBitTorrentTask(task))
 			{
 				co_return;

@@ -3,6 +3,7 @@
 #include "UI/Xaml/View/Dialog/HttpDownloadDialog.g.h"
 
 import OpenNet.ViewModels.ObservableMixin;
+import OpenNet.Core.DownloadManager;
 
 namespace winrt::OpenNet::UI::Xaml::View::Dialog::implementation
 {
@@ -11,6 +12,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Dialog::implementation
 		using ::OpenNet::ViewModels::ObservableMixin<HttpDownloadDialog>::SetProperty;
 		HttpDownloadDialog();
 		void InitializeComponent();
+		void ConfigureProperties(std::string recordId, ::OpenNet::Core::HttpDownloadProperties const& properties);
 
 		// IDL-exposed read-only properties
 		winrt::hstring Url() const;
@@ -72,6 +74,8 @@ namespace winrt::OpenNet::UI::Xaml::View::Dialog::implementation
 		static void AppendLines(std::vector<std::string>& destination, winrt::hstring const& text);
 
 		winrt::hstring m_url;
+		std::string m_recordId;
+		bool m_propertiesEditable{};
 		winrt::hstring m_saveDir;
 		winrt::hstring m_fileName;
 		bool m_isUrlValid{ false };

@@ -56,6 +56,12 @@ export namespace OpenNet::Core
 		std::int64_t timestamp{};
 		std::string content;
 	};
+	struct HttpDownloadProperties
+	{
+		Aria2::HttpDownloadOptions options;
+		std::uint64_t totalLength{};
+		bool canEdit{};
+	};
 
 	struct HttpResourceDiscovery
 	{
@@ -99,6 +105,8 @@ export namespace OpenNet::Core
 		std::string GetRecordIdForGid(std::string const& gid) const;
 		void PauseHttpDownload(std::string const& gid);
 		void ResumeHttpDownload(std::string const& gid);
+		HttpDownloadProperties GetHttpDownloadProperties(std::string const& recordId);
+		void UpdateHttpDownloadProperties(std::string const& recordId, Aria2::HttpDownloadOptions const& edited);
 		void CancelHttpDownload(std::string const& gid);
 		void RemoveHttpDownload(std::string const& gid);
 		void DeleteHttpDownload(
@@ -158,6 +166,9 @@ export namespace OpenNet::Core
 			std::string const& recordId);
 		void CancelCanonicalHybrid(std::string const& gid);
 		void ShowHttpCompletionToast(std::string const& gid, Aria2::DownloadInformation const& task);
+		// The caller holds the aria2 instance lock.
+		void RequeueHttpDownload(HttpDownloadRecord const& record,
+			std::optional<Aria2::DownloadInformation> const& task, Aria2::HttpDownloadOptions const* edited = nullptr);
 
 	private:
 		std::unique_ptr<Aria2::LocalAria2Instance> m_aria2;

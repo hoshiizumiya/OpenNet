@@ -16,6 +16,8 @@ import OpenNet.Core.P2PManager;
 import OpenNet.Core.Setting.LocalSetting;
 import OpenNet.Core.Setting.SettingKeys;
 import OpenNet.Core.torrentCore.LibtorrentHandle;
+import OpenNet.Core.Utils.Message;
+import OpenNet.Service.Notification.InfoBarService;
 import winrt.Microsoft.UI.Dispatching;
 import winrt.Windows.Foundation;
 import winrt.Windows.Storage;
@@ -31,6 +33,11 @@ namespace winrt::OpenNet::ViewModels::implementation
 	using namespace ::Core::Utils::Misc;
 	static winrt::hstring FormatRatio(std::uint64_t uploaded, std::uint64_t downloaded);
 	static winrt::hstring FormatSeedsPeers(int connectedSeeds, int connectedPeers, int knownSeeds, int knownPeers);
+	static void ShowHttpCommandError(winrt::hstring const& title, winrt::hstring const& message)
+	{
+		using namespace ::OpenNet::Service::Notification;
+		InfoBarService::Instance().Show(InfoBarMessage::Error(title, message));
+	}
 	static ::OpenNet::Application::Tasks::TaskOperation MakeTaskOperation(
 		winrt::OpenNet::ViewModels::TaskViewModel const& task,
 		bool const deleteDownloadedFiles = false)
@@ -126,6 +133,13 @@ namespace winrt::OpenNet::ViewModels::implementation
 			if (selectedTask)
 			{
 				auto taskType = selectedTask.TaskType();
+				if (taskType == winrt::OpenNet::ViewModels::DownloadTaskType::Http)
+				{
+					auto const title = ResourceGetString(L"HttpDownloadResumeFailedTitle");
+					try { co_await self->m_taskCommandService->StartAsync(MakeTaskOperation(selectedTask)); }
+					catch (...) { ShowHttpCommandError(title, winrt::hresult_error(winrt::to_hresult(), winrt::take_ownership_from_abi).message()); }
+					co_return;
+				}
 				co_await self->m_taskCommandService->StartAsync(MakeTaskOperation(selectedTask));
 				if (auto dispatcher = self->m_dispatcher)
 				{
@@ -168,6 +182,13 @@ namespace winrt::OpenNet::ViewModels::implementation
 			auto selectedTask = self->m_selectedTask;
 			if (selectedTask)
 			{
+				if (selectedTask.TaskType() == winrt::OpenNet::ViewModels::DownloadTaskType::Http)
+				{
+					auto const title = ResourceGetString(L"HttpDownloadPauseFailedTitle");
+					try { co_await self->m_taskCommandService->PauseAsync(MakeTaskOperation(selectedTask)); }
+					catch (...) { ShowHttpCommandError(title, winrt::hresult_error(winrt::to_hresult(), winrt::take_ownership_from_abi).message()); }
+					co_return;
+				}
 				co_await self->m_taskCommandService->PauseAsync(MakeTaskOperation(selectedTask));
 				if (auto dispatcher = self->m_dispatcher)
 				{
@@ -701,6 +722,9 @@ namespace winrt::OpenNet::ViewModels::implementation
 	{
 		if (!m_selectedTask) return false;
 		auto const state = m_selectedTask.State();
+		if (m_selectedTask.TaskType() == winrt::OpenNet::ViewModels::DownloadTaskType::Http
+			&& state == winrt::OpenNet::ViewModels::DownloadTaskState::Completed)
+			return false;
 		return state != winrt::OpenNet::ViewModels::DownloadTaskState::Downloading
 			&& state != winrt::OpenNet::ViewModels::DownloadTaskState::Seeding;
 	}
@@ -709,6 +733,9 @@ namespace winrt::OpenNet::ViewModels::implementation
 	{
 		if (!m_selectedTask) return false;
 		auto const state = m_selectedTask.State();
+		if (m_selectedTask.TaskType() == winrt::OpenNet::ViewModels::DownloadTaskType::Http
+			&& state == winrt::OpenNet::ViewModels::DownloadTaskState::Pending)
+			return true;
 		return state == winrt::OpenNet::ViewModels::DownloadTaskState::Downloading
 			|| state == winrt::OpenNet::ViewModels::DownloadTaskState::Seeding;
 	}
@@ -1031,10 +1058,6 @@ namespace winrt::OpenNet::ViewModels::implementation
 				auto item = self->FindOrCreateHttpItem(gid, name);
 				if (!item) return; // GID was deleted
 				bool isNewItem = (self->m_tasks.Size() > sizeBefore);
-				if (!isNewItem && static_cast<double>(percent) + 0.01 < item.ProgressPercent())
-				{
-					return;
-				}
 
 				// Update name if it changed (aria2 resolves filename later)
 				if (!name.empty() && item.Name() != name)
@@ -1172,19 +1195,19 @@ namespace winrt::OpenNet::ViewModels::implementation
 
 	void TasksViewModel::OnHttpError(std::string const& gid, std::string const& message)
 	{
-		(void)message;
 		auto dispatcher = m_dispatcher;
 		if (!dispatcher)
 			return;
 		auto hgid = winrt::to_hstring(gid);
-		dispatcher.TryEnqueue([weak = get_weak(), hgid]()
+		dispatcher.TryEnqueue([weak = get_weak(), hgid, reason = winrt::to_hstring(message)]()
 		{
 			if (auto self = weak.get())
 			{
 				auto item = self->FindOrCreateHttpItem(hgid, L"");
 				if (!item) return; // GID was deleted
 				item.State(winrt::OpenNet::ViewModels::DownloadTaskState::Failed);
-				item.DownloadRate(L"Error");
+				item.DownloadRate(L"0 B/s");
+				ShowHttpCommandError(item.Name(), reason);
 				self->RebuildFiltered();
 			}
 		});
