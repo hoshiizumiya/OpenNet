@@ -23,6 +23,10 @@ options instead of pretending they were persisted by OpenNet. The runtime
 compatibility target is recorded in
 `docs/qbittorrent-webapi-compatibility-matrix.md`.
 
+The bundled frontend can be newer than the API compatibility target. The
+current snapshot sends `torrents/cancelFetchMetadata` when closing an add
+dialog. OpenNet has no background WebUI metadata lookup to cancel.
+
 The qBittorrent source is GPL-2.0-or-later. Retain all file-level notices and
 review the repository-wide licensing gate before publishing an OpenNet build
 containing these assets.

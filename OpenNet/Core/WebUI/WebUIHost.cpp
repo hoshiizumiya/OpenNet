@@ -1,4 +1,4 @@
-#ifndef WIN32_LEAN_AND_MEAN
+﻿#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
 #ifndef NOMINMAX
@@ -728,13 +728,24 @@ namespace OpenNet::Core::WebUI
 
 		std::string VueTorrentBootstrap(std::string_view locale)
 		{
-			// Pinia persistence plugin stores the VueTorrent settings under this
-			// stable key. Seed only the language field and preserve every other
-			// VueTorrent-owned preference.
-			return "(() => { try { const k='vuetorrent-webuiSettings';"
-				"const v=JSON.parse(localStorage.getItem(k)||'{}');"
-				"v.language='" + std::string(locale) + "';"
-				"localStorage.setItem(k,JSON.stringify(v)); } catch (_) {} })();";
+			// VueTorrent 2.37 changed the prefix for browser-persisted state.
+			// Carry forward existing preferences before VueTorrent hydrates.
+			return R"js((() => {
+    try {
+        const stores = ["dashboard", "history", "logs", "navbar", "sidebarSettings",
+            "torrentDetail", "torrents", "webuiSettings"];
+        for (const store of stores) {
+            const key = "vuetorrent_" + store;
+            if (localStorage.getItem(key) !== null) continue;
+            const legacy = localStorage.getItem("vuetorrent-" + store);
+            if (legacy !== null) localStorage.setItem(key, legacy);
+        }
+        const key = "vuetorrent_webuiSettings";
+        const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
+        settings.language = ")js" + std::string(locale) + R"js(";
+        localStorage.setItem(key, JSON.stringify(settings));
+    } catch (_) {}
+})();)js";
 		}
 
 		void InjectOpenNetWebUiLayer(

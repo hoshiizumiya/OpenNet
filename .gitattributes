@@ -3,6 +3,10 @@
 ###############################################################################
 * text=auto
 
+# Keep vendored assets byte-identical to the archives used by their SHA-256 manifests.
+/OpenNet/ThirdParty/qBittorrentWebUI/upstream/** -text
+/OpenNet/ThirdParty/VueTorrentWebUI/upstream/** -text
+
 ###############################################################################
 # Set default behavior for command prompt diff.
 #

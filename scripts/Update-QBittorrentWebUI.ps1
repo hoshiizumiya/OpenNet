@@ -6,7 +6,7 @@ param(
 
     [Parameter()]
     [ValidatePattern('^[0-9a-fA-F]{40}$')]
-    [string] $Commit = '784a6e188ecdb2e6896f2cd4a2d12e9cece08cbe'
+    [string] $Commit = '6c423a2bcd27d762050df5b4a8bc8e43bc4f87ca'
 )
 
 $ErrorActionPreference = 'Stop'
