@@ -659,7 +659,6 @@ namespace OpenNet::Core::Torrent
 		std::unordered_map<std::string, RecheckCompletionAction> m_recheckCompletionActions;
 		std::mutex m_completionMoveMutex;
 		std::unordered_map<std::string, bool> m_completionMoves;
-		std::unordered_set<std::string> m_completionNotificationsPending;
 		std::mutex m_pendingDeleteMutex;
 		std::unordered_map<std::string, std::string> m_pendingDeleteByHash;
 		struct PersistedProgress
@@ -753,9 +752,6 @@ namespace OpenNet::Core::Torrent
 		std::int64_t m_sessionDiskBlocksInUse{};
 		std::int64_t m_sessionDhtBytesReceived{};
 		std::int64_t m_sessionDhtBytesSent{};
-		std::int64_t m_cachedDownloadRate{};
-		std::int64_t m_cachedUploadRate{};
-		std::int64_t m_cachedLongTermSeedingUploadRate{};
 		struct CachedTorrentRate
 		{
 			std::int64_t downloadRate{};
@@ -843,7 +839,6 @@ namespace OpenNet::Core::Torrent
 #define m_recheckCompletionActions m_impl->m_recheckCompletionActions
 #define m_completionMoveMutex m_impl->m_completionMoveMutex
 #define m_completionMoves m_impl->m_completionMoves
-#define m_completionNotificationsPending m_impl->m_completionNotificationsPending
 #define m_pendingDeleteMutex m_impl->m_pendingDeleteMutex
 #define m_pendingDeleteByHash m_impl->m_pendingDeleteByHash
 #define m_persistedProgress m_impl->m_persistedProgress
@@ -889,9 +884,6 @@ namespace OpenNet::Core::Torrent
 #define m_sessionDiskBlocksInUse m_impl->m_sessionDiskBlocksInUse
 #define m_sessionDhtBytesReceived m_impl->m_sessionDhtBytesReceived
 #define m_sessionDhtBytesSent m_impl->m_sessionDhtBytesSent
-#define m_cachedDownloadRate m_impl->m_cachedDownloadRate
-#define m_cachedUploadRate m_impl->m_cachedUploadRate
-#define m_cachedLongTermSeedingUploadRate m_impl->m_cachedLongTermSeedingUploadRate
 #define m_cachedTorrentRates m_impl->m_cachedTorrentRates
 #define m_sessionMetricValues m_impl->m_sessionMetricValues
 #define m_sessionStatsMetricIdxRecvBytes m_impl->m_sessionStatsMetricIdxRecvBytes
@@ -2694,10 +2686,16 @@ namespace OpenNet::Core::Torrent
 				// Only request updates if we have torrents and are still running
 				if (m_session && !m_stopRequested.load())
 				{
-					bool hasTorrents = false;
+					bool hasTasks = false;
 					{
 						std::lock_guard lk(m_torrentMapMutex);
-						hasTorrents = !m_taskIdToHandle.empty();
+						hasTasks = !m_taskIdToHandle.empty();
+					}
+					bool hasTorrents = hasTasks;
+					if (!hasTorrents)
+					{
+						std::lock_guard lock(m_longSeedMutex);
+						hasTorrents = !m_longSeedSessions.empty();
 					}
 					const auto now = std::chrono::steady_clock::now();
 					// post_torrent_updates() itself produces an alert. Posting
@@ -2735,7 +2733,7 @@ namespace OpenNet::Core::Torrent
 						{
 						}
 					}
-					if (m_stateManager && hasTorrents
+					if (m_stateManager && hasTasks
 						&& now - m_lastResumeCheckpoint >= std::chrono::seconds(60))
 					{
 						std::vector<std::pair<std::string, lt::torrent_handle>> checkpointTasks;
@@ -3453,6 +3451,7 @@ namespace OpenNet::Core::Torrent
 					std::lock_guard statsLock(m_sessionStatsMutex);
 					for (auto const& status : st->status)
 					{
+						if (!status.handle.is_valid()) continue;
 						m_cachedTorrentRates.insert_or_assign(
 							status.handle,
 							CachedTorrentRate{
@@ -3462,16 +3461,6 @@ namespace OpenNet::Core::Torrent
 								(status.flags & lt::torrent_flags::paused) != lt::torrent_flags_t{},
 								static_cast<bool>(status.errc),
 								status.is_finished || status.is_seeding });
-					}
-					m_cachedDownloadRate = 0;
-					m_cachedUploadRate = 0;
-					m_cachedLongTermSeedingUploadRate = 0;
-					for (auto const& [handle, rate] : m_cachedTorrentRates)
-					{
-						(void)handle;
-						m_cachedDownloadRate += rate.downloadRate;
-						m_cachedUploadRate += rate.uploadRate;
-						if (rate.isFinished) m_cachedLongTermSeedingUploadRate += rate.uploadRate;
 					}
 				}
 				EvaluateSharePolicies(st->status);
@@ -3556,6 +3545,11 @@ namespace OpenNet::Core::Torrent
 					}
 					if (progressCbCopy) progressCbCopy(evt);
 				}
+			}
+			else if (auto removed = lt::alert_cast<lt::torrent_removed_alert>(alert))
+			{
+				std::lock_guard lock(m_sessionStatsMutex);
+				m_cachedTorrentRates.erase(removed->handle);
 			}
 			else if (auto checked = lt::alert_cast<lt::torrent_checked_alert>(alert))
 			{
@@ -3649,14 +3643,12 @@ namespace OpenNet::Core::Torrent
 					if (task != m_handleToTaskId.end()) taskId = task->second;
 				}
 				bool completedMove{};
-				bool notifyCompletion{};
 				{
 					std::lock_guard moveLock(m_completionMoveMutex);
 					auto const pending = m_completionMoves.find(taskId);
 					if (pending != m_completionMoves.end())
 					{
 						completedMove = true;
-						notifyCompletion = m_completionNotificationsPending.erase(taskId) != 0;
 						if (pending->second)
 						{
 							moved->handle.set_flags(lt::torrent_flags::auto_managed);
@@ -3672,8 +3664,7 @@ namespace OpenNet::Core::Torrent
 				if (completedMove)
 				{
 					CatalogCompletedTorrent(moved->handle, taskId);
-					if (notifyCompletion)
-						::OpenNet::Core::Notification::ShowTorrentDownloadCompleted(moved->handle.status().name, std::filesystem::path{ winrt::to_hstring(moved->storage_path()).c_str() });
+					::OpenNet::Core::Notification::ShowTorrentDownloadCompleted(moved->handle.status().name, std::filesystem::path{ winrt::to_hstring(moved->storage_path()).c_str() });
 					FinishedCallback callback;
 					{
 						std::lock_guard callbackLock(m_cbMutex);
@@ -3700,14 +3691,12 @@ namespace OpenNet::Core::Torrent
 					if (task != m_handleToTaskId.end()) taskId = task->second;
 				}
 				bool completedMove{};
-				bool notifyCompletion{};
 				{
 					std::lock_guard moveLock(m_completionMoveMutex);
 					auto const pending = m_completionMoves.find(taskId);
 					if (pending != m_completionMoves.end())
 					{
 						completedMove = true;
-						notifyCompletion = m_completionNotificationsPending.erase(taskId) != 0;
 						if (pending->second)
 						{
 							moveFailed->handle.set_flags(lt::torrent_flags::auto_managed);
@@ -3726,9 +3715,10 @@ namespace OpenNet::Core::Torrent
 				if (errorCallback)
 					errorCallback("Storage move failed: " + moveFailed->message());
 				if (completedMove)
+				{
 					CatalogCompletedTorrent(moveFailed->handle, taskId);
-				if (completedMove && notifyCompletion)
 					::OpenNet::Core::Notification::ShowTorrentDownloadCompleted(moveFailed->handle.status().name, std::filesystem::path{ winrt::to_hstring(moveFailed->handle.status().save_path).c_str() });
+				}
 				if (completedMove && finishedCallback)
 				{
 					try
@@ -3768,19 +3758,23 @@ namespace OpenNet::Core::Torrent
 						taskId = it->second;
 				}
 				if (taskId.empty()) continue;
+				auto const previous = m_stateManager ? m_stateManager->LoadTaskMetadata(taskId) : std::nullopt;
+				// A file check can emit another finished alert when a completed
+				// torrent resumes. Its current running status can change freely.
+				if (previous && (previous->status == 3 || previous->completedTimestamp > 0))
+				{
+					RequestResumeDataForTorrent(tf->handle);
+					CatalogCompletedTorrent(tf->handle, taskId);
+					continue;
+				}
 				auto& settingsManager =
 					::OpenNet::Core::TorrentSettingsManager::Instance();
 				settingsManager.Load();
 				auto const settings = settingsManager.Get();
 				auto taskSettings = GetTorrentTaskSettings(taskId);
-				auto const previous = m_stateManager ? m_stateManager->LoadTaskMetadata(taskId) : std::nullopt;
-				bool const notifyCompletion = !previous || previous->status != 3;
 				if (taskSettings.completionAction < 0)
 				{
-					// Old completed records keep their historical stopped behavior,
-					// including when a restore emits another finished alert.
-					taskSettings.completionAction = previous && previous->status == 3
-						? 0 : (settings.continueSeedingAfterCompletion ? 1 : 0);
+					taskSettings.completionAction = settings.continueSeedingAfterCompletion ? 1 : 0;
 					if (!SetTorrentTaskSettings(taskId, taskSettings))
 					{
 						PauseTorrent(taskId);
@@ -3810,7 +3804,6 @@ namespace OpenNet::Core::Torrent
 						std::lock_guard moveLock(m_completionMoveMutex);
 						m_completionMoves.insert_or_assign(
 							taskId, continueSeeding);
-						if (notifyCompletion) m_completionNotificationsPending.insert(taskId);
 					}
 					tf->handle.move_storage(winrt::to_string(
 						winrt::hstring{ settings.moveCompletedPath }));
@@ -3821,8 +3814,7 @@ namespace OpenNet::Core::Torrent
 					// what is restored on the next launch.
 					RequestResumeDataForTorrent(tf->handle);
 					CatalogCompletedTorrent(tf->handle, taskId);
-					if (notifyCompletion)
-						::OpenNet::Core::Notification::ShowTorrentDownloadCompleted(tf->handle.status().name, std::filesystem::path{ winrt::to_hstring(tf->handle.status().save_path).c_str() });
+					::OpenNet::Core::Notification::ShowTorrentDownloadCompleted(tf->handle.status().name, std::filesystem::path{ winrt::to_hstring(tf->handle.status().save_path).c_str() });
 				}
 
 				FinishedCallback finishedCbCopy;
@@ -4341,21 +4333,18 @@ namespace OpenNet::Core::Torrent
 		stats.internalBannedIps = m_internalBanCount.load(std::memory_order_relaxed);
 		{
 			std::lock_guard lock(m_sessionStatsMutex);
-			stats.totalDownloadRate = m_cachedDownloadRate;
-			stats.totalUploadRate = m_cachedUploadRate;
-			stats.longTermSeedingUploadRate = m_cachedLongTermSeedingUploadRate;
 			stats.totalDownloaded = m_sessionTotalDownload;
 			stats.totalUploaded = m_sessionTotalUpload;
 			stats.diskCacheBytes = m_sessionDiskBlocksInUse * 16 * 1024;
 			stats.dhtBytesReceived = m_sessionDhtBytesReceived;
 			stats.dhtBytesSent = m_sessionDhtBytesSent;
-			stats.numTorrents = static_cast<int>(m_cachedTorrentRates.size());
 
 			std::int64_t cachedTotalDone{};
 			std::int64_t cachedTotalUpload{};
 			for (auto const& [handle, torrent] : m_cachedTorrentRates)
 			{
-				(void)handle;
+				if (!handle.is_valid()) continue;
+				++stats.numTorrents;
 				cachedTotalDone += torrent.totalDone;
 				cachedTotalUpload += torrent.totalUpload;
 				stats.numPeers += torrent.numPeers;
@@ -4363,7 +4352,12 @@ namespace OpenNet::Core::Torrent
 				if (torrent.isPaused)
 					++stats.numPausedTorrents;
 				else
+				{
 					++stats.numRunningTorrents;
+					stats.totalDownloadRate += torrent.downloadRate;
+					stats.totalUploadRate += torrent.uploadRate;
+					if (torrent.isFinished) stats.longTermSeedingUploadRate += torrent.uploadRate;
+				}
 
 				switch (torrent.state)
 				{
@@ -4425,8 +4419,6 @@ namespace OpenNet::Core::Torrent
 				if (!h.is_valid())
 					continue;
 				auto st = h.status(lt::torrent_handle::query_accurate_download_counters);
-				stats.totalDownloadRate += st.download_rate;
-				stats.totalUploadRate += st.upload_rate;
 				stats.totalDownloaded += st.total_done;
 				stats.totalUploaded += st.total_upload;
 				stats.numPeers += st.num_peers;
@@ -4439,6 +4431,10 @@ namespace OpenNet::Core::Torrent
 				else
 				{
 					++stats.numRunningTorrents;
+					stats.totalDownloadRate += st.download_rate;
+					stats.totalUploadRate += st.upload_rate;
+					if (st.is_finished || st.is_seeding)
+						stats.longTermSeedingUploadRate += st.upload_rate;
 				}
 
 				switch (st.state)
@@ -4463,11 +4459,6 @@ namespace OpenNet::Core::Torrent
 				}
 				if (st.errc)
 					++stats.numErrorTorrents;
-				if (st.state == lt::torrent_status::finished
-					|| st.state == lt::torrent_status::seeding)
-				{
-					stats.longTermSeedingUploadRate += st.upload_rate;
-				}
 			}
 
 			// DHT nodes — use the cached value from dht_stats_alert / session_stats_alert

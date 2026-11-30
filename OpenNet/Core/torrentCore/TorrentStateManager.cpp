@@ -963,7 +963,18 @@ namespace OpenNet::Core::Torrent
 
 		try
 		{
-			const char* sql = "UPDATE tasks SET status = ?, updated_timestamp = ? WHERE task_id = ?;";
+			// Record completion before pause or resume can replace the status.
+			// Older completed records may predate their first progress snapshot.
+			const char* sql = R"sql(
+				UPDATE tasks SET status = ?1,
+					completed_timestamp = CASE
+						WHEN COALESCE(completed_timestamp, 0) <= 0
+							AND (status = 3 OR ?1 = 3) THEN ?2
+						ELSE completed_timestamp
+					END,
+					updated_timestamp = ?2
+				WHERE task_id = ?3;
+			)sql";
 			sqlite3_stmt* stmt = nullptr;
 			int rc = sqlite3_prepare_v2(static_cast<sqlite3*>(m_db), sql, -1, &stmt, nullptr);
 			if (rc != SQLITE_OK) return false;
