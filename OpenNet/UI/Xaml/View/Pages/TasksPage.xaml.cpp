@@ -49,6 +49,7 @@ import winrt.Windows.UI.Xaml.Navigation;
 import winrt.Microsoft.UI.Content;
 import winrt.Microsoft.UI.Xaml;
 import winrt.Microsoft.UI.Xaml.Controls;
+import winrt.Microsoft.UI.Xaml.Controls.Primitives;
 import winrt.WinUI.LiquidGlass;
 import winrt.OpenNet.UI.Xaml.Control.Theme;
 import winrt.Microsoft.UI.Xaml.Data;
@@ -420,7 +421,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		ActivateScopedViewModel();
 		SortFilteredTasks();
 		auto const tasksListHeight = ::OpenNet::Helpers::GetControlHeight("TasksPage_ContentFrame_Height");
-		if (tasksListHeight > 0.0)
+		if (std::isfinite(tasksListHeight) && tasksListHeight > 0.0)
 		{
 			TasksListRow().Height(GridLength(tasksListHeight, GridUnitType::Pixel));
 		}
@@ -455,9 +456,40 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		RestoreColumnWidths();
 	}
 
+	void TasksPage::TasksSplitLayout_LayoutUpdated(IInspectable const&, IInspectable const&)
+	{
+		if (!IsLoaded()) return;
+
+		using winrt::Microsoft::UI::Xaml::Controls::Primitives::LayoutInformation;
+		// A fixed row can make the inner grid render larger than its viewport.
+		// Use the space assigned by the page layout before applying row limits.
+		const auto margin = TasksBody().Margin();
+		const auto pageBodyHeight = LayoutInformation::GetLayoutSlot(*this).Height
+			- TaskCommandsRow().ActualHeight() - margin.Top - margin.Bottom;
+		const auto viewportHeight = std::min<double>(
+			LayoutInformation::GetLayoutSlot(TasksSplitLayout()).Height, pageBodyHeight);
+		if (viewportHeight <= 0.0 || viewportHeight == m_splitViewportHeight)
+			return;
+		m_splitViewportHeight = viewportHeight;
+
+		constexpr double minimumPaneHeight = 80.0;
+		const auto available = std::max(0.0, viewportHeight - TasksSplitterRow().Height().Value);
+		const auto minimum = std::min(minimumPaneHeight, available / 2.0);
+		// Constrain layout without replacing the preferred pixel height. The
+		// saved split can return when the window becomes tall enough again.
+		auto const listRow = TasksListRow();
+		listRow.MinHeight(minimum);
+		listRow.MaxHeight(available - minimum);
+		TaskDetailsRow().MinHeight(minimum);
+	}
+
 	void TasksPage::GridSplitter_PointerReleased(winrt::Windows::Foundation::IInspectable const& /*sender*/, winrt::Microsoft::UI::Xaml::Input::PointerRoutedEventArgs const& /*e*/)
 	{
-		::OpenNet::Helpers::SaveControlHeight("TasksPage_ContentFrame_Height", TasksListRow().ActualHeight());
+		auto const preferredHeight = TasksListRow().Height();
+		if (preferredHeight.GridUnitType == GridUnitType::Pixel)
+		{
+			::OpenNet::Helpers::SaveControlHeight("TasksPage_ContentFrame_Height", preferredHeight.Value);
+		}
 	}
 
 	winrt::Microsoft::UI::Xaml::TextWrapping TasksPage::TextWrappingNameTextBlock()

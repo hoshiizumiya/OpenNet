@@ -32,7 +32,7 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
+            <RowDefinition x:Name="TaskCommandsRow" Height="Auto" />
             <RowDefinition />
         </Grid.RowDefinitions>
 
@@ -231,6 +231,7 @@
         </ouxct:MaterialSwap>
 
         <Grid
+            x:Name="TasksBody"
             Grid.Row="1"
             Margin="4"
             ColumnSpacing="4">
@@ -287,10 +288,14 @@
                 </NavigationView>
             </Border>
 
-            <Grid Grid.Column="1">
+            <Grid
+                x:Name="TasksSplitLayout"
+                Grid.Column="1"
+                LayoutUpdated="TasksSplitLayout_LayoutUpdated">
                 <Grid.RowDefinitions>
                     <RowDefinition x:Name="TasksListRow" Height="Auto" />
-                    <RowDefinition Height="*" />
+                    <RowDefinition x:Name="TasksSplitterRow" Height="12" />
+                    <RowDefinition x:Name="TaskDetailsRow" Height="*" />
                 </Grid.RowDefinitions>
 
                 <!--  Tasks List  -->
@@ -1137,9 +1142,18 @@
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>
+                <!--  上下可调分隔条（XamlToolkit GridSplitter）  -->
+                <xtwc:GridSplitter
+                    Grid.Row="1"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    Canvas.ZIndex="1"
+                    PointerReleased="GridSplitter_PointerReleased"
+                    ResizeBehavior="PreviousAndNext"
+                    ResizeDirection="Rows" />
 
                 <!--  下方多标签 + SpeedGraph  -->
-                <Grid Grid.Row="1" RowDefinitions="Auto,*">
+                <Grid Grid.Row="2" RowDefinitions="Auto,*">
                     <TabView
                         x:Name="Task_TabView"
                         Grid.Row="0"
@@ -1247,19 +1261,6 @@
                         IsNavigationStackEnabled="False" />
 
                 </Grid>
-                <!--  上下可调分隔条（XamlToolkit GridSplitter）  -->
-                <xtwc:GridSplitter
-                    Grid.Row="1"
-                    Height="12"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Top"
-                    PointerReleased="GridSplitter_PointerReleased"
-                    ResizeBehavior="BasedOnAlignment"
-                    ResizeDirection="Rows">
-                    <xtwc:GridSplitter.RenderTransform>
-                        <TranslateTransform Y="-7" />
-                    </xtwc:GridSplitter.RenderTransform>
-                </xtwc:GridSplitter>
 
             </Grid>
         </Grid>

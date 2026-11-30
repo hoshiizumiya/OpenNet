@@ -42,6 +42,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		winrt::fire_and_forget Loaded(winrt::Windows::Foundation::IInspectable const& sender, winrt::Microsoft::UI::Xaml::RoutedEventArgs const& e);
 		void OnNavigatedFrom(winrt::Microsoft::UI::Xaml::Navigation::NavigationEventArgs const&);
 		void DataTable_Loaded(winrt::Windows::Foundation::IInspectable const& sender, winrt::Microsoft::UI::Xaml::RoutedEventArgs const& e);
+		void TasksSplitLayout_LayoutUpdated(winrt::Windows::Foundation::IInspectable const&, winrt::Windows::Foundation::IInspectable const&);
 		void GridSplitter_PointerReleased(winrt::Windows::Foundation::IInspectable const& sender, winrt::Microsoft::UI::Xaml::Input::PointerRoutedEventArgs const& e);
 
 		// Expose strongly-typed ViewModel for x:Bind
@@ -223,6 +224,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 		winrt::OpenNet::ViewModels::DataTableSortViewModel m_sortState{ L"Tasks" };
 		bool m_isApplyingSort{};
 		bool m_sortPending{};
+		double m_splitViewportHeight{ -1 };
 		winrt::event_token m_filteredTasksChangedToken{};
 		std::atomic_bool m_isActive{};
 
