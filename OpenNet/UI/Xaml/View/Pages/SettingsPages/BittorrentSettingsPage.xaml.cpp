@@ -135,26 +135,6 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::SettingsPages::implementation
 		EncryptionPolicyComboBox().SelectedIndex(static_cast<int>(s.encryptionPolicy));
 		PreferRc4Toggle().IsOn(s.preferRc4);
 
-		// Proxy
-		ProxyTypeComboBox().SelectedIndex(static_cast<int>(s.proxyType));
-		ProxyHostnameTextBox().Text(winrt::to_hstring(s.proxyHostname));
-		ProxyPortNumberBox().Value(s.proxyPort);
-		ProxyUsernameTextBox().Text(winrt::to_hstring(s.proxyUsername));
-		ProxyPasswordBox().Password(winrt::to_hstring(s.proxyPassword));
-		ProxyPeerConnectionsToggle().IsOn(s.proxyPeerConnections);
-		ProxyTrackerConnectionsToggle().IsOn(s.proxyTrackerConnections);
-		ProxySendHostInConnectToggle().IsOn(s.proxySendHostInConnect);
-		EnableI2pToggle().IsOn(s.enableI2p);
-		I2pHostnameTextBox().Text(winrt::to_hstring(s.i2pHostname));
-		I2pPortNumberBox().Value(s.i2pPort);
-		AllowI2pMixedToggle().IsOn(s.allowI2pMixed);
-		I2pInboundQuantityNumberBox().Value(s.i2pInboundQuantity);
-		I2pOutboundQuantityNumberBox().Value(s.i2pOutboundQuantity);
-		I2pInboundLengthNumberBox().Value(s.i2pInboundLength);
-		I2pOutboundLengthNumberBox().Value(s.i2pOutboundLength);
-		I2pInboundVarianceNumberBox().Value(s.i2pInboundLengthVariance);
-		I2pOutboundVarianceNumberBox().Value(s.i2pOutboundLengthVariance);
-
 		// Advanced libtorrent
 		MaxPeerListSizeNumberBox().Value(s.maxPeerListSize);
 		PeerFingerprintTextBox().Text(winrt::to_hstring(s.peerFingerprint));
@@ -267,27 +247,6 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::SettingsPages::implementation
 		s.encryptionPolicy = static_cast<::OpenNet::Core::EncryptionPolicy>(
 			EncryptionPolicyComboBox().SelectedIndex());
 		s.preferRc4 = PreferRc4Toggle().IsOn();
-
-		// Proxy
-		s.proxyType = static_cast<::OpenNet::Core::ProxyType>(
-			ProxyTypeComboBox().SelectedIndex());
-		s.proxyHostname = winrt::to_string(ProxyHostnameTextBox().Text());
-		s.proxyPort = static_cast<int>(ProxyPortNumberBox().Value());
-		s.proxyUsername = winrt::to_string(ProxyUsernameTextBox().Text());
-		s.proxyPassword = winrt::to_string(ProxyPasswordBox().Password());
-		s.proxyPeerConnections = ProxyPeerConnectionsToggle().IsOn();
-		s.proxyTrackerConnections = ProxyTrackerConnectionsToggle().IsOn();
-		s.proxySendHostInConnect = ProxySendHostInConnectToggle().IsOn();
-		s.enableI2p = EnableI2pToggle().IsOn();
-		s.i2pHostname = winrt::to_string(I2pHostnameTextBox().Text());
-		s.i2pPort = static_cast<int>(I2pPortNumberBox().Value());
-		s.allowI2pMixed = AllowI2pMixedToggle().IsOn();
-		s.i2pInboundQuantity = static_cast<int>(I2pInboundQuantityNumberBox().Value());
-		s.i2pOutboundQuantity = static_cast<int>(I2pOutboundQuantityNumberBox().Value());
-		s.i2pInboundLength = static_cast<int>(I2pInboundLengthNumberBox().Value());
-		s.i2pOutboundLength = static_cast<int>(I2pOutboundLengthNumberBox().Value());
-		s.i2pInboundLengthVariance = static_cast<int>(I2pInboundVarianceNumberBox().Value());
-		s.i2pOutboundLengthVariance = static_cast<int>(I2pOutboundVarianceNumberBox().Value());
 
 		// Advanced libtorrent
 		s.maxPeerListSize = static_cast<int>(MaxPeerListSizeNumberBox().Value());

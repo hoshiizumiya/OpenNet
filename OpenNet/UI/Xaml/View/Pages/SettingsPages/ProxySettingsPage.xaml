@@ -1,0 +1,226 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="OpenNet.UI.Xaml.View.Pages.SettingsPages.ProxySettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:essential="using:WinUI3Package"
+    xmlns:ouxct="using:OpenNet.UI.Xaml.Control.Theme"
+    xmlns:wl="using:WinUI.LiquidGlass">
+
+    <Page.Resources>
+        <Style
+            x:Key="SettingsSectionHeaderTextBlockStyle"
+            BasedOn="{StaticResource BodyStrongTextBlockStyle}"
+            TargetType="TextBlock">
+            <Setter Property="Margin" Value="1,24,0,6" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollView>
+        <Grid Padding="24">
+            <StackPanel HorizontalAlignment="Stretch" Spacing="4">
+                <TextBlock x:Uid="ProxySettingsTitle" Style="{StaticResource TitleTextBlockStyle}" />
+
+                <TextBlock x:Uid="ProxySettingsApplication" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
+                <essential:SettingsCard x:Uid="ProxySettingsAria2" />
+                <essential:SettingsCard x:Uid="ProxySettingsWindowsHttp">
+                    <Button x:Uid="ProxySettingsOpenWindows" Click="OpenWindowsProxy_Click" />
+                </essential:SettingsCard>
+                <InfoBar
+                    x:Name="WindowsProxyStatusInfoBar"
+                    x:Uid="ProxySettingsOpenWindowsFailed"
+                    IsClosable="True"
+                    Severity="Error" />
+                <essential:SettingsExpander x:Uid="ProxySettingsTraffic">
+                    <essential:SettingsExpander.Items>
+                        <essential:SettingsCard x:Uid="ProxySettingsLongSeedLookup" />
+                        <essential:SettingsCard x:Uid="ProxySettingsLongSeedTransfer" />
+                        <essential:SettingsCard x:Uid="ProxySettingsRss" />
+                        <essential:SettingsCard x:Uid="ProxySettingsWebPages" />
+                        <essential:SettingsCard x:Uid="ProxySettingsCometId" />
+                    </essential:SettingsExpander.Items>
+                </essential:SettingsExpander>
+
+                <TextBlock x:Uid="ProxySettingsDiagnostics" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
+                <essential:SettingsCard x:Uid="ProxySettingsPublicIp">
+                    <essential:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE968;" />
+                    </essential:SettingsCard.HeaderIcon>
+                    <wl:LiquidGlassToggleSwitch
+                        x:Name="PublicIpUseSystemProxyToggle"
+                        ouxct:ControlAppearance.IsEnabled="True"
+                        ouxct:MaterialControlState.IsManaged="True"
+                        Checked="PublicIpProxy_Changed"
+                        Unchecked="PublicIpProxy_Changed" />
+                </essential:SettingsCard>
+
+                <essential:SettingsCard x:Uid="ProxySettingsPortProbe" />
+
+                <TextBlock x:Uid="ProxySettingsBitTorrent" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
+
+                <essential:SettingsCard x:Uid="BT_ProxyType">
+                    <essential:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE968;" />
+                    </essential:SettingsCard.HeaderIcon>
+                    <wl:LiquidGlassComboBox
+                        x:Name="ProxyTypeComboBox"
+                        MinWidth="180"
+                        essential:ComboBoxHelper.AcrylicWorkaround="True"
+                        ouxct:ControlAppearance.IsEnabled="True"
+                        ouxct:MaterialControlState.IsManaged="True">
+                        <ComboBoxItem x:Uid="BT_Proxy_None" Tag="0" />
+                        <ComboBoxItem x:Uid="BT_Proxy_Socks4" Tag="1" />
+                        <ComboBoxItem x:Uid="BT_Proxy_Socks5" Tag="2" />
+                        <ComboBoxItem x:Uid="BT_Proxy_Socks5Pw" Tag="3" />
+                        <ComboBoxItem x:Uid="BT_Proxy_Http" Tag="4" />
+                        <ComboBoxItem x:Uid="BT_Proxy_HttpPw" Tag="5" />
+                        <ComboBoxItem x:Uid="BT_Proxy_I2p" Tag="6" />
+                    </wl:LiquidGlassComboBox>
+                </essential:SettingsCard>
+
+                <essential:SettingsExpander x:Uid="BT_ProxyDetails">
+                    <essential:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE774;" />
+                    </essential:SettingsExpander.HeaderIcon>
+                    <essential:SettingsExpander.Items>
+                        <essential:SettingsCard x:Uid="BT_ProxyHostname">
+                            <wl:LiquidGlassTextBox
+                                x:Name="ProxyHostnameTextBox"
+                                x:Uid="BT_ProxyHostnameInput"
+                                MinWidth="200"
+                                ouxct:ControlAppearance.IsEnabled="True"
+                                ouxct:MaterialControlState.IsManaged="True"
+                                PlaceholderText="proxy.example.com" />
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_ProxyPort">
+                            <NumberBox
+                                x:Name="ProxyPortNumberBox"
+                                Maximum="65535"
+                                Minimum="0"
+                                SpinButtonPlacementMode="Inline" />
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_ProxyUsername">
+                            <wl:LiquidGlassTextBox
+                                x:Name="ProxyUsernameTextBox"
+                                MinWidth="200"
+                                ouxct:ControlAppearance.IsEnabled="True"
+                                ouxct:MaterialControlState.IsManaged="True"
+                                PlaceholderText="" />
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_ProxyPassword">
+                            <ouxct:MaterialSwap>
+                                <ouxct:MaterialSwap.Native>
+                                    <PasswordBox x:Name="ProxyPasswordBox" MinWidth="200" />
+                                </ouxct:MaterialSwap.Native>
+                                <ouxct:MaterialSwap.Glass>
+                                    <wl:LiquidGlassPasswordBox ouxct:MaterialControlState.IsManaged="True" />
+                                </ouxct:MaterialSwap.Glass>
+                            </ouxct:MaterialSwap>
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_ProxyPeerConn">
+                            <wl:LiquidGlassToggleSwitch
+                                x:Name="ProxyPeerConnectionsToggle"
+                                ouxct:ControlAppearance.IsEnabled="True"
+                                ouxct:MaterialControlState.IsManaged="True" />
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_ProxyTrackerConn">
+                            <wl:LiquidGlassToggleSwitch
+                                x:Name="ProxyTrackerConnectionsToggle"
+                                ouxct:ControlAppearance.IsEnabled="True"
+                                ouxct:MaterialControlState.IsManaged="True" />
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_ProxySendHostInConnect">
+                            <wl:LiquidGlassToggleSwitch
+                                x:Name="ProxySendHostInConnectToggle"
+                                ouxct:ControlAppearance.IsEnabled="True"
+                                ouxct:MaterialControlState.IsManaged="True" />
+                        </essential:SettingsCard>
+                    </essential:SettingsExpander.Items>
+                </essential:SettingsExpander>
+
+                <essential:SettingsCard x:Uid="ProxySettingsTorrentDns" />
+
+                <essential:SettingsExpander x:Uid="BT_I2p">
+                    <essential:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE72E;" />
+                    </essential:SettingsExpander.HeaderIcon>
+                    <wl:LiquidGlassToggleSwitch
+                        x:Name="EnableI2pToggle"
+                        ouxct:ControlAppearance.IsEnabled="True"
+                        ouxct:MaterialControlState.IsManaged="True" />
+                    <essential:SettingsExpander.Items>
+                        <essential:SettingsCard x:Uid="BT_I2pHostname">
+                            <wl:LiquidGlassTextBox
+                                x:Name="I2pHostnameTextBox"
+                                MinWidth="200"
+                                ouxct:ControlAppearance.IsEnabled="True"
+                                ouxct:MaterialControlState.IsManaged="True" />
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_I2pPort">
+                            <NumberBox
+                                x:Name="I2pPortNumberBox"
+                                Maximum="65535"
+                                Minimum="1"
+                                SpinButtonPlacementMode="Inline" />
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_I2pMixedMode" IsEnabled="{x:Bind EnableI2pToggle.IsOn, Mode=OneWay}">
+                            <wl:LiquidGlassToggleSwitch
+                                x:Name="AllowI2pMixedToggle"
+                                ouxct:ControlAppearance.IsEnabled="True"
+                                ouxct:MaterialControlState.IsManaged="True" />
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_I2pInboundQuantity" IsEnabled="{x:Bind EnableI2pToggle.IsOn, Mode=OneWay}">
+                            <NumberBox
+                                x:Name="I2pInboundQuantityNumberBox"
+                                Maximum="16"
+                                Minimum="1"
+                                SpinButtonPlacementMode="Inline" />
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_I2pOutboundQuantity" IsEnabled="{x:Bind EnableI2pToggle.IsOn, Mode=OneWay}">
+                            <NumberBox
+                                x:Name="I2pOutboundQuantityNumberBox"
+                                Maximum="16"
+                                Minimum="1"
+                                SpinButtonPlacementMode="Inline" />
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_I2pInboundLength" IsEnabled="{x:Bind EnableI2pToggle.IsOn, Mode=OneWay}">
+                            <NumberBox
+                                x:Name="I2pInboundLengthNumberBox"
+                                Maximum="7"
+                                Minimum="0"
+                                SpinButtonPlacementMode="Inline" />
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_I2pOutboundLength" IsEnabled="{x:Bind EnableI2pToggle.IsOn, Mode=OneWay}">
+                            <NumberBox
+                                x:Name="I2pOutboundLengthNumberBox"
+                                Maximum="7"
+                                Minimum="0"
+                                SpinButtonPlacementMode="Inline" />
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_I2pInboundVariance" IsEnabled="{x:Bind EnableI2pToggle.IsOn, Mode=OneWay}">
+                            <NumberBox
+                                x:Name="I2pInboundVarianceNumberBox"
+                                Maximum="7"
+                                Minimum="-7"
+                                SpinButtonPlacementMode="Inline" />
+                        </essential:SettingsCard>
+                        <essential:SettingsCard x:Uid="BT_I2pOutboundVariance" IsEnabled="{x:Bind EnableI2pToggle.IsOn, Mode=OneWay}">
+                            <NumberBox
+                                x:Name="I2pOutboundVarianceNumberBox"
+                                Maximum="7"
+                                Minimum="-7"
+                                SpinButtonPlacementMode="Inline" />
+                        </essential:SettingsCard>
+                    </essential:SettingsExpander.Items>
+                </essential:SettingsExpander>
+
+                <Button
+                    x:Uid="ProxySettingsApply"
+                    Margin="0,12,0,0"
+                    Click="Apply_Click"
+                    Style="{StaticResource AccentButtonStyle}" />
+                <InfoBar x:Name="ProxyStatusInfoBar" IsClosable="True" />
+            </StackPanel>
+        </Grid>
+    </ScrollView>
+</Page>

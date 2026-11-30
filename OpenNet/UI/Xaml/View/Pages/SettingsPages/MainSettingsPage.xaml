@@ -160,6 +160,17 @@
             </NavigationViewItem>
 
             <NavigationViewItem
+                x:Name="ProxyNavItem"
+                x:Uid="SettingsProxyNavItem"
+                AutomationProperties.AutomationId="SettingsProxyNavItem"
+                Content="Proxy"
+                Tag="{essential:TypeName Type=local:ProxySettingsPage}">
+                <NavigationViewItem.Icon>
+                    <FontIcon Glyph="&#xE968;" />
+                </NavigationViewItem.Icon>
+            </NavigationViewItem>
+
+            <NavigationViewItem
                 x:Name="DownloadBehaviorNavItem"
                 x:Uid="SettingsDownloadNavItem"
                 AutomationProperties.AutomationId="SettingsDownloadNavItem"

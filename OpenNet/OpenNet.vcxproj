@@ -474,6 +474,10 @@
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\BittorrentSettingsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
+    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\ProxySettingsPage.xaml.h">
+      <DependentUpon>UI\Xaml\View\Pages\SettingsPages\ProxySettingsPage.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </ClInclude>
     <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\ClientFilterSettingsPage.xaml.h">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\ClientFilterSettingsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -853,6 +857,9 @@
     <Page Include="UI\Xaml\View\Pages\SettingsPages\BittorrentSettingsPage.xaml">
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="UI\Xaml\View\Pages\SettingsPages\ProxySettingsPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="UI\Xaml\View\Pages\SettingsPages\ClientFilterSettingsPage.xaml">
       <SubType>Designer</SubType>
     </Page>
@@ -1134,6 +1141,10 @@
     <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\AdvancedOptionItem.cpp" />
     <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\BittorrentSettingsPage.xaml.cpp">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\BittorrentSettingsPage.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\ProxySettingsPage.xaml.cpp">
+      <DependentUpon>UI\Xaml\View\Pages\SettingsPages\ProxySettingsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
     </ClCompile>
     <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\ClientFilterSettingsPage.xaml.cpp">
@@ -1514,6 +1525,10 @@
     <Midl Include="UI\Xaml\View\Pages\SettingsPages\AdvancedOptionItem.idl" />
     <Midl Include="UI\Xaml\View\Pages\SettingsPages\BittorrentSettingsPage.idl">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\BittorrentSettingsPage.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Midl>
+    <Midl Include="UI\Xaml\View\Pages\SettingsPages\ProxySettingsPage.idl">
+      <DependentUpon>UI\Xaml\View\Pages\SettingsPages\ProxySettingsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Midl>
     <Midl Include="UI\Xaml\View\Pages\SettingsPages\ClientFilterSettingsPage.idl">

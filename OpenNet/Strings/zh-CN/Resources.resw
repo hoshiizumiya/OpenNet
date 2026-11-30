@@ -778,7 +778,7 @@
     <value>代理类型</value>
   </data>
   <data name="BT_ProxyType.Description" xml:space="preserve">
-    <value>选择 BitTorrent 流量的代理协议</value>
+    <value>只配置 libtorrent 的代理。选择无代理会关闭 libtorrent 的代理。</value>
   </data>
   <data name="BT_Proxy_Socks4.Content" xml:space="preserve">
     <value>SOCKS4</value>
@@ -799,7 +799,7 @@
     <value>代理配置</value>
   </data>
   <data name="BT_ProxyDetails.Description" xml:space="preserve">
-    <value>配置代理服务器详细信息</value>
+    <value>选择带密码验证的 SOCKS5 或 HTTP 类型后，才会使用下方的用户名和密码。</value>
   </data>
   <data name="BT_ProxyHostname.Header" xml:space="preserve">
     <value>主机名</value>
@@ -7413,5 +7413,122 @@
   </data>
   <data name="HttpDownloadPauseFailedTitle" xml:space="preserve">
     <value>无法暂停下载</value>
+  </data>
+  <data name="SettingsProxyNavItem.Content" xml:space="preserve">
+    <value>代理</value>
+  </data>
+  <data name="SettingsProxySearchTags" xml:space="preserve">
+    <value>代理,公网 IP,系统代理,SOCKS,HTTP,I2P,网络诊断</value>
+  </data>
+  <data name="ProxySettingsTitle.Text" xml:space="preserve">
+    <value>代理</value>
+  </data>
+  <data name="ProxySettingsDiagnostics.Text" xml:space="preserve">
+    <value>网络诊断</value>
+  </data>
+  <data name="ProxySettingsPublicIp.Header" xml:space="preserve">
+    <value>公网 IP 查询允许使用 Windows 系统代理</value>
+  </data>
+  <data name="ProxySettingsPublicIp.Description" xml:space="preserve">
+    <value>关闭时，公网 IP 查询直连，显示当前网络路由的公网 IP。</value>
+  </data>
+  <data name="ProxySettingsBitTorrent.Text" xml:space="preserve">
+    <value>BitTorrent 代理</value>
+  </data>
+  <data name="ProxySettingsApply.Content" xml:space="preserve">
+    <value>应用 BitTorrent 代理设置</value>
+  </data>
+  <data name="ProxySettingsInvalidEndpoint" xml:space="preserve">
+    <value>请输入代理主机和 1 到 65535 之间的端口。</value>
+  </data>
+  <data name="ProxySettingsInvalidI2pEndpoint" xml:space="preserve">
+    <value>请输入 I2P SAM 主机和 1 到 65535 之间的端口。</value>
+  </data>
+  <data name="ProxySettingsSaved" xml:space="preserve">
+    <value>已应用 BitTorrent 代理设置。</value>
+  </data>
+  <data name="ProxySettingsSaveFailed" xml:space="preserve">
+    <value>无法保存代理设置。</value>
+  </data>
+  <data name="ProxySettingsApplication.Text" xml:space="preserve">
+    <value>应用与下载</value>
+  </data>
+  <data name="ProxySettingsAria2.Header" xml:space="preserve">
+    <value>HTTP、HTTPS 和 FTP 下载（aria2）</value>
+  </data>
+  <data name="ProxySettingsAria2.Description" xml:space="preserve">
+    <value>aria2 读取自身配置和继承的 http_proxy、https_proxy、ftp_proxy、no_proxy 环境变量。没有适用的代理时直连。下方的 BitTorrent 代理仅配置 libtorrent。</value>
+  </data>
+  <data name="ProxySettingsWindowsHttp.Header" xml:space="preserve">
+    <value>使用 Windows 代理规则的应用请求</value>
+  </data>
+  <data name="ProxySettingsWindowsHttp.Description" xml:space="preserve">
+    <value>下载元数据探测、检查更新、Tracker 列表订阅、IP 过滤列表下载和穿透节点目录请求遵循 Windows HTTP 代理规则。</value>
+  </data>
+  <data name="ProxySettingsOpenWindows.Content" xml:space="preserve">
+    <value>打开 Windows 代理设置</value>
+  </data>
+  <data name="ProxySettingsOpenWindowsFailed.Message" xml:space="preserve">
+    <value>无法打开 Windows 代理设置。</value>
+  </data>
+  <data name="ProxySettingsTraffic.Header" xml:space="preserve">
+    <value>各功能的连接方式</value>
+  </data>
+  <data name="ProxySettingsLongSeedLookup.Header" xml:space="preserve">
+    <value>查询长期做种资源</value>
+  </data>
+  <data name="ProxySettingsLongSeedLookup.Description" xml:space="preserve">
+    <value>内容目录查询、获取清单和注册节点遵循 Windows HTTP 代理规则。</value>
+  </data>
+  <data name="ProxySettingsLongSeedTransfer.Header" xml:space="preserve">
+    <value>长期做种数据传输</value>
+  </data>
+  <data name="ProxySettingsLongSeedTransfer.Description" xml:space="preserve">
+    <value>长期做种的对等连接和 Web Seed 使用 BitTorrent 的对等连接代理设置。回退到普通 HTTP 下载时由 aria2 接管。</value>
+  </data>
+  <data name="ProxySettingsRss.Header" xml:space="preserve">
+    <value>RSS 订阅</value>
+  </data>
+  <data name="ProxySettingsRss.Description" xml:space="preserve">
+    <value>拉取订阅和解析下载链接遵循 Windows HTTP 代理规则。实际下载使用对应下载引擎的设置。</value>
+  </data>
+  <data name="ProxySettingsWebPages.Header" xml:space="preserve">
+    <value>网页</value>
+  </data>
+  <data name="ProxySettingsWebPages.Description" xml:space="preserve">
+    <value>内置浏览器使用 WebView2 的代理规则。外部链接由默认浏览器按它自己的设置打开。</value>
+  </data>
+  <data name="ProxySettingsCometId.Header" xml:space="preserve">
+    <value>CometID</value>
+  </data>
+  <data name="ProxySettingsCometId.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="ProxySettingsPortProbe.Header" xml:space="preserve">
+    <value>端口可达性与 STUN</value>
+  </data>
+  <data name="ProxySettingsPortProbe.Description" xml:space="preserve">
+    <value>TCP、UDP 端口回连测试及 STUN 直连。上面的开关仅改变公网 IP 的 HTTP 查询路径。</value>
+  </data>
+  <data name="ProxySettingsTorrentDns.Header" xml:space="preserve">
+    <value>BitTorrent 代理的 DNS 解析</value>
+  </data>
+  <data name="ProxySettingsTorrentDns.Description" xml:space="preserve">
+    <value>通过支持远程解析的 SOCKS5 或 HTTP 代理连接时，libtorrent 默认让代理解析域名。此页没有独立的 DNS 开关。</value>
+  </data>
+  <data name="BT_ProxyPeerConn.Description" xml:space="preserve">
+    <value>包含 BT 对等连接和 Web Seed，也适用于长期做种传输。</value>
+  </data>
+  <data name="BT_ProxyTrackerConn.Description" xml:space="preserve">
+    <value>适用于 libtorrent 联系 Tracker。Tracker 列表订阅遵循 Windows HTTP 代理规则。</value>
+  </data>
+  <data name="BT_ProxySendHostInConnect.Description" xml:space="preserve">
+    <value>控制 HTTP CONNECT 请求是否把目标主机名发给代理。DNS 解析由独立的规则决定。</value>
+  </data>
+  <data name="BT_ProxyHostname.Description" xml:space="preserve">
+    <value>BitTorrent 代理服务器的主机名或 IP 地址。</value>
+  </data>
+  <data name="BT_ProxyPort.Description" xml:space="preserve">
+    <value>使用 SOCKS 或 HTTP 代理时，端口须为 1 到 65535。</value>
   </data>
 </root>

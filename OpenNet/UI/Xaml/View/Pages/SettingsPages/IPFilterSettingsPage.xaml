@@ -23,7 +23,7 @@
         </Style>
     </Page.Resources>
 
-    <ScrollViewer>
+    <ScrollView>
         <Grid Padding="24">
             <StackPanel HorizontalAlignment="Stretch" Spacing="{StaticResource SettingsCardSpacing}">
                 <StackPanel.ChildrenTransitions>
@@ -411,5 +411,5 @@
 
             </StackPanel>
         </Grid>
-    </ScrollViewer>
+    </ScrollView>
 </Page>

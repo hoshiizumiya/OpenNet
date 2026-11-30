@@ -778,7 +778,7 @@
     <value>Proxy Type</value>
   </data>
   <data name="BT_ProxyType.Description" xml:space="preserve">
-    <value>Select proxy protocol for BitTorrent traffic</value>
+    <value>Applies to libtorrent traffic. Selecting None disables the libtorrent proxy.</value>
   </data>
   <data name="BT_Proxy_Socks4.Content" xml:space="preserve">
     <value>SOCKS4</value>
@@ -799,7 +799,7 @@
     <value>Proxy Configuration</value>
   </data>
   <data name="BT_ProxyDetails.Description" xml:space="preserve">
-    <value>Configure proxy server details</value>
+    <value>Select a SOCKS5 or HTTP type with password authentication to use the username and password below.</value>
   </data>
   <data name="BT_ProxyHostname.Header" xml:space="preserve">
     <value>Hostname</value>
@@ -7413,5 +7413,123 @@ Availability: {}</value>
   </data>
   <data name="HttpDownloadPauseFailedTitle" xml:space="preserve">
     <value>Could not pause the download</value>
+  </data>
+  <data name="SettingsProxyNavItem.Content" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="SettingsProxySearchTags" xml:space="preserve">
+    <value>proxy,public IP,system proxy,SOCKS,HTTP,I2P,network diagnostics</value>
+  </data>
+  <data name="ProxySettingsTitle.Text" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="ProxySettingsDiagnostics.Text" xml:space="preserve">
+    <value>Network diagnostics</value>
+  </data>
+  <data name="ProxySettingsPublicIp.Header" xml:space="preserve">
+    <value>Allow the Windows proxy for public IP lookup</value>
+  </data>
+  <data name="ProxySettingsPublicIp.Description" xml:space="preserve">
+    <value>When off, the lookup connects directly and reports the public IP of the current network route.</value>
+  </data>
+  <data name="ProxySettingsBitTorrent.Text" xml:space="preserve">
+    <value>BitTorrent proxy</value>
+  </data>
+  <data name="ProxySettingsApply.Content" xml:space="preserve">
+    <value>Apply BitTorrent proxy settings</value>
+  </data>
+  <data name="ProxySettingsInvalidEndpoint" xml:space="preserve">
+    <value>Enter a proxy host and a port from 1 to 65535.</value>
+  </data>
+  <data name="ProxySettingsInvalidI2pEndpoint" xml:space="preserve">
+    <value>Enter an I2P SAM host and a port from 1 to 65535.</value>
+  </data>
+  <data name="ProxySettingsSaved" xml:space="preserve">
+    <value>BitTorrent proxy settings applied.</value>
+  </data>
+  <data name="ProxySettingsSaveFailed" xml:space="preserve">
+    <value>Could not save the proxy setting.</value>
+  </data>
+  <data name="ProxySettingsApplication.Text" xml:space="preserve">
+    <value>Application and downloads</value>
+  </data>
+  <data name="ProxySettingsAria2.Header" xml:space="preserve">
+    <value>HTTP, HTTPS and FTP downloads (aria2)</value>
+  </data>
+  <data name="ProxySettingsAria2.Description" xml:space="preserve">
+    <value>aria2 uses its own configuration and the inherited http_proxy, https_proxy, ftp_proxy and no_proxy environment variables. It connects directly when no proxy applies. The BitTorrent proxy below only configures libtorrent.</value>
+  </data>
+  <data name="ProxySettingsWindowsHttp.Header" xml:space="preserve">
+    <value>Windows proxy for application requests</value>
+  </data>
+  <data name="ProxySettingsWindowsHttp.Description" xml:space="preserve">
+    <value>Download metadata checks, update checks, tracker list subscriptions, IP filter list downloads and traversal directory requests use Windows HTTP proxy rules.</value>
+  </data>
+  <data name="ProxySettingsOpenWindows.Content" xml:space="preserve">
+    <value>Open Windows proxy settings</value>
+  </data>
+  <data name="ProxySettingsOpenWindowsFailed.Message" xml:space="preserve">
+    <value>Could not open Windows proxy settings.</value>
+  </data>
+  <data name="ProxySettingsTraffic.Header" xml:space="preserve">
+    <value>Connection routes by feature</value>
+  </data>
+  <data name="ProxySettingsLongSeedLookup.Header" xml:space="preserve">
+    <value>Long-term seed lookup</value>
+  </data>
+  <data name="ProxySettingsLongSeedLookup.Description" xml:space="preserve">
+    <value>Content directory lookups, manifest requests and node registration use Windows HTTP proxy rules.</value>
+  </data>
+  <data name="ProxySettingsLongSeedTransfer.Header" xml:space="preserve">
+    <value>Long-term seed transfers</value>
+  </data>
+  <data name="ProxySettingsLongSeedTransfer.Description" xml:space="preserve">
+    <value>Peer connections and Web Seeds for long-term seeding use the BitTorrent peer connection proxy setting. A fallback to an ordinary HTTP download uses aria2.</value>
+  </data>
+  <data name="ProxySettingsRss.Header" xml:space="preserve">
+    <value>RSS feeds</value>
+  </data>
+  <data name="ProxySettingsRss.Description" xml:space="preserve">
+    <value>Fetching feeds and resolving download links use Windows HTTP proxy rules. The download itself uses its transfer engine’s settings.</value>
+  </data>
+  <data name="ProxySettingsWebPages.Header" xml:space="preserve">
+    <value>Web pages</value>
+  </data>
+  <data name="ProxySettingsWebPages.Description" xml:space="preserve">
+    <value>The built-in browser uses WebView2’s proxy rules. Links opened externally use the default browser’s settings.</value>
+  </data>
+  <data name="ProxySettingsCometId.Header" xml:space="preserve">
+    <value>CometID</value>
+  </data>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="ProxySettingsCometId.Description" type="System.Resources.ResXNullRef, System.Windows.Forms">
+    <value />
+  </data>
+  <data name="ProxySettingsPortProbe.Header" xml:space="preserve">
+    <value>Port reachability and STUN</value>
+  </data>
+  <data name="ProxySettingsPortProbe.Description" xml:space="preserve">
+    <value>TCP and UDP callback tests and STUN use a direct connection. The public IP lookup switch only changes the HTTP lookup above.</value>
+  </data>
+  <data name="ProxySettingsTorrentDns.Header" xml:space="preserve">
+    <value>DNS for BitTorrent proxy connections</value>
+  </data>
+  <data name="ProxySettingsTorrentDns.Description" xml:space="preserve">
+    <value>libtorrent defaults to resolving hostnames at the proxy for SOCKS5 and HTTP connections that support remote resolution. This page has no separate DNS switch.</value>
+  </data>
+  <data name="BT_ProxyPeerConn.Description" xml:space="preserve">
+    <value>Includes BitTorrent peers and Web Seeds, including those used by long-term seeding.</value>
+  </data>
+  <data name="BT_ProxyTrackerConn.Description" xml:space="preserve">
+    <value>Applies to trackers contacted by libtorrent. Tracker list subscriptions use Windows HTTP proxy rules.</value>
+  </data>
+  <data name="BT_ProxySendHostInConnect.Description" xml:space="preserve">
+    <value>Controls whether the HTTP proxy receives the destination hostname in CONNECT. DNS resolution is controlled separately.</value>
+  </data>
+  <data name="BT_ProxyHostname.Description" xml:space="preserve">
+    <value>Hostname or IP address of the BitTorrent proxy.</value>
+  </data>
+  <data name="BT_ProxyPort.Description" xml:space="preserve">
+    <value>SOCKS and HTTP proxies require a port from 1 to 65535.</value>
   </data>
 </root>

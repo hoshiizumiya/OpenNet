@@ -591,10 +591,8 @@ namespace winrt::OpenNet::ViewModels::implementation
 					auto const mapping = core
 						? core->GetPortMappingStatus()
 						: ::OpenNet::Core::Torrent::LibtorrentHandle::PortMappingStatus{};
-					if (wanIPv4.empty() && !mapping.externalAddress.empty())
-						wanIPv4.assign(mapping.externalAddress.begin(), mapping.externalAddress.end());
-			if (wanIPv4.empty()) wanIPv4 = ResourceGetString(L"CommonNotAvailable").c_str();
-			if (wanIPv6.empty()) wanIPv6 = ResourceGetString(L"CommonNotAvailable").c_str();
+					if (wanIPv4.empty()) wanIPv4 = ResourceGetString(L"CommonNotAvailable").c_str();
+					if (wanIPv6.empty()) wanIPv6 = ResourceGetString(L"CommonNotAvailable").c_str();
 
 					auto const tcpState = BestProtocolState(ipv4TcpState, ipv6TcpState);
 					auto const udpState = BestProtocolState(ipv4UdpState, ipv6UdpState);

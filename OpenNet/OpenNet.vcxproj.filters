@@ -121,6 +121,9 @@
     <Page Include="UI\Xaml\View\Pages\SettingsPages\BittorrentSettingsPage.xaml">
       <Filter>UI\Xaml\View\Pages\SettingsPages</Filter>
     </Page>
+    <Page Include="UI\Xaml\View\Pages\SettingsPages\ProxySettingsPage.xaml">
+      <Filter>UI\Xaml\View\Pages\SettingsPages</Filter>
+    </Page>
     <Page Include="UI\Xaml\View\Pages\SettingsPages\ClientFilterSettingsPage.xaml">
       <Filter>UI\Xaml\View\Pages\SettingsPages</Filter>
     </Page>

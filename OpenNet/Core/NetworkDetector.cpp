@@ -7,6 +7,7 @@ import OpenNet.Core.Setting.SettingKeys;
 import OpenNet.Web.ServerDomain;
 import OpenNet.Core.Utils.Message;
 import winrt.Windows.Data.Json;
+import winrt.Windows.Web.Http.Filters;
 
 using namespace winrt;
 using namespace Windows::Foundation;
@@ -19,6 +20,17 @@ using namespace Windows::Data::Json;
 
 namespace
 {
+	HttpClient NetworkProbeClient(bool useSystemProxy)
+	{
+		using namespace Windows::Web::Http::Filters;
+		HttpBaseProtocolFilter filter;
+		filter.UseProxy(useSystemProxy);
+		filter.AllowUI(false);
+		filter.CacheControl().ReadBehavior(HttpCacheReadBehavior::NoCache);
+		filter.CacheControl().WriteBehavior(HttpCacheWriteBehavior::NoCache);
+		return HttpClient{ filter };
+	}
+
 	template<typename TAsync>
 	IAsyncOperation<bool> WaitForCompletionAsync(TAsync const& operation, std::uint32_t timeoutMs)
 	{
@@ -402,7 +414,8 @@ namespace OpenNet::Core
 			auto uri = Uri(
 				L"http://" + host + L":" + winrt::to_hstring(server.apiPort)
 				+ (tcp ? L"/v1/probes/tcp" : L"/v1/probes/udp"));
-			HttpClient client;
+			// The traversal node probes the address of its HTTP peer.
+			auto client = NetworkProbeClient(false);
 			HttpStringContent content(
 				L"{\"port\":" + winrt::to_hstring(port) + L"}",
 				UnicodeEncoding::Utf8,
@@ -549,7 +562,9 @@ namespace OpenNet::Core
 	{
 		try
 		{
-			HttpClient httpClient;
+			auto const useSystemProxy = ::OpenNet::Core::Setting::LocalSetting::Get<bool>(
+				::OpenNet::Core::Setting::SettingKeys::PublicIpUseSystemProxy);
+			auto httpClient = NetworkProbeClient(useSystemProxy);
 
 			// 使用不同的服务获取公网IP / Use different services to get public IP
 			winrt::hstring url = ipv6 ? L"https://ipv6.icanhazip.com" : L"https://ipv4.icanhazip.com";
@@ -557,19 +572,16 @@ namespace OpenNet::Core
 			auto request = httpClient.GetStringAsync(Uri(url));
 			if (!co_await WaitForCompletionAsync(request, PORT_SCAN_TIMEOUT_MS))
 				co_return L"";
-			auto response = request.GetResults();
-
-			// 清理响应字符串 / Clean response string
-			winrt::hstring cleanedResponse;
-			for (auto c : response)
-			{
-				if (c != L'\n' && c != L'\r' && c != L' ')
-				{
-					cleanedResponse = cleanedResponse + c;
-				}
-			}
-
-			co_return cleanedResponse;
+			auto const response = request.GetResults();
+			auto const body = std::wstring_view{ response };
+			auto const first = body.find_first_not_of(L" \t\r\n");
+			if (first == std::wstring_view::npos)
+				co_return L"";
+			auto const last = body.find_last_not_of(L" \t\r\n");
+			HostName const address{ winrt::hstring{ body.substr(first, last - first + 1) } };
+			if (address.Type() != (ipv6 ? HostNameType::Ipv6 : HostNameType::Ipv4))
+				co_return L"";
+			co_return address.CanonicalName();
 		}
 		catch (...)
 		{

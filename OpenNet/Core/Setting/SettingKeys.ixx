@@ -90,6 +90,7 @@ export namespace OpenNet::Core::Setting::SettingKeys
 	inline constexpr wchar_t const* CompactWebView2WindowPreviousSourceUrl   = L"OpenNet::Web::WebView::Compact::PreviousSourceUrl";
 	inline constexpr wchar_t const* ServerDomainMode                         = L"OpenNet::Web::ServerDomainMode";
 	inline constexpr wchar_t const* TraversalDirectoryUri                    = L"OpenNet::Network::TraversalDirectoryUri";
+	inline constexpr wchar_t const* PublicIpUseSystemProxy                   = L"OpenNet::Network::PublicIpUseSystemProxy";
 	inline constexpr wchar_t const* WebView2VideoFastForwardOrRewindSeconds  = L"OpenNet::Web::WebView::Video::FastForwardOrRewind::Seconds";
 
 	// NAT mapping

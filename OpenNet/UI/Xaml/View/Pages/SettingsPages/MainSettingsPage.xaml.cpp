@@ -14,6 +14,7 @@
 #include "UI/Xaml/View/Pages/SettingsPages/ClientFilterSettingsPage.xaml.h"
 #include "UI/Xaml/View/Pages/SettingsPages/DownloadSettingsPage.xaml.h"
 #include "UI/Xaml/View/Pages/SettingsPages/IPFilterSettingsPage.xaml.h"
+#include "UI/Xaml/View/Pages/SettingsPages/ProxySettingsPage.xaml.h"
 #include "UI/Xaml/View/Pages/SettingsPages/WebUISettingsPage.xaml.h"
 #include "SettingsPageTag.h"
 
@@ -168,7 +169,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::SettingsPages::implementation
 	{
 		return {
 			GeneralNavItem(), BitTorrentNavItem(), NetworkNavItem(), TrackerNavItem(),
-			IPFilterNavItem(), ClientFilterNavItem(), DownloadBehaviorNavItem(),
+			IPFilterNavItem(), ClientFilterNavItem(), ProxyNavItem(), DownloadBehaviorNavItem(),
 			WebUINavItem(), AppearanceNavItem(), AboutNavItem()
 		};
 	}
