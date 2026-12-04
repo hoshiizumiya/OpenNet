@@ -36,7 +36,7 @@ The main open-source library we currently use are `libtorrent` and `aria2`.
 2. Build the project 
 
 * Open Visual Studio and choose to clone the repository.
-* Enter the project's Git repository URL and choose a local path with more than 100GB free space (x64typical: vcpkg:20GB (single-platform build x86, ARM64 may require doubling), OpenNet:20GB - related to C++ cache size, nuget:5-10GB, Visual Studio:20-30GB) and short path as the cl couldn't handle long path https://developercommunity.visualstudio.com/t/compiler-cant-find-source-file-in-path/10221576 (Strongly advise fast SSD/ReFS). Avoid spaces and non-ASCII characters in the path, as some older dependencies may fail. Then click "Clone". If your network is unreliable, consider using SSH or a TUN proxy for Git.
+* Enter the project's Git repository URL and choose a local path with more than 100GB free space (x64typical: vcpkg:20GB (single-platform build x86, ARM64 may require doubling), OpenNet:20GB - related to C++ cache size, nuget:5-10GB, Visual Studio:20-30GB) and short path as the cl couldn't handle long path https://developercommunity.visualstudio.com/t/compiler-cant-find-source-file-in-path/10221576 (Strongly advise fast SSD/ReFS [Dev Drive for Performance Improvements](https://devblogs.microsoft.com/visualstudio/devdrive/) [Usage doc](https://learn.microsoft.com/windows/dev-drive/)). Avoid spaces and non-ASCII characters in the path, as some older dependencies may fail. Then click "Clone". If your network is unreliable, consider using SSH or a TUN proxy for Git.
 * Init the submodules by running the following command in the directory of the cloned repository:
   ```bash
   git submodule update --init --recursive
