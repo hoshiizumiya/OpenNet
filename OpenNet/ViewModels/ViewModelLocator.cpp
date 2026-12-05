@@ -1,4 +1,10 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
+
 #include "ViewModelLocator.h"
 
 ViewModelLocator& ViewModelLocator::GetInstance()

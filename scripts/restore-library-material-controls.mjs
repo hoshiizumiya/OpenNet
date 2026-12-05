@@ -162,19 +162,35 @@ for(const file of files(root)) {
     if(!process.argv.includes('--write')) continue;
     fs.writeFileSync(file,text);
     if(proxies.length) {
-        const header=file+'.h', cpp=file+'.cpp', simple=className.split('.').at(-1);
-        let h=fs.readFileSync(header,'utf8');
+        const codeBehind=file+'.ixx', cpp=file+'.cpp', simple=className.split('.').at(-1);
+        let source=fs.readFileSync(codeBehind,'utf8');
         const declarations=proxies.map(p=>'        void '+p.name+'(winrt::Windows::Foundation::IInspectable const&, winrt::Microsoft::UI::Xaml::RoutedEventArgs const&);').join('\n');
-        h=h.replace(new RegExp('('+simple+'\\(\\);)'), '$1\n'+declarations);
-        fs.writeFileSync(header,h);
+        source=source.replace(new RegExp('('+simple+'\\(\\);)'), '$1\n'+declarations);
+        fs.writeFileSync(codeBehind,source);
         let c=fs.readFileSync(cpp,'utf8');
-        c=c.replace('#include "XamlWorkaround.h"', '#include "XamlWorkaround.h"\n#include "UI/Xaml/Control/Theme/MaterialControlBridge.h"');
+        c=insertMaterialBridge(c, cpp);
         c+='\nnamespace winrt::'+className.split('.').slice(0,-1).join('::')+'::implementation\n{\n'+
             proxies.map(p=>'    void '+simple+'::'+p.name+'(winrt::Windows::Foundation::IInspectable const& sender, winrt::Microsoft::UI::Xaml::RoutedEventArgs const& args)\n    {\n        ::OpenNet::UI::EnsureMaterialHostBridge(sender.as<winrt::Microsoft::UI::Xaml::DependencyObject>());\n        '+p.method+'('+p.native+'(), args);\n    }').join('\n')+'\n}\n';
         fs.writeFileSync(cpp,c);
     }
 }
 console.log('Restored actual library pairs: '+total);
+
+function insertMaterialBridge(source, cpp) {
+    const header = '#include "UI/Xaml/Control/Theme/MaterialControlBridge.h"';
+    if (source.includes(header)) return source;
+    const newline = source.includes('\r\n') ? '\r\n' : '\n';
+    const bom = source.startsWith('\uFEFF') ? '\uFEFF' : '';
+    const body = source.slice(bom.length);
+    const fragment = body.match(/^module;[ \t]*\r?\n/);
+    if (fragment) {
+        return bom + fragment[0] + header + newline + body.slice(fragment[0].length);
+    }
+    if (!/^module [\w.]+;[ \t]*\r?\n/.test(body)) {
+        throw new Error('Cannot find the C++ module declaration in ' + cpp);
+    }
+    return bom + 'module;' + newline + header + newline + newline + body;
+}
 
 // Keep native/STL headers before module imports, and keep UTF-8 BOM at EOF's
 // opposite end: at the beginning, never between C++ preprocessing directives.
@@ -187,7 +203,7 @@ if (process.argv.includes('--write') || process.argv.includes('--repair-preamble
         if(!before.startsWith(header)) continue;
         const bom=before.includes('\uFEFF')?'\uFEFF':'';
         let after=before.replaceAll('\uFEFF','').slice(header.length).replace(/^\r?\n/,'');
-        after=after.replace('#include "XamlWorkaround.h"','#include "XamlWorkaround.h"\n'+header);
+        after=insertMaterialBridge(after, cpp);
         fs.writeFileSync(cpp,bom+after);
     }
 }

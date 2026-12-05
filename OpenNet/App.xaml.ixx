@@ -1,17 +1,11 @@
-﻿module;
-
-#include "App.xaml.g.h"
-
-export module OpenNet.App;
+﻿export module OpenNet.App;
 
 import std;
-import winrt.OpenNet.UI.Shell;
+import OpenNet.Application_Xaml.App;
+import winrt.Microsoft.UI.Xaml;
 import winrt.OpenNet;
-import winrt.OpenNet.UI.Xaml.View.Pages;
 import winrt.OpenNet.UI.Xaml.View.Windows;
-import winrt.WinUI3Package;
 import winrt.Microsoft.UI.Dispatching;
-import winrt.Windows.ApplicationModel.Activation;
 import winrt.Microsoft.Windows.AppLifecycle;
 
 export namespace winrt::OpenNet::implementation
@@ -40,7 +34,6 @@ export namespace winrt::OpenNet::implementation
 
 		static inline winrt::OpenNet::MainWindow window{ nullptr };
 		static inline winrt::OpenNet::UI::Xaml::View::Windows::GuideWindow guideWindow{ nullptr };
-		static inline winrt::OpenNet::UI::Shell::NotifyIconXamlHostWindow trayIcon{ nullptr };
 		// Set to true before calling Application::Exit() so the Closing handler
 		// does not cancel the close and hide the window to tray.
 		// TODO: replace with XamlApplicationLifetime.ixx

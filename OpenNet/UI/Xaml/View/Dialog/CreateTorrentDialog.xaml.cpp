@@ -1,10 +1,12 @@
-﻿#include "XamlWorkaround.h"
-#include "CreateTorrentDialog.xaml.h"
-#include "UI/Xaml/View/Windows/CreateTorrentProgressWindow.xaml.h"
-#if __has_include("UI/Xaml/View/Dialog/CreateTorrentDialog.g.cpp")
-#include "UI/Xaml/View/Dialog/CreateTorrentDialog.g.cpp"
-#endif
+﻿module winrt.OpenNet.UI.Xaml.View.Dialog.implementation.CreateTorrentDialog;
 
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.CreateTorrentProgressWindow;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Microsoft.UI.Xaml.Shapes;
+import winrt.Windows.Foundation;
 import OpenNet.Core.Torrent.TorrentCreator;
 import OpenNet.Core.Utils.Message;
 import OpenNet.Helpers.ThemeHelper;

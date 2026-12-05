@@ -1,11 +1,19 @@
-﻿#include "XamlWorkaround.h"
-#include "LiquidGlassControlsWindow.xaml.h"
-#include "LiquidGlassPreview.h"
+﻿module;
 #include "UI/Xaml/Control/Theme/LiquidGlassProfile.h"
-#if __has_include("UI/Xaml/View/Windows/LiquidGlassControlsWindow.g.cpp")
-#include "UI/Xaml/View/Windows/LiquidGlassControlsWindow.g.cpp"
-#endif
+
+module winrt.OpenNet.UI.Xaml.View.Windows.implementation.LiquidGlassControlsWindow;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.WinUI.Composition.Hlsl;
+import winrt.WinUI.LiquidGlass;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
 import OpenNet.Helpers.MaterialTheme;
+import OpenNet.UI.Xaml.View.Windows.LiquidGlassPreview;
+
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;
 namespace winrt::OpenNet::UI::Xaml::View::Windows::implementation

@@ -1,6 +1,7 @@
-﻿#include "pch.h"
-#include "NetworkDetector.h"
+﻿module;
 #include <winerror.h>
+
+module OpenNet.Core.NetworkDetector;
 
 import OpenNet.Core.Setting.LocalSetting;
 import OpenNet.Core.Setting.SettingKeys;

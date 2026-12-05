@@ -1,8 +1,9 @@
-#include "XamlWorkaround.h"
-#include "ContactsPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/ContactsPage.g.cpp")
-#include "UI/Xaml/View/Pages/ContactsPage.g.cpp"
-#endif
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.ContactsPage;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;

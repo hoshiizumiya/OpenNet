@@ -1,7 +1,10 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt_base;
+import winrt.Windows.Foundation;
+import OpenNet.Core.Utils.Message;
+
 #include "NetworkInfo.h"
 
-import OpenNet.Core.Utils.Message;
 
 using namespace winrt;
 using namespace Windows::Foundation;

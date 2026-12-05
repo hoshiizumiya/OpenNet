@@ -1,14 +1,16 @@
-﻿// warning C4189
-#include "XamlWorkaround.h"
+﻿module;
+// warning C4189
+#include <windows.h>
+
+module winrt.OpenNet.UI.Xaml.View.Dialog.implementation.TorrentMetaDataDownloadDialog;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
 import winrt.XamlToolkit.Labs.WinUI;
-#include "TorrentMetaDataDownloadDialog.xaml.h"
-#if __has_include("UI/Xaml/View/Dialog/TorrentMetaDataDownloadDialog.g.cpp")
-#include "UI/Xaml/View/Dialog/TorrentMetaDataDownloadDialog.g.cpp"
-#endif
-
-#include "UI/Xaml/View/Windows/TorrentCheckModalWindow.xaml.h"
-#include "UI/Xaml/View/Pages/TasksPage.xaml.h"
-
 import Core.Utils.Misc;
 import OpenNet.Core.P2PManager;
 import OpenNet.Helpers.ThemeHelper;

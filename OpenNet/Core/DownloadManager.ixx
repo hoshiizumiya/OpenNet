@@ -13,6 +13,7 @@ export import OpenNet.Core.Aria2.Aria2Engine;
 export import OpenNet.Core.Aria2.Aria2Models;
 export import OpenNet.Core.Content.ContentDirectoryContracts;
 export import OpenNet.Core.Content.ResourceKey;
+export import OpenNet.Core.HttpDownloadTypes;
 export import OpenNet.Core.HttpStateManager;
 export import winrt.Windows.Foundation;
 
@@ -27,40 +28,13 @@ export namespace OpenNet::Core
 		BitTorrent,
 	};
 
-	enum class HttpTransferEngine : std::int32_t
-	{
-		Aria2 = 0,
-		CanonicalProbe = 1,
-		CanonicalHybrid = 2,
-	};
-
 	// ------------------------------------------------------------------
 	//  Callback / event types exposed to ViewModels
 	// ------------------------------------------------------------------
-	struct HttpTaskProgress
-	{
-		std::string gid;
-		std::string name;
-		Aria2::DownloadStatus status;
-		std::uint64_t totalLength;
-		std::uint64_t completedLength;
-		std::uint64_t downloadSpeed;
-		std::uint64_t uploadSpeed;
-		int connectedPeers{};
-		int connectedSeeds{};
-		int progressPercent; // 0-100
-		HttpTransferEngine engine{ HttpTransferEngine::Aria2 };
-	};
 	struct HttpTaskLogEntry
 	{
 		std::int64_t timestamp{};
 		std::string content;
-	};
-	struct HttpDownloadProperties
-	{
-		Aria2::HttpDownloadOptions options;
-		std::uint64_t totalLength{};
-		bool canEdit{};
 	};
 
 	struct HttpResourceDiscovery

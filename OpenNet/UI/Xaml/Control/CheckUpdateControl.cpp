@@ -1,9 +1,12 @@
-﻿
-#include "XamlWorkaround.h"
+﻿import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+
 #include "CheckUpdateControl.h"
-#if __has_include("UI/Xaml/Control/CheckUpdateControl.g.cpp")
 #include "UI/Xaml/Control/CheckUpdateControl.g.cpp"
-#endif
 
 using namespace winrt;
 using namespace winrt::Windows::Foundation;

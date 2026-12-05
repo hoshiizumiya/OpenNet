@@ -1,5 +1,9 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt_base;
+import winrt.Windows.Foundation;
+
 #include "NetModel.h"
+#include "Models/NetModel.g.cpp"
 
 using namespace winrt;
 using namespace Windows::Foundation;

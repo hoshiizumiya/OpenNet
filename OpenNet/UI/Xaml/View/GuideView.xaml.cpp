@@ -1,9 +1,11 @@
-﻿#include "XamlWorkaround.h"
-#include "GuideView.xaml.h"
-#if __has_include("UI/Xaml/View/GuideView.g.cpp")
-#include "UI/Xaml/View/GuideView.g.cpp"
-#endif
+﻿module winrt.OpenNet.UI.Xaml.View.implementation.GuideView;
 
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import winrt.Windows.Globalization;
 import winrt.Microsoft.Windows.ApplicationModel.Resources;
 import winrt.Microsoft.Windows.Globalization;
@@ -24,7 +26,7 @@ namespace winrt::OpenNet::UI::Xaml::View::implementation
 {
 	GuideView::GuideView()
 	{
-		this->ViewModel(winrt::make<winrt::OpenNet::ViewModels::Guide::implementation::GuideViewModel>());
+		this->ViewModel(winrt::OpenNet::ViewModels::Guide::GuideViewModel{});
 		m_cultures = single_threaded_observable_vector<winrt::OpenNet::Models::NameCultureInfoValue>();
 
 		auto const current = winrt::Windows::Globalization::ApplicationLanguages::PrimaryLanguageOverride();
@@ -36,7 +38,7 @@ namespace winrt::OpenNet::UI::Xaml::View::implementation
 		for (auto const& tag : languages)
 		{
 			winrt::Windows::Globalization::Language language{ tag };
-			auto item = winrt::make<winrt::OpenNet::Models::implementation::NameCultureInfoValue>();
+			auto item = winrt::OpenNet::Models::NameCultureInfoValue{};
 			item.Name(language.NativeName());
 			item.Value(tag);
 			auto const isLanguage = [&tag](wchar_t first, wchar_t second)

@@ -1,9 +1,11 @@
-﻿#include "XamlWorkaround.h"
-#include "AnimatedImage.xaml.h"
-#if __has_include("UI/Xaml/Control/HomePage/Header/AnimatedImage.g.cpp")
-#include "UI/Xaml/Control/HomePage/Header/AnimatedImage.g.cpp"
-#endif
+﻿module winrt.OpenNet.UI.Xaml.Control.HomePage.Header.implementation.AnimatedImage;
 
+import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Windows.Foundation;
+import winrt.XamlToolkit.WinUI;
 import winrt.Microsoft.UI.Xaml.Hosting;
 import winrt.Microsoft.Graphics.Canvas.Effects;
 import winrt.Microsoft.UI.Xaml.Media.Imaging;

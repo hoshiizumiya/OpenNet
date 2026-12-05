@@ -1,10 +1,13 @@
-#include "XamlWorkaround.h"
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Windows.UI;
+import OpenNet.Core.AppSettingsDatabase;
+import winrt.Microsoft.UI.Dispatching;
+
 #include "TaskSpeedGraphSettingsViewModel.h"
 #include "ViewModels/TaskSpeedGraphSettingsViewModel.g.cpp"
 
-import OpenNet.Core.AppSettingsDatabase;
-import std;
-import winrt.Microsoft.UI.Dispatching;
 
 namespace
 {

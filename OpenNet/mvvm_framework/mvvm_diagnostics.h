@@ -1,8 +1,10 @@
 ﻿#pragma once
 #include <Windows.h>
 #include <DbgHelp.h>
+#include <Psapi.h>
 
 #pragma comment(lib, "Dbghelp.lib")
+#pragma comment(lib, "Psapi.lib")
 
 import std;
 
@@ -83,9 +85,6 @@ namespace mvvm::diagnostics
 				   st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
 		return buf;
 	}
-
-#include <Psapi.h>
-#pragma comment(lib, "Psapi.lib")
 
 	inline std::wstring CaptureStackTrace()
 	{
@@ -173,16 +172,14 @@ namespace mvvm::diagnostics
 					DWORD64 displacement = 0;
 					if (SymFromAddr(process, address, &displacement, pSymbol))
 					{
-						// get source file path and line number information
-						IMAGEHLP_LINEW64 line{};
-						line.SizeOfStruct = sizeof(IMAGEHLP_LINEW64);
-						DWORD lineDisplacement = 0;
-
 						ss << L"[" << i << L"] " << modName
 							<< L" + 0x" << std::hex << rva
 							<< L" (" << pSymbol->Name << L")" << std::dec;
 
 #ifdef MVVM_TRACE_WITH_SOURCE
+						IMAGEHLP_LINEW64 line{};
+						line.SizeOfStruct = sizeof(IMAGEHLP_LINEW64);
+						DWORD lineDisplacement = 0;
 						bool hasLine = SymGetLineFromAddrW64(process, address, &lineDisplacement, &line);
 						if (hasLine)
 						{

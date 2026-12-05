@@ -1,24 +1,17 @@
-﻿#include "XamlWorkaround.h"
-#include "MainSettingsPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/SettingsPages/MainSettingsPage.g.cpp")
-#include "UI/Xaml/View/Pages/SettingsPages/MainSettingsPage.g.cpp"
-#endif
+﻿module winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.MainSettingsPage;
 
-#include "SettingsPage.xaml.h"
-#include "AboutPage.xaml.h"
-#include "ThemesSettingsPage.xaml.h"
-#include "ThemeSettingBackdropCustomizePage.xaml.h"
-#include "FontCustomizePage.xaml.h"
-#include "UI/Xaml/View/Pages/NetworkSettingsPage.xaml.h"
-#include "UI/Xaml/View/Pages/SettingsPages/BittorrentSettingsPage.xaml.h"
-#include "UI/Xaml/View/Pages/SettingsPages/ClientFilterSettingsPage.xaml.h"
-#include "UI/Xaml/View/Pages/SettingsPages/DownloadSettingsPage.xaml.h"
-#include "UI/Xaml/View/Pages/SettingsPages/IPFilterSettingsPage.xaml.h"
-#include "UI/Xaml/View/Pages/SettingsPages/ProxySettingsPage.xaml.h"
-#include "UI/Xaml/View/Pages/SettingsPages/WebUISettingsPage.xaml.h"
-#include "SettingsPageTag.h"
-
+import OpenNet.UI.Xaml.View.Pages.SettingsPageTag;
+import std;
+import winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
+import winrt.Windows.UI.Xaml.Interop;
 import OpenNet.Core.Utils.Message;
+
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;
 using namespace winrt::Microsoft::UI::Xaml::Controls;

@@ -1,14 +1,20 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.WinUI.Composition.Hlsl;
+import winrt.WinUI.LiquidGlass;
+import winrt.Windows.Foundation;
+import OpenNet.XamlApplicationLifetime;
+
 #include "MaterialSwap.h"
 #include "MaterialAppearance.h"
 #include "MaterialControlState.h"
 #include "ControlAppearance.h"
 #include "MaterialControlBridge.h"
 #include "LiquidGlassProfile.h"
-#if __has_include("UI/Xaml/Control/Theme/MaterialSwap.g.cpp")
 #include "UI/Xaml/Control/Theme/MaterialSwap.g.cpp"
-#endif
-import OpenNet.XamlApplicationLifetime;
 
 namespace winrt::OpenNet::UI::Xaml::Control::Theme::implementation
 {

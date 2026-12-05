@@ -1,13 +1,14 @@
-﻿#include <Windows.h>
+﻿module;
+#include <Windows.h>
 
-#include "XamlWorkaround.h"
-#include "DevWindow.xaml.h"
-#if __has_include("UI/Xaml/View/Windows/DevWindow.g.cpp")
-#include "UI/Xaml/View/Windows/DevWindow.g.cpp"
-#endif
+module winrt.OpenNet.UI.Xaml.View.Windows.implementation.DevWindow;
 
-#include "LiveGraphTestWindow.xaml.h"
-
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.LiveGraphTestWindow;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Windowing;
+import winrt.Microsoft.UI.Xaml;
 import OpenNet.Factory.OperationProgressDialog;
 import OpenNet.Helpers.WindowHelper;
 import OpenNet.Core.Utils.Message;

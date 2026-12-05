@@ -1,10 +1,10 @@
-﻿#include "pch.h"
-#include "XamlWorkaround.h"
+﻿import std;
+import OpenNet.Core.DataGraph.ReadableUnitConverter;
+import winrt_base;
+import winrt.Windows.Foundation;
+
 #include "ReadableUnitConverterWinRT.h"
-#if __has_include("ReadableUnitConverterWinRT.g.cpp")
-#include "ReadableUnitConverterWinRT.g.cpp"
-#endif
-#include "ReadableUnitConverter.h"
+#include "Core/DataGraph/ReadableUnitConverterWinRT.g.cpp"
 
 namespace winrt::OpenNet::Core::DataGraph::implementation
 {

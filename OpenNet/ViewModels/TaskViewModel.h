@@ -1,11 +1,14 @@
 ﻿#pragma once
-#include "ViewModels/TaskViewModel.g.h"
 #include "Core/DataGraph/SpeedGraphData.h"
 
+import std;
+import winrt_base;
 import OpenNet.ViewModels.ObservableMixin;
 import winrt.Microsoft.UI.Xaml.Data;
 import winrt.Microsoft.UI.Xaml.Media;
 import winrt.Windows.UI;
+
+#include "ViewModels/TaskViewModel.g.h"
 
 namespace winrt::OpenNet::ViewModels::implementation
 {

@@ -1,13 +1,15 @@
-﻿#include <Windows.h>
+﻿module;
+#include <Windows.h>
 #include <wil/resource.h>
 
-#include "XamlWorkaround.h"
-import winrt.XamlToolkit.Labs.WinUI;
-#include "TorrentCheckGeneralPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/TorrentCheckGeneralPage.g.cpp")
-#include "UI/Xaml/View/Pages/TorrentCheckGeneralPage.g.cpp"
-#endif
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.TorrentCheckGeneralPage;
 
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml.Shapes;
+import winrt.Windows.Foundation;
+import winrt.XamlToolkit.Labs.WinUI;
 import Core.Utils.Misc;
 import OpenNet.Core.IO.FileSystem;
 import OpenNet.Core.TorrentSettings;

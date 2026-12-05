@@ -1,14 +1,19 @@
-﻿#include "WindowsPlatform.h"
-#include <Psapi.h>
-#include "XamlWorkaround.h"
-#include "TaskPeersListPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/TaskPeersListPage.g.cpp")
-#include "UI/Xaml/View/Pages/TaskPeersListPage.g.cpp"
-#endif
+﻿module;
+#include <windows.h>
+
 #include "ViewModels/DisplayItems.h"
-#include "Helpers/PageMemoryDiagnostics.h"
 
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.TaskPeersListPage;
 
+import std;
+import OpenNet.Helpers.PageMemoryDiagnostics;
+import winrt.Windows.Foundation;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Windows.UI;
+import winrt.XamlToolkit.Labs.WinUI;
+import winrt.XamlToolkit.WinUI;
 import OpenNet.Core.ClientFilter.ClientFilterManager;
 import OpenNet.Core.IPFilter.IPFilterManager;
 import OpenNet.Core.P2PManager;

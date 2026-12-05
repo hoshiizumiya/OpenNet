@@ -1,8 +1,8 @@
-#include "XamlWorkaround.h"
-#include "MaterialSettingsResources.xaml.h"
-#if __has_include("UI/Xaml/Control/Theme/MaterialSettingsResources.g.cpp")
-#include "UI/Xaml/Control/Theme/MaterialSettingsResources.g.cpp"
-#endif
+module winrt.OpenNet.UI.Xaml.Control.Theme.implementation.MaterialSettingsResources;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI.Xaml;
 
 namespace winrt::OpenNet::UI::Xaml::Control::Theme::implementation
 {

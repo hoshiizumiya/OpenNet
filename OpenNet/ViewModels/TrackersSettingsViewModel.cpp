@@ -1,7 +1,11 @@
-﻿#include "XamlWorkaround.h"
+﻿#include <windows.h>
+
+import std;
+import winrt_base;
+import winrt.Windows.Foundation.Collections;
+
 #include "TrackersSettingsViewModel.h"
 
-import winrt.Windows.Foundation.Collections;
 
 namespace winrt::OpenNet::ViewModels
 {

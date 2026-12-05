@@ -1,9 +1,9 @@
-﻿#include "XamlWorkaround.h"
-#include "RSSBrowserWindow.xaml.h"
-#if __has_include("UI/Xaml/View/Windows/RSSBrowserWindow.g.cpp")
-#include "UI/Xaml/View/Windows/RSSBrowserWindow.g.cpp"
-#endif
+﻿module winrt.OpenNet.UI.Xaml.View.Windows.implementation.RSSBrowserWindow;
 
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Windowing;
 import OpenNet.Helpers.ThemeHelper;
 import OpenNet.Helpers.WindowHelper;
 import OpenNet.Core.Utils.Message;

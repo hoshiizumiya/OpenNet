@@ -1,11 +1,15 @@
-﻿#include "XamlWorkaround.h"
+﻿module;
 #include "UI/Xaml/Control/Theme/MaterialSwitch.h"
-#include "ProxySettingsPage.xaml.h"
-#include "SettingsPageTagRegister.h"
-#if __has_include("UI/Xaml/View/Pages/SettingsPages/ProxySettingsPage.g.cpp")
-#include "UI/Xaml/View/Pages/SettingsPages/ProxySettingsPage.g.cpp"
-#endif
 
+module winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.ProxySettingsPage;
+
+import OpenNet.UI.Xaml.View.Pages.SettingsPageTag;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.WinUI.LiquidGlass;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI.Xaml.Interop;
 import OpenNet.Core.P2PManager;
 import OpenNet.Core.Setting.LocalSetting;
 import OpenNet.Core.Setting.SettingKeys;

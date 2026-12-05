@@ -1,9 +1,11 @@
-﻿#include "XamlWorkaround.h"
-#include "IpEndpointInput.xaml.h"
-#if __has_include("UI/Xaml/Control/IpEndpointInput.g.cpp")
-#include "UI/Xaml/Control/IpEndpointInput.g.cpp"
-#endif
+﻿module winrt.OpenNet.UI.Xaml.Control.implementation.IpEndpointInput;
 
+import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import winrt.Windows.Networking;
 import OpenNet.Core.Utils.Message;
 

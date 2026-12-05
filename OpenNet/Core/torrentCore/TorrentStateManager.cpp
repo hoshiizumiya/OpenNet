@@ -1,5 +1,6 @@
 ﻿module;
-#include "WindowsPlatform.h"
+#include <winsock2.h>
+#include <windows.h>
 #include "LibtorrentIncludeGuard.h"
 #include <libtorrent/sha1_hash.hpp>
 #include <libtorrent/bencode.hpp>

@@ -2,19 +2,23 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // Adapted for OpenNet from the WinUI AcrylicBrush recipe.
 
-#include "XamlWorkaround.h"
-#include "UI/Xaml/Media/AcrylicBrush.h"
-
-#if __has_include("UI/Xaml/Media/AcrylicBrush.g.cpp")
-#include "UI/Xaml/Media/AcrylicBrush.g.cpp"
-#endif
-
+import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Windows.Foundation;
+import winrt.XamlToolkit.WinUI;
 import winrt.Windows.Graphics.Effects;
 import winrt.Windows.UI;
 import winrt.Microsoft.Graphics.Canvas;
 import winrt.Microsoft.Graphics.Canvas.Effects;
 import winrt.Microsoft.UI.Composition;
 import winrt.Microsoft.UI.Xaml.Media.Imaging;
+
+#include "UI/Xaml/Media/AcrylicBrush.h"
+
+#include "UI/Xaml/Media/AcrylicBrush.g.cpp"
+
 
 using namespace std::chrono_literals;
 using namespace winrt;

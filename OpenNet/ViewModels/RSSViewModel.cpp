@@ -1,14 +1,20 @@
-﻿#include "XamlWorkaround.h"
-#include "RSSViewModel.h"
-#include "ViewModels/RSSItemViewModel.g.cpp"
-#include "ViewModels/RSSFeedViewModel.g.cpp"
-#include "ViewModels/RSSViewModel.g.cpp"
-
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import Core.Utils.Misc;
 import OpenNet.Core.RSS.RSSManager;
 import OpenNet.Core.RSS.RSSParser;
 import OpenNet.Core.Utils.Message;
 import winrt.Windows.Storage;
+
+#include "RSSViewModel.h"
+#include "ViewModels/RSSItemViewModel.g.cpp"
+#include "ViewModels/RSSFeedViewModel.g.cpp"
+#include "ViewModels/RSSViewModel.g.cpp"
+
 
 using namespace ::OpenNet::Core::RSS;
 

@@ -1,21 +1,26 @@
-﻿// 解析 BitmapImage 的构造函数实现
+﻿module;
+// 解析 BitmapImage 的构造函数实现
 // 用于解析字符串为整数
 #include <Shlwapi.h>   // UrlCreateFromPathW
 
-#include "XamlWorkaround.h"
+#include <windows.h>
+
 #include "UI/Xaml/Control/Theme/MaterialSwitch.h"
-#include "SettingsPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/SettingsPages/SettingsPage.g.cpp")
-#include "UI/Xaml/View/Pages/SettingsPages/SettingsPage.g.cpp"
-#endif
 
-#include "MainSettingsPage.xaml.h"
-#include "UI/Xaml/View/Pages/TasksPage.xaml.h"
-#include "UI/Xaml/View/Pages/RSSPage.xaml.h"
-#include "SettingsPageTagRegister.h"
-#include "MainWindow.xaml.h"
-#include "Helpers/PageMemoryDiagnostics.h"
+module winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.SettingsPage;
 
+import OpenNet.Service.Update.UpdateService;
+import OpenNet.UI.Xaml.View.Pages.SettingsPageTag;
+import std;
+import OpenNet.Helpers.PageMemoryDiagnostics;
+import winrt.OpenNet.UI.Xaml.View.Pages;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.WinUI.LiquidGlass;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt.XamlToolkit.Labs.WinUI;
+import winrt.XamlToolkit.WinUI;
 import OpenNet.Core.Utils.Message;
 import winrt.OpenNet.UI.Xaml.Control.Theme;
 import OpenNet.Core.AppSettingsDatabase;

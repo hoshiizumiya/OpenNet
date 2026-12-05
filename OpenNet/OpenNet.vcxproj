@@ -13,7 +13,7 @@
     -->
     <TargetName>$(RootNamespace)</TargetName>
     <DefaultLanguage>en-US</DefaultLanguage>
-    <MinimumVisualStudioVersion>18.8</MinimumVisualStudioVersion>
+    <MinimumVisualStudioVersion>18.11</MinimumVisualStudioVersion>
     <EnableNativePackageReferenceSupport>true</EnableNativePackageReferenceSupport>
     <AppContainerApplication>false</AppContainerApplication>
     <AppxPackage>True</AppxPackage>
@@ -28,6 +28,7 @@
     <CppWinRTProjectLanguage>C++/WinRT</CppWinRTProjectLanguage>
     <WindowsAppSdkAutoInitialize>false</WindowsAppSdkAutoInitialize>
     <CppWinRTBuildModule>true</CppWinRTBuildModule>
+    <MultiProcCL Condition="'$(MultiProcCL)' == ''">true</MultiProcCL>
     <PreferredToolArchitecture>x64</PreferredToolArchitecture>
     <MultiProcMIDL>true</MultiProcMIDL>
     <!-- Self contained framework enables us to run in environments without deploying SDKs -->
@@ -41,6 +42,7 @@
     <AppxBundle>Never</AppxBundle>
     <AppxBundleAutoResourcePackageQualifiers>Language|Scale</AppxBundleAutoResourcePackageQualifiers>
     <HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <ItemGroup Label="ProjectConfigurations">
@@ -65,7 +67,6 @@
     <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
     <LinkIncremental>true</LinkIncremental>
-    <MSVCPreviewEnabled>true</MSVCPreviewEnabled>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
     <UseDebugLibraries>true</UseDebugLibraries>
@@ -82,8 +83,6 @@
     <ClCompile>
       <BuildStlModules>true</BuildStlModules>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <PrecompiledHeaderOutputFile>$(IntDir)pch.pch</PrecompiledHeaderOutputFile>
       <WarningLevel>Level4</WarningLevel>
       <AdditionalOptions>%(AdditionalOptions) /bigobj</AdditionalOptions>
     </ClCompile>
@@ -198,7 +197,7 @@
     <ClCompile Include="UI\Xaml\Control\DataTableSortHelper.ixx" />
     <ClCompile Include="ViewModels\DataTableSortViewModel.cpp" />
     <ClInclude Include="UI\Xaml\Control\TextBlock\DataColumnBlock.h">
-      <DependentUpon>UI\Xaml\Control\TextBlock\DataColumnBlock.cpp</DependentUpon>
+      <DependentUpon>UI\Xaml\Control\TextBlock\DataColumnBlock.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
     <ClInclude Include="ViewModels\DataTableSortViewModel.h" />
@@ -245,10 +244,10 @@
       <SubType>Code</SubType>
     </ClCompile>
     <ClCompile Include="XamlApplicationLifetime.ixx" />
-    <ClInclude Include="Controls\SpeedGraph\SpeedGraph.xaml.h">
+    <ClCompile Include="Controls\SpeedGraph\SpeedGraph.xaml.ixx">
       <DependentUpon>Controls\SpeedGraph\SpeedGraph.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="Core\AppEnvironment.h" />
     <ClCompile Include="Core\ApplicationModel\PackageIdentityAdapter.ixx" />
     <ClCompile Include="Core\AppSettingsDatabase.ixx" />
@@ -266,10 +265,9 @@
     <ClCompile Include="Core\IO\Http\FirewallRuleManager.ixx" />
     <ClCompile Include="Core\ClientFilter\ClientFilterManager.ixx" />
     <ClCompile Include="Core\IPFilter\IPFilterManager.ixx" />
-    <ClInclude Include="Core\WebUI\WebUIHost.h" />
+    <ClCompile Include="Core\WebUI\WebUI.ixx" />
     <ClInclude Include="Service\Background\BackgroundMediaService.h" />
     <ClInclude Include="Service\Background\IBackgroundMediaService.h" />
-    <ClInclude Include="Core\WebUI\WebUIControl.h" />
     <ClCompile Include="Core\GeoIP\GeoIPManager.ixx" />
     <ClCompile Include="Core\DataGraph\SpeedGraphDatabase.ixx" />
     <ClCompile Include="Core\IO\FileOperation.ixx" />
@@ -293,7 +291,7 @@
     <ClCompile Include="Helpers\ColumnWidthHelper.ixx" />
     <ClCompile Include="Helpers\ControlLengthHelper.ixx" />
     <ClInclude Include="Models\NameCultureInfoValue.h">
-      <DependentUpon>Models\NameCultureInfoValue.cpp</DependentUpon>
+      <DependentUpon>Models\NameCultureInfoValue.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
     <ClInclude Include="Service\CultureOptions.h">
@@ -301,14 +299,14 @@
       <SubType>Code</SubType>
     </ClInclude>
     <ClInclude Include="ThirdParty\RepoInfo.h" />
-    <ClInclude Include="UI\Shell\NotifyIconContextMenu.xaml.h">
+    <ClCompile Include="UI\Shell\NotifyIconContextMenu.xaml.ixx">
       <DependentUpon>UI\Shell\NotifyIconContextMenu.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Shell\NotifyIconXamlHostWindow.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Shell\NotifyIconXamlHostWindow.xaml.ixx">
       <DependentUpon>UI\Shell\NotifyIconXamlHostWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="UI\Xaml\Behavior\Action\ShowTeachingTipAction.h">
       <DependentUpon>UI\Xaml\Behavior\Action\ShowTeachingTipAction.cpp</DependentUpon>
       <SubType>Code</SubType>
@@ -329,7 +327,7 @@
       <DependentUpon>UI\Xaml\Control\CheckUpdateControl.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
-    <ClInclude Include="Service\Update\UpdateService.h" />
+    <ClCompile Include="Service\Update\UpdateService.ixx" />
     <ClInclude Include="UI\Xaml\Control\Effect\TextMorphEffect.h">
       <DependentUpon>UI\Xaml\Control\Effect\TextMorphEffect.idl</DependentUpon>
       <SubType>Code</SubType>
@@ -358,16 +356,16 @@
       <DependentUpon>UI\Xaml\Control\Theme\Typography.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
-    <ClInclude Include="UI\Xaml\Control\Theme\MaterialSettingsResources.xaml.h">
+    <ClCompile Include="UI\Xaml\Control\Theme\MaterialSettingsResources.xaml.ixx">
       <DependentUpon>UI\Xaml\Control\Theme\MaterialSettingsResources.xaml</DependentUpon>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="UI\Xaml\Control\Graph\LiveGraph.h">
       <DependentUpon>UI\Xaml\Control\Graph\LiveGraph.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
-    <ClInclude Include="UI\Xaml\Control\HomePage\Header\HeaderCarousel.xaml.h">
+    <ClCompile Include="UI\Xaml\Control\HomePage\Header\HeaderCarousel.xaml.ixx">
       <DependentUpon>UI\Xaml\Control\HomePage\Header\HeaderCarousel.xaml</DependentUpon>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="UI\Xaml\Control\HomePage\Header\HeaderTile.h">
       <DependentUpon>UI\Xaml\Control\HomePage\Header\HeaderTile.idl</DependentUpon>
       <SubType>Code</SubType>
@@ -380,40 +378,39 @@
       <DependentUpon>UI\Xaml\Control\HomePage\Header\HeaderTile.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
-    <ClInclude Include="UI\Xaml\Control\HomePage\Header\AnimatedImage.xaml.h">
+    <ClCompile Include="UI\Xaml\Control\HomePage\Header\AnimatedImage.xaml.ixx">
       <DependentUpon>UI\Xaml\Control\HomePage\Header\AnimatedImage.xaml</DependentUpon>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="Service\Notification\InfoBarOptions.h">
       <DependentUpon>Service\Notification\InfoBarOptions.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
     <ClCompile Include="Service\Notification\InfoBarService.ixx" />
     <ClInclude Include="UI\Xaml\Control\Progress\Stroge\StorageBar.h">
-      <DependentUpon>UI\Xaml\Control\Progress\Stroge\StorageBar.cpp</DependentUpon>
+      <DependentUpon>UI\Xaml\Control\Progress\Stroge\StorageBar.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
     <ClInclude Include="UI\Xaml\Control\Progress\HttpSegment\HttpSegmentProgressBar.h">
-      <DependentUpon>UI\Xaml\Control\Progress\HttpSegment\HttpSegmentProgressBar.cpp</DependentUpon>
+      <DependentUpon>UI\Xaml\Control\Progress\HttpSegment\HttpSegmentProgressBar.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Dialog\CreateTorrentDialog.xaml.h">
+    <ClCompile Include="UI\Xaml\View\Dialog\CreateTorrentDialog.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Dialog\CreateTorrentDialog.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\SettingsPageTag.h" />
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\SettingsPageTagRegister.h" />
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\SettingsPageTag.ixx" />
     <ClInclude Include="UI\Xaml\Control\InfoBarHelper.h">
       <DependentUpon>UI\Xaml\Control\InfoBarHelper.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
-    <ClInclude Include="UI\Xaml\Control\IpEndpointInput.xaml.h">
+    <ClCompile Include="UI\Xaml\Control\IpEndpointInput.xaml.ixx">
       <DependentUpon>UI\Xaml\Control\IpEndpointInput.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\Control\TaskStatusIndicator.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\Control\TaskStatusIndicator.xaml.ixx">
       <DependentUpon>UI\Xaml\Control\TaskStatusIndicator.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="UI\Xaml\Control\InfoBarTemplateSelector.h">
       <DependentUpon>UI\Xaml\Control\InfoBarTemplateSelector.idl</DependentUpon>
       <SubType>Code</SubType>
@@ -426,172 +423,173 @@
       <DependentUpon>UI\Xaml\Media\AcrylicBrush.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Dialog\AddRSSFeedDialog.xaml.h">
+    <ClCompile Include="UI\Xaml\View\Dialog\AddRSSFeedDialog.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Dialog\AddRSSFeedDialog.xaml</DependentUpon>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Dialog\CloseToTrayDialog.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Dialog\CloseToTrayDialog.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Dialog\CloseToTrayDialog.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
+    </ClCompile>
     <ClCompile Include="Factory\ContentDialog\OperationProgressDialog.ixx">
       <FileType>Document</FileType>
     </ClCompile>
-    <ClInclude Include="UI\Xaml\View\Dialog\RSSFeedSettingsDialog.xaml.h">
+    <ClCompile Include="UI\Xaml\View\Dialog\RSSFeedSettingsDialog.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Dialog\RSSFeedSettingsDialog.xaml</DependentUpon>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Dialog\TorrentMetaDataDownloadDialog.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Dialog\TorrentMetaDataDownloadDialog.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Dialog\TorrentMetaDataDownloadDialog.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Dialog\HttpDownloadDialog.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Dialog\HttpDownloadDialog.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Dialog\HttpDownloadDialog.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Dialog\ConfirmationDialog.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Dialog\ConfirmationDialog.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Dialog\ConfirmationDialog.xaml</DependentUpon>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Dialog\TextInputDialog.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Dialog\TextInputDialog.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Dialog\TextInputDialog.xaml</DependentUpon>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Dialog\NumberInputDialog.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Dialog\NumberInputDialog.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Dialog\NumberInputDialog.xaml</DependentUpon>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Dialog\FilterEditorDialog.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Dialog\FilterEditorDialog.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Dialog\FilterEditorDialog.xaml</DependentUpon>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\GuideView.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\GuideView.xaml.ixx">
       <DependentUpon>UI\Xaml\View\GuideView.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\InfoBarView.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\InfoBarView.xaml.ixx">
       <DependentUpon>UI\Xaml\View\InfoBarView.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\ItemsCardPopupView.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\ItemsCardPopupView.xaml.ixx">
       <DependentUpon>UI\Xaml\View\ItemsCardPopupView.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\AdvancedOptionItem.h" />
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\BittorrentSettingsPage.xaml.h">
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\BittorrentSettingsPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\BittorrentSettingsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\ProxySettingsPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\ProxySettingsPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\ProxySettingsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\ClientFilterSettingsPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\ClientFilterSettingsPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\ClientFilterSettingsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\FontCustomizePage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\FontCustomizePage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\FontCustomizePage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\IPFilterSettingsPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\IPFilterSettingsPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\IPFilterSettingsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\WebUISettingsPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\WebUISettingsPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\WebUISettingsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\DownloadSettingsPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\DownloadSettingsPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\DownloadSettingsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\ThemeSettingBackdropCustomizePage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\ThemeSettingBackdropCustomizePage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\ThemeSettingBackdropCustomizePage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TaskSummaryPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\TaskSummaryPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\TaskSummaryPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TaskSpeedGraphPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\TaskSpeedGraphPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\TaskSpeedGraphPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TaskPieceMapPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\TaskPieceMapPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\TaskPieceMapPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TaskPeersListPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\TaskPeersListPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\TaskPeersListPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TaskHttpConnectionsPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\TaskHttpConnectionsPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\TaskHttpConnectionsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TaskHttpServersPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\TaskHttpServersPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\TaskHttpServersPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TaskTrackersPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\TaskTrackersPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\TaskTrackersPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TaskFilesPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\TaskFilesPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\TaskFilesPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TorrentCheckGeneralPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\TorrentCheckGeneralPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\TorrentCheckGeneralPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Windows\DevWindow.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Windows\DevWindow.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Windows\DevWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Windows\LiveGraphTestWindow.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Windows\LiveGraphTestWindow.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Windows\LiveGraphTestWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Windows\ExceptionWindow.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Windows\ExceptionWindow.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Windows\ExceptionWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Windows\GuideWindow.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Windows\GuideWindow.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Windows\GuideWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Windows\InfoOverlayWindow.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Windows\InfoOverlayWindow.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Windows\InfoOverlayWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Windows\NATDetectorWindow.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Windows\NATDetectorWindow.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Windows\NATDetectorWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Windows\RuntimeStatusWindow.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Windows\RuntimeStatusWindow.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Windows\RuntimeStatusWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Windows\RSSBrowserWindow.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Windows\RSSBrowserWindow.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Windows\RSSBrowserWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Windows\TorrentCheckModalWindow.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Windows\TorrentCheckModalWindow.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Windows\TorrentCheckModalWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Windows\TrackerLogWindow.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Windows\TrackerLogWindow.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Windows\TrackerLogWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="Core\CryptoManager.h" />
-    <ClInclude Include="Core\DataGraph\ReadableUnitConverter.h" />
+    <ClCompile Include="Core\DataGraph\ReadableUnitConverter.ixx" />
     <ClInclude Include="Core\DataGraph\ReadableUnitConverterWinRT.h" />
     <ClInclude Include="Core\DataGraph\SpeedGraphData.h" />
     <ClInclude Include="Core\FileTransferEngine.h" />
-    <ClInclude Include="Core\NetworkDetector.h" />
-    <ClInclude Include="Core\PortCheckSettings.h" />
+    <ClCompile Include="Core\NetworkDetector.ixx" />
+    <ClCompile Include="Core\PortCheckSettings.ixx" />
     <ClCompile Include="Core\P2PManager.ixx" />
     <ClCompile Include="Core\Aria2\Aria2Helpers.ixx" />
     <ClCompile Include="Core\Aria2\Aria2Models.ixx" />
     <ClCompile Include="Core\Aria2\JsonRpc2.ixx" />
     <ClCompile Include="Core\Aria2\Aria2Engine.ixx" />
+    <ClCompile Include="Core\HttpDownloadTypes.ixx" />
     <ClCompile Include="Core\DownloadManager.ixx" />
     <ClCompile Include="Core\HttpStateManager.ixx" />
     <ClCompile Include="Core\torrentCore\libtorrentHandle.ixx" />
@@ -601,7 +599,8 @@
       <SubType>Code</SubType>
     </ClInclude>
     <ClInclude Include="Helpers\ObjectConverter.hpp" />
-    <ClInclude Include="Helpers\PageMemoryDiagnostics.h" />
+    <ClCompile Include="Helpers\PageMemoryDiagnostics.ixx" />
+    <ClCompile Include="Helpers\ScopedButtonDisabler.ixx" />
     <ClCompile Include="Helpers\ThemeHelper.ixx" />
     <ClCompile Include="Helpers\WindowHelper.ixx" />
     <ClInclude Include="Models\NetModel.h">
@@ -636,70 +635,66 @@
     <ClInclude Include="mvvm_framework\view_model.h" />
     <ClInclude Include="mvvm_framework\view_model_base.h" />
     <ClInclude Include="mvvm_framework\view_sync_data_context.h" />
-    <ClInclude Include="UI\Xaml\View\Pages\ContactsPage.xaml.h">
+    <ClCompile Include="UI\Xaml\View\Pages\ContactsPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\ContactsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\FilesPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\FilesPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\FilesPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\HomePage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\HomePage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\HomePage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\MainView.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\MainView.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\MainView.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
+    </ClCompile>
     <!--这里的内容依赖为同一个-->
-    <ClInclude Include="UI\Xaml\View\Pages\NetworkSettingsPage.xaml.h">
+    <ClCompile Include="UI\Xaml\View\Pages\NetworkSettingsPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\NetworkSettingsPage.xaml</DependentUpon>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\ServersPage.xaml.h">
-      <DependentUpon>UI\Xaml\View\Pages\ServersPage.xaml</DependentUpon>
-      <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\MainSettingsPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\MainSettingsPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\MainSettingsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\AboutPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\AboutPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\AboutPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\SettingsPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\SettingsPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\SettingsPage.xaml</DependentUpon>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\ThemesSettingsPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\ThemesSettingsPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\SettingsPages\ThemesSettingsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TasksPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\TasksPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\TasksPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="Core\NatMap\TcpMappingService.h" />
     <ClInclude Include="Core\NatMap\UdpMappingService.h" />
     <ClInclude Include="Core\NatMap\StunHostList.h" />
     <ClInclude Include="Core\NatMap\StunProtocol.h" />
     <ClInclude Include="Core\NatMap\MappingFirewall.h" />
     <ClInclude Include="ViewModels\NatMappingViewModel.h" />
-    <ClInclude Include="UI\Xaml\View\Pages\NatToolsPage.xaml.h">
+    <ClCompile Include="UI\Xaml\View\Pages\NatToolsPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\NatToolsPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\RSSPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\RSSPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\RSSPage.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
-    <ClInclude Include="pch.h" />
+    </ClCompile>
+    <!-- XamlC Pass 2 resolves authored interfaces by their logical module names. -->
     <ClCompile Include="App.xaml.ixx">
       <DependentUpon>App.xaml</DependentUpon>
     </ClCompile>
-    <ClInclude Include="MainWindow.xaml.h">
+    <ClCompile Include="MainWindow.xaml.ixx">
       <DependentUpon>MainWindow.xaml</DependentUpon>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="resource.h" />
     <ClCompile Include="ViewModels\Guide\GuideState.ixx" />
     <ClInclude Include="ViewModels\Guide\GuideViewModel.h">
@@ -722,7 +717,6 @@
       <SubType>Code</SubType>
     </ClInclude>
     <ClInclude Include="ViewModels\NetworkViewModel.h">
-      <DependentUpon>ViewModels\NetworkViewModel.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
     <ClCompile Include="ViewModels\ObservableMixin.ixx">
@@ -733,7 +727,6 @@
       <SubType>Code</SubType>
     </ClInclude>
     <ClInclude Include="ViewModels\PeerViewModel.h">
-      <DependentUpon>ViewModels\PeerViewModel.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClInclude>
     <ClInclude Include="ViewModels\SettingsViewModel.h">
@@ -766,10 +759,6 @@
     </ClInclude>
     <ClInclude Include="Web\WebView2\WebView2Version.h" />
     <ClInclude Include="Web\Request\Builder\GithubRequest.h" />
-    <ClInclude Include="XamlWorkaround.h" />
-    <ClInclude Include="XamlGeneratedWorkaround.h" />
-    <ClInclude Include="winrt_module_imports.h" />
-    <ClInclude Include="WindowsPlatform.h" />
     <ClInclude Include="LibtorrentIncludeGuard.h" />
     <ClInclude Include="LibtorrentIncludeRestore.h" />
     <ClInclude Include="Core\torrentCore\TorrentSettingsAdapter.h" />
@@ -1285,6 +1274,10 @@
       <DependentUpon>UI\Xaml\View\Pages\MainView.xaml</DependentUpon>
       <SubType>Code</SubType>
     </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\ServersPage.xaml.ixx">
+      <DependentUpon>UI\Xaml\View\Pages\ServersPage.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </ClCompile>
     <ClCompile Include="UI\Xaml\View\Pages\ServersPage.xaml.cpp">
       <DependentUpon>UI\Xaml\View\Pages\ServersPage.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -1323,7 +1316,6 @@
     <ClCompile Include="ViewModels\TrackersSettingsViewModel.cpp" />
     <ClCompile Include="ViewModels\ViewModelLocator.cpp" />
     <ClCompile Include="ViewModels\NetworkViewModel.cpp">
-      <DependentUpon>ViewModels\NetworkViewModel.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClCompile>
     <ClCompile Include="UI\Xaml\View\Pages\NetworkSettingsPage.xaml.cpp">
@@ -1353,7 +1345,6 @@
       <SubType>Code</SubType>
     </ClCompile>
     <ClCompile Include="ViewModels\PeerViewModel.cpp">
-      <DependentUpon>ViewModels\PeerViewModel.idl</DependentUpon>
       <SubType>Code</SubType>
     </ClCompile>
     <ClCompile Include="ViewModels\SettingsViewModel.cpp">
@@ -1712,13 +1703,7 @@
     <Midl Include="ViewModels\WebUISettingsViewModel.idl">
       <SubType>Code</SubType>
     </Midl>
-    <Midl Include="ViewModels\NetworkViewModel.idl">
-      <SubType>Code</SubType>
-    </Midl>
     <Midl Include="ViewModels\ObservableObject.idl">
-      <SubType>Code</SubType>
-    </Midl>
-    <Midl Include="ViewModels\PeerViewModel.idl">
       <SubType>Code</SubType>
     </Midl>
     <Midl Include="ViewModels\SettingsViewModel.idl">
@@ -1929,9 +1914,9 @@
     <ClCompile Include="UI\Xaml\View\Windows\CreateTorrentProgressWindow.xaml.cpp">
       <DependentUpon>UI\Xaml\View\Windows\CreateTorrentProgressWindow.xaml</DependentUpon>
     </ClCompile>
-    <ClInclude Include="UI\Xaml\View\Windows\CreateTorrentProgressWindow.xaml.h">
+    <ClCompile Include="UI\Xaml\View\Windows\CreateTorrentProgressWindow.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Windows\CreateTorrentProgressWindow.xaml</DependentUpon>
-    </ClInclude>
+    </ClCompile>
     <Midl Include="UI\Xaml\View\Windows\CreateTorrentProgressWindow.idl">
       <DependentUpon>UI\Xaml\View\Windows\CreateTorrentProgressWindow.xaml</DependentUpon>
     </Midl>
@@ -1959,11 +1944,11 @@
       <SubType>Code</SubType>
     </ClCompile>
     <Midl Include="UI\Xaml\Control\Theme\LiquidGlassProfile.idl" />
-    <ClInclude Include="UI\Xaml\View\Windows\LiquidGlassPreview.h" />
-    <ClInclude Include="UI\Xaml\View\Windows\LiquidGlassControlsWindow.xaml.h">
+    <ClCompile Include="UI\Xaml\View\Windows\LiquidGlassPreview.ixx" />
+    <ClCompile Include="UI\Xaml\View\Windows\LiquidGlassControlsWindow.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Windows\LiquidGlassControlsWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
+    </ClCompile>
     <ClCompile Include="UI\Xaml\View\Windows\LiquidGlassControlsWindow.xaml.cpp">
       <DependentUpon>UI\Xaml\View\Windows\LiquidGlassControlsWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -1973,10 +1958,10 @@
       <DependentUpon>UI\Xaml\View\Windows\LiquidGlassControlsWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Midl>
-    <ClInclude Include="UI\Xaml\View\Windows\LiquidGlassEffectsWindow.xaml.h">
+    <ClCompile Include="UI\Xaml\View\Windows\LiquidGlassEffectsWindow.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Windows\LiquidGlassEffectsWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
-    </ClInclude>
+    </ClCompile>
     <ClCompile Include="UI\Xaml\View\Windows\LiquidGlassEffectsWindow.xaml.cpp">
       <DependentUpon>UI\Xaml\View\Windows\LiquidGlassEffectsWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -1992,16 +1977,6 @@
     <ClCompile Include="UI\Xaml\Control\Theme\MaterialControlBridge.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <!-- Inject module imports into XAML-generated source files -->
-  <Target Name="InjectModuleImportsIntoXamlGenerated" AfterTargets="ComputeXamlGeneratedCompileInputs" BeforeTargets="ClCompile">
-    <ItemGroup>
-      <ClCompile Update="@(ClCompile)" Condition="'%(Filename)' == 'XamlTypeInfo.g' or '%(Filename)' == 'XamlTypeInfo.Impl.g' or '%(Filename)' == 'XamlMetaDataProvider' or '%(Filename)' == 'XamlLibMetadataProvider.g'">
-        <PrecompiledHeader>NotUsing</PrecompiledHeader>
-        <!-- windows.h must precede the generated-code workaround because the XamlCompiler WinMain depends on it. -->
-        <ForcedIncludeFiles>windows.h;$(MSBuildProjectDirectory)\XamlGeneratedWorkaround.h</ForcedIncludeFiles>
-      </ClCompile>
-    </ItemGroup>
-  </Target>
   <ItemGroup>
     <PackageReference Include="Microsoft.Graphics.Win2D" />
     <PackageReference Include="Microsoft.Web.WebView2" />
@@ -2013,6 +1988,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
     <PackageReference Include="Mile.Aria2" />
     <PackageReference Include="WinUI.Composition.Hlsl" />
     <PackageReference Include="WinUI.LiquidGlass" />
@@ -2059,9 +2035,9 @@
     <ClCompile Include="UI\Xaml\View\Pages\TaskHttpLogPage.xaml.cpp">
       <DependentUpon>UI\Xaml\View\Pages\TaskHttpLogPage.xaml</DependentUpon>
     </ClCompile>
-    <ClInclude Include="UI\Xaml\View\Pages\TaskHttpLogPage.xaml.h">
+    <ClCompile Include="UI\Xaml\View\Pages\TaskHttpLogPage.xaml.ixx">
       <DependentUpon>UI\Xaml\View\Pages\TaskHttpLogPage.xaml</DependentUpon>
-    </ClInclude>
+    </ClCompile>
     <Midl Include="UI\Xaml\View\Pages\TaskHttpLogPage.idl">
       <DependentUpon>UI\Xaml\View\Pages\TaskHttpLogPage.xaml</DependentUpon>
     </Midl>

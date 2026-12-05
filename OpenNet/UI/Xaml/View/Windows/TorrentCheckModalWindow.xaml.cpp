@@ -1,18 +1,22 @@
-﻿#include <Windows.h>
+﻿module;
+#include <Windows.h>
 
 //warning C4251
-#include "XamlWorkaround.h"
-import winrt.XamlToolkit.Labs.WinUI;
-#include "TorrentCheckModalWindow.xaml.h"
-#if __has_include("UI/Xaml/View/Windows/TorrentCheckModalWindow.g.cpp")
-#include "UI/Xaml/View/Windows/TorrentCheckModalWindow.g.cpp"
-#endif
 
 #include "ViewModels/TorrentMetadataViewModel.h"
-#include "../Pages/TorrentCheckGeneralPage.xaml.h"
 
-import OpenNet.App;
+module winrt.OpenNet.UI.Xaml.View.Windows.implementation.TorrentCheckModalWindow;
+
+import winrt.OpenNet.UI.Xaml.View.Pages.implementation.TorrentCheckGeneralPage;
+import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Windows.Foundation;
+import winrt.XamlToolkit.Labs.WinUI;
 import Core.Utils.Misc;
+import OpenNet.App;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.Utils.Message;
 import OpenNet.Core.IO.FileSystem;

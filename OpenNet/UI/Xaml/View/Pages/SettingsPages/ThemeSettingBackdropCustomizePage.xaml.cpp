@@ -1,11 +1,16 @@
-﻿#include "XamlWorkaround.h"
+﻿module;
+#include <windows.h>
+
 #include "UI/Xaml/Control/Theme/MaterialSwitch.h"
 #include "UI/Xaml/Control/Theme/MaterialControlBridge.h"
-#include "ThemeSettingBackdropCustomizePage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/SettingsPages/ThemeSettingBackdropCustomizePage.g.cpp")
-#include "UI/Xaml/View/Pages/SettingsPages/ThemeSettingBackdropCustomizePage.g.cpp"
-#endif
 
+module winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.ThemeSettingBackdropCustomizePage;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Helpers.WindowHelper;
 import winrt.WinUI3Package;

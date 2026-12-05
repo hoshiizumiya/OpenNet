@@ -1,11 +1,14 @@
-﻿#include "XamlWorkaround.h"
-#include "HeaderTile.h"
-#if __has_include("UI/Xaml/Control/HomePage/Header/HeaderTile.g.cpp")
-#include "UI/Xaml/Control/HomePage/Header/HeaderTile.g.cpp"
-#endif
-
+﻿import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt.Windows.Foundation;
+import winrt_base;
+import winrt.Microsoft.UI;
 import winrt.Microsoft.UI.Xaml.Hosting;
 import winrt.Microsoft.UI.Xaml.Automation;
+
+#include "HeaderTile.h"
+#include "UI/Xaml/Control/HomePage/Header/HeaderTile.g.cpp"
+
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;

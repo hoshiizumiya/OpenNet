@@ -22,14 +22,17 @@
  *   启动期快速失败 fail-fast（看起来像“内部错误”）。
  * - reference: https://learn.microsoft.com/windows/apps/develop/platform/xaml/custom-dependency-properties
  */
-#include "XamlWorkaround.h"
-#include "NavItemIconHelper.h"
-#if __has_include("Helpers/NavItemIconHelper.g.cpp")
-#include "Helpers/NavItemIconHelper.g.cpp"
-#endif
 
-import winrt.Windows.UI.Xaml.Interop;
+import std;
 import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI.Xaml.Interop;
+
+#include "NavItemIconHelper.h"
+#include "Helpers/NavItemIconHelper.g.cpp"
+
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;

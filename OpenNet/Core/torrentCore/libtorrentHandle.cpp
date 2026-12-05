@@ -1,5 +1,6 @@
 ﻿module;
-#include "WindowsPlatform.h"
+#include <winsock2.h>
+#include <windows.h>
 #include <wincrypt.h>
 #pragma comment(lib, "crypt32.lib")
 #include "LibtorrentIncludeGuard.h"

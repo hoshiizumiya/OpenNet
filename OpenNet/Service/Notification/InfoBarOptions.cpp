@@ -1,8 +1,11 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+
 #include "InfoBarOptions.h"
-#if __has_include("Service/Notification/InfoBarOptions.g.cpp")
 #include "Service/Notification/InfoBarOptions.g.cpp"
-#endif
 
 namespace winrt::OpenNet::Service::Notification::implementation
 {

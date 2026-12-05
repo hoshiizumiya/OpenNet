@@ -1,34 +1,44 @@
-﻿#include <shobjidl.h> // For IInitializeWithWindow
-#include <shellapi.h> // For ShellExecute
-#include <cstdlib>
+﻿module;
+#include <windows.h>
+#include <shellapi.h>
 
-#include "XamlWorkaround.h"
-#include "TasksPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/TasksPage.g.cpp")
-#include "UI/Xaml/View/Pages/TasksPage.g.cpp"
-#endif
+#include "ViewModels/TasksViewModel.h"
 
-#include "Core/AppEnvironment.h"
-#include "Controls/SpeedGraph/SpeedGraph.xaml.h"
-#include "UI/Xaml/View/Windows/TorrentCheckModalWindow.xaml.h"
-#include "UI/Xaml/View/Dialog/TorrentMetaDataDownloadDialog.xaml.h"
-#include "UI/Xaml/View/Dialog/HttpDownloadDialog.xaml.h"
-#include "UI/Xaml/View/Pages/TaskSummaryPage.xaml.h"
-#include "UI/Xaml/View/Pages/TaskSpeedGraphPage.xaml.h"
-#include "UI/Xaml/View/Pages/TaskPieceMapPage.xaml.h"
-#include "UI/Xaml/View/Pages/TaskPeersListPage.xaml.h"
-#include "UI/Xaml/View/Pages/TaskTrackersPage.xaml.h"
-#include "UI/Xaml/View/Pages/TaskFilesPage.xaml.h"
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.TasksPage;
 
-import OpenNet.App;
+import winrt.OpenNet.UI.Xaml.View.Dialog.implementation.HttpDownloadDialog;
+import winrt.OpenNet.UI.Xaml.View.Dialog.implementation.TorrentMetaDataDownloadDialog;
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.TorrentCheckModalWindow;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Content;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Microsoft.UI.Xaml.Controls;
+import winrt.Microsoft.UI.Xaml.Controls.Primitives;
+import winrt.Microsoft.UI.Xaml.Data;
+import winrt.Microsoft.UI.Xaml.Input;
+import winrt.Microsoft.UI.Xaml.Media;
+import winrt.Microsoft.Windows.Storage.Pickers;
+import winrt.OpenNet.UI.Xaml.Control.Theme;
+import winrt.OpenNet.UI.Xaml.View.Dialog;
+import winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages;
+import winrt.OpenNet.UI.Xaml.View.Windows;
+import winrt.Windows.ApplicationModel.DataTransfer;
+import winrt.Windows.Foundation;
+import winrt.Windows.System;
+import winrt.Windows.UI;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt.WinUI.LiquidGlass;
+import winrt.XamlToolkit.Labs.WinUI;
 import OpenNet.Application.CompositionRoot;
 import OpenNet.Core.DownloadManager;
-import OpenNet.Core.Utils.Message;
 import OpenNet.Core.HttpStateManager;
-import OpenNet.Core.IO.FileSystem;
 import OpenNet.Core.P2PManager;
 import OpenNet.Core.torrentCore.LibtorrentHandle;
 import OpenNet.Core.torrentCore.TorrentStateManager;
+import OpenNet.Core.Utils.Message;
 import OpenNet.Extension.DependencyObjectExtensions;
 import OpenNet.Factory.Window;
 import OpenNet.Helpers.ColumnWidthHelper;
@@ -38,26 +48,6 @@ import OpenNet.Helpers.WindowHelper;
 import OpenNet.Service.Notification.InfoBarService;
 import OpenNet.UI.Xaml.Control.DataTableColumnVisibilityHelper;
 import OpenNet.UI.Xaml.Control.DataTableSortHelper;
-import winrt.OpenNet.UI.Xaml.View.Dialog;
-import winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages;
-import winrt.OpenNet.UI.Xaml.View.Windows;
-import winrt.Windows.ApplicationModel.DataTransfer;
-import winrt.Windows.Foundation;
-import winrt.Windows.System;
-import winrt.Windows.UI;
-import winrt.Windows.UI.Xaml.Navigation;
-import winrt.Microsoft.UI.Content;
-import winrt.Microsoft.UI.Xaml;
-import winrt.Microsoft.UI.Xaml.Controls;
-import winrt.Microsoft.UI.Xaml.Controls.Primitives;
-import winrt.WinUI.LiquidGlass;
-import winrt.OpenNet.UI.Xaml.Control.Theme;
-import winrt.Microsoft.UI.Xaml.Data;
-import winrt.Microsoft.UI.Xaml.Input;
-import winrt.Microsoft.UI.Xaml.Media;
-import winrt.Microsoft.UI.Windowing;
-import winrt.Microsoft.Windows.ApplicationModel.Resources;
-import winrt.Microsoft.Windows.Storage.Pickers;
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;
@@ -2079,10 +2069,10 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 				if (XamlRoot() != root) co_return;
 
 				using Dialog = winrt::OpenNet::UI::Xaml::View::Dialog::implementation::HttpDownloadDialog;
-				auto dialog = winrt::make<Dialog>();
-				winrt::get_self<Dialog>(dialog)->ConfigureProperties(recordId, properties);
-				dialog.XamlRoot(root);
-				co_await dialog.ShowAsync();
+				auto dialog = winrt::make_self<Dialog>();
+				dialog->ConfigureProperties(recordId, properties);
+				dialog->XamlRoot(root);
+				co_await dialog->ShowAsync();
 			}
 			catch (...)
 			{

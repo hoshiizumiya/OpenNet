@@ -1,11 +1,11 @@
 module;
 
 #include <Windows.h>
-#include <winrt/base.h>
 
 module OpenNet.Core.Content.ContentDirectorySyncService;
 
 import OpenNet.Core.AppSettingsDatabase;
+import winrt_base;
 import OpenNet.Core.Content.CanonicalV2Swarm;
 import OpenNet.Core.Content.ContentCatalogService;
 import OpenNet.Core.Content.ContentDirectoryClient;

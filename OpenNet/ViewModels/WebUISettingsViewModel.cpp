@@ -1,10 +1,12 @@
-#include "XamlWorkaround.h"
+
+import OpenNet.Core.WebUI;
+import std;
+import winrt_base;
+import OpenNet.Core.AppSettingsDatabase;
+
 #include "WebUISettingsViewModel.h"
 #include "ViewModels/WebUISettingsViewModel.g.cpp"
 
-#include "Core/WebUI/WebUIControl.h"
-
-import OpenNet.Core.AppSettingsDatabase;
 
 namespace winrt::OpenNet::ViewModels::implementation
 {

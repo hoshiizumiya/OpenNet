@@ -1,7 +1,6 @@
-﻿#include "pch.h"
-#include "SpeedGraphData.h"
+﻿#include <cassert>
 
-#include <cassert>
+#include "SpeedGraphData.h"
 
 winrt::Microsoft::UI::Xaml::Media::PointCollection& SpeedGraphData::Points()
 {

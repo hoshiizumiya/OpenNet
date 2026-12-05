@@ -1,19 +1,21 @@
 ﻿#pragma once
-#include "ViewModels/TasksViewModel.g.h"
-#include "ViewModels/TaskViewModel.h"
-
 #include "mvvm_framework/view_model.h"
 #include "mvvm_framework/delegate_command.h"
 #include "mvvm_framework/delegate_command_builder.h"
 #include "mvvm_framework/async_command_builder.h"
 
-import OpenNet.Core.DownloadManager;
+import std;
+import winrt_base;
+import OpenNet.Core.HttpDownloadTypes;
 import OpenNet.Core.torrentCore.LibtorrentHandle;
 import OpenNet.Application.Tasks.TaskCommandService;
 import winrt.Microsoft.UI.Xaml.Input;
 import winrt.Windows.Foundation.Collections;
 import winrt.Microsoft.UI.Dispatching;
+import winrt.OpenNet.ViewModels;
 import winrt.Windows.Foundation;
+
+#include "ViewModels/TasksViewModel.g.h"
 
 namespace winrt::OpenNet::ViewModels::implementation
 {

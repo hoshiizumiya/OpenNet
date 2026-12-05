@@ -1,22 +1,25 @@
-#include "XamlWorkaround.h"
-#include "ViewModels/NatMappingViewModel.h"
-#include "ViewModels/NatMappingViewModel.g.cpp"
 #include "Core/NatMap/TcpMappingService.h"
 #include "Core/NatMap/UdpMappingService.h"
 #include "Core/NatMap/StunHostList.h"
 #include "Core/NatMap/MappingFirewall.h"
-#include "mvvm_framework/delegate_command_builder.h"
-#include <chrono>
-#include <cmath>
-#include <string>
-#include <utility>
+#include <windows.h>
 
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import OpenNet.Core.P2PManager;
 import OpenNet.Core.Setting.LocalSetting;
 import OpenNet.Core.Setting.SettingKeys;
 import OpenNet.Core.Utils.Message;
 import winrtplus_coroutine;
 import winrt.Microsoft.UI.Dispatching;
+
+#include "ViewModels/NatMappingViewModel.h"
+#include "ViewModels/NatMappingViewModel.g.cpp"
+#include "mvvm_framework/delegate_command_builder.h"
+
 
 namespace
 {

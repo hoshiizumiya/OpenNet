@@ -1,11 +1,12 @@
-﻿#include <Windows.h>
+﻿module;
+#include <Windows.h>
 
-#include "XamlWorkaround.h"
-#include "LiveGraphTestWindow.xaml.h"
-#if __has_include("UI/Xaml/View/Windows/LiveGraphTestWindow.g.cpp")
-#include "UI/Xaml/View/Windows/LiveGraphTestWindow.g.cpp"
-#endif
+module winrt.OpenNet.UI.Xaml.View.Windows.implementation.LiveGraphTestWindow;
 
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
 import winrt.Microsoft.Graphics.Canvas.Brushes;
 import winrt.Microsoft.Graphics.Canvas.Geometry;
 import winrt.Microsoft.Graphics.Canvas.UI.Xaml;

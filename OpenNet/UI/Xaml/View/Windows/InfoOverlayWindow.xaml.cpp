@@ -1,9 +1,11 @@
-﻿#include "XamlWorkaround.h"
-#include "InfoOverlayWindow.xaml.h"
-#if __has_include("UI/Xaml/View/Windows/InfoOverlayWindow.g.cpp")
-#include "UI/Xaml/View/Windows/InfoOverlayWindow.g.cpp"
-#endif
+﻿module winrt.OpenNet.UI.Xaml.View.Windows.implementation.InfoOverlayWindow;
 
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import OpenNet.Core.DownloadManager;
 import OpenNet.Core.P2PManager;
 import OpenNet.Helpers.WindowHelper;

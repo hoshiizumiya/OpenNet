@@ -1,10 +1,17 @@
-﻿#include "XamlWorkaround.h"
-#include "TaskHttpLogPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/TaskHttpLogPage.g.cpp")
-#include "UI/Xaml/View/Pages/TaskHttpLogPage.g.cpp"
-#endif
+﻿module;
+#include <windows.h>
+
 #include "ViewModels/DisplayItems.h"
 
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.TaskHttpLogPage;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
 import OpenNet.Core.DownloadManager;
 import winrt.Windows.Globalization.DateTimeFormatting;
 

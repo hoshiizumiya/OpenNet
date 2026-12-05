@@ -1,9 +1,12 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+
 #include "AnimatedNumber.h"
 #include "AnimatedDigit.h"
-#if __has_include("UI/Xaml/Control/Effect/AnimatedNumber.g.cpp")
 #include "UI/Xaml/Control/Effect/AnimatedNumber.g.cpp"
-#endif
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml::Controls;

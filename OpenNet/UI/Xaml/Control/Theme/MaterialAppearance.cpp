@@ -1,14 +1,21 @@
-﻿#include "WindowsPlatform.h"
-#include "XamlWorkaround.h"
-#include "MaterialAppearance.h"
-#include "ControlAppearance.h"
-#include "MaterialControlState.h"
-#include "LiquidGlassProfile.h"
+﻿#include <windows.h>
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.WinUI.Composition.Hlsl;
+import winrt.Windows.Foundation;
+import winrt.Windows.Foundation.Numerics;
 import winrt.Microsoft.UI.Xaml.Controls;
 import winrt.Microsoft.UI.Xaml.Hosting;
 import winrt.Microsoft.UI.Xaml.Media;
 import winrt.WinUI.LiquidGlass;
 import OpenNet.XamlApplicationLifetime;
+
+#include "MaterialAppearance.h"
+#include "ControlAppearance.h"
+#include "MaterialControlState.h"
+#include "LiquidGlassProfile.h"
 
 namespace OpenNet::UI
 {

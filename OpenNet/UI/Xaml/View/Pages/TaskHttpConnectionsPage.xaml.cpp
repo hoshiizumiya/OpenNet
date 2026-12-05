@@ -1,9 +1,15 @@
-﻿#include "XamlWorkaround.h"
-#include "TaskHttpConnectionsPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/TaskHttpConnectionsPage.g.cpp")
-#include "UI/Xaml/View/Pages/TaskHttpConnectionsPage.g.cpp"
-#endif
+﻿module;
+#include <windows.h>
 
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.TaskHttpConnectionsPage;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.Aria2.Aria2Models;
 import OpenNet.Core.DownloadManager;
@@ -215,7 +221,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 			auto const rowCount = activeConnections > 0 ? activeConnections : configuredConnections;
 			while (self->m_items.Size() < rowCount)
 			{
-				self->m_items.Append(make<winrt::OpenNet::ViewModels::implementation::HttpConnectionDisplayItem>());
+				self->m_items.Append(winrt::OpenNet::ViewModels::HttpConnectionDisplayItem{});
 			}
 			while (self->m_items.Size() > rowCount) self->m_items.RemoveAtEnd();
 			for (std::size_t index = 0; index < rowCount; ++index)

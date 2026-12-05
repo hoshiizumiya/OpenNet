@@ -1,8 +1,12 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Globalization;
+
 #include "CultureOptions.h"
 #include "Service/CultureOptions.g.cpp"
 
-import winrt.Windows.Globalization;
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;

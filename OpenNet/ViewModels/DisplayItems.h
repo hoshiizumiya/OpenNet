@@ -1,7 +1,8 @@
 ﻿#pragma once
-#include <algorithm>
-#include <cwctype>
-#include <filesystem>
+
+import std;
+import winrt.Windows.Foundation.Collections;
+
 #include "ViewModels/PeerDisplayItem.g.h"
 #include "ViewModels/TrackerDisplayItem.g.h"
 #include "ViewModels/HttpConnectionDisplayItem.g.h"
@@ -683,7 +684,7 @@ namespace winrt::OpenNet::ViewModels::implementation
 			if (m_isFolder) return L"\U0001F4C1";
 			std::wstring const name{ m_name.c_str() };
 			auto extension = std::filesystem::path{ name }.extension().wstring();
-			std::transform(extension.begin(), extension.end(), extension.begin(), ::towlower);
+			std::transform(extension.begin(), extension.end(), extension.begin(), std::towlower);
 			if (extension == L".mp4" || extension == L".mkv" || extension == L".avi") return L"\uE714";
 			if (extension == L".mp3" || extension == L".flac" || extension == L".wav") return L"\uE189";
 			if (extension == L".png" || extension == L".jpg" || extension == L".jpeg") return L"\uEB9F";

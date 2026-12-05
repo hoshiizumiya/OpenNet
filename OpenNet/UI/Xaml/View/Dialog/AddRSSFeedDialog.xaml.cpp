@@ -1,9 +1,10 @@
-﻿#include "XamlWorkaround.h"
-#include "AddRSSFeedDialog.xaml.h"
-#if __has_include("UI/Xaml/View/Dialog/AddRSSFeedDialog.g.cpp")
-#include "UI/Xaml/View/Dialog/AddRSSFeedDialog.g.cpp"
-#endif
+﻿module winrt.OpenNet.UI.Xaml.View.Dialog.implementation.AddRSSFeedDialog;
 
+import std;
+import winrt.Windows.Foundation;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
 import OpenNet.Helpers.ThemeHelper;
 
 using namespace winrt;

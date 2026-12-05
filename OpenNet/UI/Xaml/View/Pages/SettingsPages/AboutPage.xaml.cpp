@@ -1,15 +1,24 @@
-﻿#include <windows.h>
-#include "XamlWorkaround.h"
+﻿module;
+#include <windows.h>
+
 #include "Web/Request/Builder/GithubRequest.h"
-#include "AboutPage.xaml.h"
-#include "SettingsPageTagRegister.h"
-#if __has_include("UI/Xaml/View/Pages/SettingsPages/AboutPage.g.cpp")
-#include "UI/Xaml/View/Pages/SettingsPages/AboutPage.g.cpp"
-#endif
+
+
+
 #if defined GetObject
 #undef GetObject
 #endif
 
+module winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.AboutPage;
+
+import OpenNet.UI.Xaml.View.Pages.SettingsPageTag;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI.Xaml.Interop;
 import OpenNet.Core.ApplicationModel;
 import winrt.Windows.System;
 import winrt.Windows.Data.Json;

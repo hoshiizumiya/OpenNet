@@ -1,7 +1,7 @@
 #pragma once
 
+import std;
 #include "ViewModels/NatMappingViewModel.g.h"
-#include <cstdint>
 
 import OpenNet.ViewModels.ObservableMixin;
 import winrt.Microsoft.UI.Dispatching;

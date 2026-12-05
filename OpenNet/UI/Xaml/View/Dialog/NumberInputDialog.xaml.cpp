@@ -1,9 +1,10 @@
-﻿#include "XamlWorkaround.h"
-#include "NumberInputDialog.xaml.h"
-#if __has_include("UI/Xaml/View/Dialog/NumberInputDialog.g.cpp")
-#include "UI/Xaml/View/Dialog/NumberInputDialog.g.cpp"
-#endif
+﻿module winrt.OpenNet.UI.Xaml.View.Dialog.implementation.NumberInputDialog;
 
+import std;
+import winrt.Windows.Foundation;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
 import OpenNet.Helpers.ThemeHelper;
 
 using namespace winrt;

@@ -1,4 +1,8 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+
 #include "DataColumnBlock.h"
 #include "UI/Xaml/Control/TextBlock/DataColumnBlock.g.cpp"
 

@@ -1,11 +1,16 @@
 ﻿#include <Windows.h>
 
-#include "XamlWorkaround.h"
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
+import OpenNet.Core.AppSettingsDatabase;
+
 #include "ViewModels/TaskViewModel.h"
 #include "ViewModels/TaskViewModel.g.cpp"
-#include <unordered_set>
 
-import OpenNet.Core.AppSettingsDatabase;
 
 namespace
 {

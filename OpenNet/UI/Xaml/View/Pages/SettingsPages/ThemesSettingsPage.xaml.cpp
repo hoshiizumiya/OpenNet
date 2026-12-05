@@ -1,23 +1,29 @@
-﻿#include <Shlwapi.h>
+﻿module;
+#include <Shlwapi.h>
 
-#include "XamlWorkaround.h"
+#include <windows.h>
+
 #include "UI/Xaml/Control/Theme/MaterialSwitch.h"
 #include "UI/Xaml/Control/Theme/MaterialControlBridge.h"
-#include "ThemesSettingsPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/SettingsPages/ThemesSettingsPage.g.cpp")
-#include "UI/Xaml/View/Pages/SettingsPages/ThemesSettingsPage.g.cpp"
-#endif
-
-#include "FontCustomizePage.xaml.h"
-#include "UI/Xaml/View/Windows/LiquidGlassControlsWindow.xaml.h"
-#include "UI/Xaml/View/Windows/LiquidGlassEffectsWindow.xaml.h"
-#include <include/ScopedButtonDisabler.hpp>
-#include "MainSettingsPage.xaml.h"
-#include "ThemeSettingBackdropCustomizePage.xaml.h"
 #include "Service/Background/BackgroundMediaService.h"
-#include "SettingsPageTagRegister.h"
 #include "UI/Xaml/Control/Effect/AnimatedDigit.h"
 
+module winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.ThemesSettingsPage;
+
+import OpenNet.UI.Xaml.View.Pages.SettingsPageTag;
+import winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.FontCustomizePage;
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.LiquidGlassControlsWindow;
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.LiquidGlassEffectsWindow;
+import winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.ThemeSettingBackdropCustomizePage;
+import std;
+import OpenNet.Helpers.ScopedButtonDisabler;
+import winrt.Microsoft.UI.Xaml.Media.Animation;
+import winrt.Windows.Foundation.Collections;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
+import winrt.Windows.UI.Xaml.Interop;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Helpers.ThemeHelper;
 import OpenNet.Helpers.MaterialTheme;
@@ -344,7 +350,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::SettingsPages::implementation
 
 	winrt::Windows::Foundation::IAsyncAction ThemesSettingsPage::SetImageButton_Click(winrt::Windows::Foundation::IInspectable const& sender, winrt::Microsoft::UI::Xaml::RoutedEventArgs const&)
 	{
-		ScopedButtonDisabler disabler{ sender };
+		::OpenNet::Helpers::ScopedButtonDisabler disabler{ sender };
 		auto lifetime = get_strong();
 		using namespace ::OpenNet::Service::Background;
 		auto const mode = static_cast<BackgroundSourceMode>(ImageModeComboBox().SelectedIndex());
@@ -393,7 +399,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::SettingsPages::implementation
 
 	winrt::Windows::Foundation::IAsyncAction ThemesSettingsPage::SetVideoButton_Click(IInspectable const& sender, RoutedEventArgs const&)
 	{
-		ScopedButtonDisabler disabler{ sender };
+		::OpenNet::Helpers::ScopedButtonDisabler disabler{ sender };
 		auto lifetime = get_strong();
 		using namespace ::OpenNet::Service::Background;
 		auto const mode = static_cast<BackgroundSourceMode>(

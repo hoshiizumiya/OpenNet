@@ -1,27 +1,12 @@
-﻿module;
-#ifdef __INTELLISENSE__
-#include <vector>
-#include <generator>
-#include <winrt/Windows.Foundation.h>
-#include <winrt/Windows.UI.Xaml.Interop.h>
-#include <winrt/Microsoft.UI.Xaml.h>
-#include <winrt/Microsoft.UI.Xaml.Controls.h>
-#include <winrt/Microsoft.UI.Xaml.Markup.h>
-#include <winrt/Microsoft.UI.Xaml.Media.h>
-#else
+﻿export module OpenNet.Extension.FrameworkElementExtensions;
+
+import std;
 import winrt.Windows.Foundation;
 import winrt.Windows.UI.Xaml.Interop;
 import winrt.Microsoft.UI.Xaml;
 import winrt.Microsoft.UI.Xaml.Controls;
 import winrt.Microsoft.UI.Xaml.Markup;
 import winrt.Microsoft.UI.Xaml.Media;
-#endif
-
-#ifdef FindResource
-#undef FindResource
-#endif
-
-export module OpenNet.Extension.FrameworkElementExtensions;
 
 import OpenNet.Extension.Predicates;
 

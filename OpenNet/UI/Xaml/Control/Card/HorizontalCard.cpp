@@ -1,8 +1,12 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt.Windows.Foundation;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+
 #include "HorizontalCard.h"
-#if __has_include("UI/Xaml/Control/Card/HorizontalCard.g.cpp")
 #include "UI/Xaml/Control/Card/HorizontalCard.g.cpp"
-#endif
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;

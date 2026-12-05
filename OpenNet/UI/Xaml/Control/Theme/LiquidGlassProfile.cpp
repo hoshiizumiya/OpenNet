@@ -1,17 +1,22 @@
-﻿#include "WindowsPlatform.h"
-#include "XamlWorkaround.h"
-#include "LiquidGlassProfile.h"
-#include "MaterialControlState.h"
-#include "ControlAppearance.h"
-#if __has_include("UI/Xaml/Control/Theme/LiquidGlassProfile.g.cpp")
-#include "UI/Xaml/Control/Theme/LiquidGlassProfile.g.cpp"
-#endif
-#if __has_include("UI/Xaml/Control/Theme/LiquidGlassParameter.g.cpp")
-#include "UI/Xaml/Control/Theme/LiquidGlassParameter.g.cpp"
-#endif
+﻿#include <windows.h>
+
+import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.WinUI.Composition.Hlsl;
+import winrt.WinUI.LiquidGlass;
+import winrt.Windows.Foundation;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.Utils.Message;
 import OpenNet.XamlApplicationLifetime;
+
+#include "LiquidGlassProfile.h"
+#include "MaterialControlState.h"
+#include "ControlAppearance.h"
+#include "UI/Xaml/Control/Theme/LiquidGlassProfile.g.cpp"
+#include "UI/Xaml/Control/Theme/LiquidGlassParameter.g.cpp"
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;

@@ -1,5 +1,6 @@
 ﻿#pragma once
 import winrt.Microsoft.UI.Xaml.Controls;
+import winrt.Windows.Foundation;
 import winrt.WinUI.LiquidGlass;
 
 namespace OpenNet::UI

@@ -1,5 +1,4 @@
-﻿#include "pch.h"
-#include "AppEnvironment.h"
+﻿#include "AppEnvironment.h"
 #include <windows.h>
 #include <appmodel.h>
 

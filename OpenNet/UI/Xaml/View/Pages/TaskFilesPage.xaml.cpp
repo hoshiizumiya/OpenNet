@@ -1,18 +1,21 @@
-﻿#include "WindowsPlatform.h"
-#include <Psapi.h>
-#include "XamlWorkaround.h"
-#include "TaskFilesPage.xaml.h"
-#include <algorithm>
-#include <map>
+﻿module;
+#include <windows.h>
 #include <shellapi.h>
-#include <vector>
-#if __has_include("UI/Xaml/View/Pages/TaskFilesPage.g.cpp")
-#include "UI/Xaml/View/Pages/TaskFilesPage.g.cpp"
-#endif
 
 #include "ViewModels/DisplayItems.h"
-#include "Helpers/PageMemoryDiagnostics.h"
 
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.TaskFilesPage;
+
+import std;
+import OpenNet.Helpers.PageMemoryDiagnostics;
+import winrt.Windows.Foundation;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml.Shapes;
+import winrt.Windows.UI;
+import winrt.XamlToolkit.Labs.WinUI;
+import winrt.XamlToolkit.WinUI;
 import Core.Utils.Misc;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.P2PManager;

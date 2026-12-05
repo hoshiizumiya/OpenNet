@@ -1,10 +1,12 @@
-﻿#include "XamlWorkaround.h"
-#include "InvokeCommandOnLoadedBehavior.h"
-#if __has_include("/UI/Xaml/Behavior/InvokeCommandOnLoadedBehavior.g.cpp")
-#include "/UI/Xaml/Behavior/InvokeCommandOnLoadedBehavior.g.cpp"
-#endif
-
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
 import winrt.XamlToolkit.WinUI.Behaviors;
+
+#include "InvokeCommandOnLoadedBehavior.h"
+#include "UI/Xaml/Behavior/InvokeCommandOnLoadedBehavior.g.cpp"
+
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;

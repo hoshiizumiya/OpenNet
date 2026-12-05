@@ -1,9 +1,15 @@
-﻿#include "XamlWorkaround.h"
-#include "TaskHttpServersPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/TaskHttpServersPage.g.cpp")
-#include "UI/Xaml/View/Pages/TaskHttpServersPage.g.cpp"
-#endif
+﻿module;
+#include <windows.h>
 
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.TaskHttpServersPage;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.Aria2.Aria2Models;
 import OpenNet.Core.DownloadManager;
@@ -203,7 +209,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 				: 100.0 * static_cast<double>(finished) / pieceMap.States.size();
 			while (self->m_items.Size() < rows.size())
 			{
-				self->m_items.Append(make<winrt::OpenNet::ViewModels::implementation::HttpServerDisplayItem>());
+				self->m_items.Append(winrt::OpenNet::ViewModels::HttpServerDisplayItem{});
 			}
 			while (self->m_items.Size() > rows.size()) self->m_items.RemoveAtEnd();
 			auto const totalConnections = static_cast<std::size_t>((std::max)(0, information->Connections));

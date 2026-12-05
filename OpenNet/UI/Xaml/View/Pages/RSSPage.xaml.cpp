@@ -1,11 +1,20 @@
-﻿#include "XamlWorkaround.h"
-#include "RSSPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/RSSPage.g.cpp")
-#include "UI/Xaml/View/Pages/RSSPage.g.cpp"
-#endif
+﻿module;
+#include <windows.h>
 
-#include "UI/Xaml/View/Windows/TorrentCheckModalWindow.xaml.h"
+#include "ViewModels/RSSViewModel.h"
 
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.RSSPage;
+
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.RSSBrowserWindow;
+import winrt.OpenNet.UI.Xaml.View.Dialog.implementation.RSSFeedSettingsDialog;
+import winrt.OpenNet.UI.Xaml.View.Dialog.implementation.AddRSSFeedDialog;
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.TorrentCheckModalWindow;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
 import OpenNet.Helpers.WindowHelper;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.RSS.RSSLinkResolver;
@@ -22,9 +31,9 @@ using namespace winrt::Microsoft::UI::Xaml::Controls;
 
 namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 {
-	RSSPage::RSSPage()
+	RSSPage::RSSPage() :
+		m_viewModel(winrt::make<ViewModels::implementation::RSSViewModel>())
 	{
-		m_viewModel = winrt::make<ViewModels::implementation::RSSViewModel>();
 		NavigationCacheMode(winrt::Microsoft::UI::Xaml::Navigation::NavigationCacheMode::Disabled);
 	}
 

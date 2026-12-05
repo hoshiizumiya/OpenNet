@@ -1,4 +1,10 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Microsoft.UI.Xaml.Shapes;
+import winrt.Windows.Foundation;
+
 #include "ViewModels/DisplayItems.h"
 
 // Include the generated implementation files for this shared IDL.

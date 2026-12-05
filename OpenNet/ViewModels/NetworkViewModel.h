@@ -1,8 +1,9 @@
 ﻿#pragma once
 
+import OpenNet.Core.NetworkDetector;
+
 #include "ObservableObject.h"
 #include "../Models/NetworkInfo.h"
-#include "../Core/NetworkDetector.h"
 
 import winrt.Windows.Foundation;
 import winrt.Windows.Foundation.Collections;

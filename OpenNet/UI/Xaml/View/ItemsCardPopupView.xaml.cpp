@@ -1,14 +1,14 @@
-﻿#include "XamlWorkaround.h"
-#include "ItemsCardPopupView.xaml.h"
-#if __has_include("UI/Xaml/View/ItemsCardPopupView.g.cpp")
-#include "UI/Xaml/View/ItemsCardPopupView.g.cpp"
-#endif
+﻿module winrt.OpenNet.UI.Xaml.View.implementation.ItemsCardPopupView;
 
-#include "Core/WebUI/WebUIControl.h"
-#include "UI/Xaml/View/Windows/GuideWindow.xaml.h"
-#include "UI/Xaml/View/Windows/NATDetectorWindow.xaml.h"
-#include "UI/Xaml/View/Windows/RuntimeStatusWindow.xaml.h"
-
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.GuideWindow;
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.NATDetectorWindow;
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.RuntimeStatusWindow;
+import OpenNet.Core.WebUI;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.Utils.Message;
 import OpenNet.Helpers.WindowHelper;

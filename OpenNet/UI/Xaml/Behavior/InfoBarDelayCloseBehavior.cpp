@@ -1,8 +1,14 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt.Windows.Foundation;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.XamlToolkit.WinUI;
+
 #include "InfoBarDelayCloseBehavior.h"
-#if __has_include("UI/Xaml/Behavior/InfoBarDelayCloseBehavior.g.cpp")
 #include "UI/Xaml/Behavior/InfoBarDelayCloseBehavior.g.cpp"
-#endif
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Dispatching;

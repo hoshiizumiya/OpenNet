@@ -1,27 +1,38 @@
-﻿#include "XamlWorkaround.h"
+﻿#include <windows.h>
+
 #include "ViewModels/TasksViewModel.h"
+#include "ViewModels/TaskViewModel.h"
 #include "mvvm_framework/mvvm_hresult_helper.h"
 #include "mvvm_framework/notify_property_changed.h"
 
+import std;
+import winrt_base;
 
-import OpenNet.Core.DataGraph.SpeedGraphDatabase;
-import OpenNet.Core.ClientFilter.ClientFilterManager;
-import OpenNet.Core.IPFilter.IPFilterManager;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Microsoft.UI.Xaml.Shapes;
+import winrt.Windows.Foundation;
+import winrt.Windows.Storage;
+import winrt.Windows.Storage.Pickers;
+import winrt.Windows.UI;
+
 import Core.Utils.Misc;
-import OpenNet.Core.Aria2.Aria2Models;
 import OpenNet.Core.AppSettingsDatabase;
+import OpenNet.Core.Aria2.Aria2Models;
+import OpenNet.Core.ClientFilter.ClientFilterManager;
+import OpenNet.Core.DataGraph.SpeedGraphDatabase;
 import OpenNet.Core.DownloadManager;
 import OpenNet.Core.HttpStateManager;
+import OpenNet.Core.IPFilter.IPFilterManager;
 import OpenNet.Core.P2PManager;
 import OpenNet.Core.Setting.LocalSetting;
 import OpenNet.Core.Setting.SettingKeys;
 import OpenNet.Core.torrentCore.LibtorrentHandle;
 import OpenNet.Core.Utils.Message;
 import OpenNet.Service.Notification.InfoBarService;
-import winrt.Microsoft.UI.Dispatching;
-import winrt.Windows.Foundation;
-import winrt.Windows.Storage;
-import winrt.Windows.Storage.Pickers;
+
+#include "ViewModels/TasksViewModel.g.cpp"
 
 using namespace ::OpenNet::Core::Setting;
 using namespace ::OpenNet::Core::Setting::SettingKeys;

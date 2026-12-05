@@ -1,11 +1,16 @@
 ﻿module;
-#include "XamlWorkaround.h"
+#include <windows.h>
 
-module OpenNet.Factory.OperationProgressDialog;
-
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Windows.Foundation;
 import winrt.Microsoft.UI.Xaml.Controls;
 import winrt.Microsoft.UI.Xaml;
 import OpenNet.Core.Utils.Message;
+
+module OpenNet.Factory.OperationProgressDialog;
+
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;

@@ -1,7 +1,5 @@
 ﻿#pragma once
 
-#include <shlobj.h>  // For SHGetFolderPath
-
 #include "ViewModels/TorrentFileNodeViewModel.g.h"
 #include "ViewModels/TorrentFileInfoViewModel.g.h"
 #include "ViewModels/TorrentMetadataViewModel.g.h"

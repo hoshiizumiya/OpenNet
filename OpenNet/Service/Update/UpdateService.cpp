@@ -1,5 +1,4 @@
-﻿#include "pch.h"
-#include "UpdateService.h"
+﻿module OpenNet.Service.Update.UpdateService;
 
 import OpenNet.Core.ApplicationModel;
 import OpenNet.Web.ServerDomain;

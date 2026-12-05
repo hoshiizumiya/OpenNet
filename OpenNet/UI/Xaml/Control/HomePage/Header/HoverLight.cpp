@@ -1,15 +1,18 @@
-﻿#include "XamlWorkaround.h"
-#include "HoverLight.h"
-#if __has_include("UI/Xaml/Control/HomePage/Header/HoverLight.g.cpp")
-#include "UI/Xaml/Control/HomePage/Header/HoverLight.g.cpp"
-#endif
-
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Windows.Foundation;
+import winrt.Windows.Foundation.Numerics;
 import winrt.Microsoft.UI.Composition;
 import winrt.Microsoft.UI.Xaml.Hosting;
 import winrt.Microsoft.UI.Input;
 import winrt.Windows.UI;
 import winrt.Microsoft.UI.Xaml.Media;
 import winrt.Microsoft.UI.Xaml.Input;
+
+#include "HoverLight.h"
+#include "UI/Xaml/Control/HomePage/Header/HoverLight.g.cpp"
+
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Composition;

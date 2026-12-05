@@ -1,9 +1,13 @@
-#include "XamlWorkaround.h"
-#include "Typography.h"
-#if __has_include("UI/Xaml/Control/Theme/Typography.g.cpp")
-#include "UI/Xaml/Control/Theme/Typography.g.cpp"
-#endif
+import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import OpenNet.Core.AppSettingsDatabase;
+
+#include "Typography.h"
+#include "UI/Xaml/Control/Theme/Typography.g.cpp"
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;

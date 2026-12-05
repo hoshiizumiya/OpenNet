@@ -1,14 +1,18 @@
-﻿#include "XamlWorkaround.h"
+﻿module;
+#include <windows.h>
+
 #include "UI/Xaml/Control/Theme/MaterialSwitch.h"
 #include "UI/Xaml/Control/Theme/MaterialControlBridge.h"
-#include "WebUISettingsPage.xaml.h"
-#include "SettingsPageTagRegister.h"
-#if __has_include("UI/Xaml/View/Pages/SettingsPages/WebUISettingsPage.g.cpp")
-#include "UI/Xaml/View/Pages/SettingsPages/WebUISettingsPage.g.cpp"
-#endif
 
-#include "Core/WebUI/WebUIControl.h"
+module winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.WebUISettingsPage;
 
+import OpenNet.UI.Xaml.View.Pages.SettingsPageTag;
+import OpenNet.Core.WebUI;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Windows.UI.Xaml.Interop;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.Utils.Message;
 import winrt.Microsoft.UI.Content;

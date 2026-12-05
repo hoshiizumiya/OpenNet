@@ -7,19 +7,18 @@
  * LICENSE:   The MIT License
  */
 module;
-#define _WINSOCKAPI_
-#include <Windows.h>
 #include <WinSock2.h>
+#include <Windows.h>
 #include <objbase.h>
 #include <iphlpapi.h>
 #include <nlohmann/json.hpp>
-#include <sstream>
 
 #pragma comment(lib, "ws2_32.lib")
 
 #undef GetObject
 module OpenNet.Core.Aria2.Aria2Engine;
 
+import std;
 import OpenNet.Core.Aria2.Aria2Helpers;
 import OpenNet.Core.Aria2.JsonRpc2;
 import OpenNet.Core.IO.FileSystem;

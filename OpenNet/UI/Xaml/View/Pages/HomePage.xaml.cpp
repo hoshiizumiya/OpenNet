@@ -1,8 +1,9 @@
-#include "XamlWorkaround.h"
-#include "UI/Xaml/View/Pages/HomePage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/HomePage.g.cpp")
-#include "UI/Xaml/View/Pages/HomePage.g.cpp"
-#endif
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.HomePage;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;
