@@ -1,13 +1,15 @@
-﻿#include "XamlWorkaround.h"
+﻿#include <windows.h>
 #include <netfw.h>
-#include "Core/WebUI/WebUIControl.h"
-#include "Core/PortCheckSettings.h"
-#include "mvvm_framework/delegate_command_builder.h"
+
+import OpenNet.Core.WebUI;
+import OpenNet.Core.PortCheckSettings;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import winrt.OpenNet.ViewModels;
-
-#include "MainViewModel.h"
-#include "ViewModels/MainViewModel.g.cpp"
-
 import OpenNet.Core.DownloadManager;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.P2PManager;
@@ -16,6 +18,12 @@ import OpenNet.Core.Utils.Message;
 import winrtplus_coroutine;
 import winrt.Windows.Networking;
 import winrt.Windows.Networking.Connectivity;
+
+#include "mvvm_framework/delegate_command_builder.h"
+
+#include "MainViewModel.h"
+#include "ViewModels/MainViewModel.g.cpp"
+
 
 using namespace winrt;
 using namespace winrt::Windows::Foundation;

@@ -1,22 +1,24 @@
-﻿#include "XamlWorkaround.h"
-#include "NotifyIconContextMenu.xaml.h"
-#if __has_include("UI/Shell/NotifyIconContextMenu.g.cpp")
-#include "UI/Shell/NotifyIconContextMenu.g.cpp"
-#endif
+﻿module;
+#include <windows.h>
 
-#include "NotifyIconXamlHostWindow.xaml.h"
-#include "MainWindow.xaml.h"
-#include "UI/Xaml/View/Windows/InfoOverlayWindow.xaml.h"
-#include "UI/Xaml/View/Windows/TorrentCheckModalWindow.xaml.h"
-#include "UI/Xaml/View/Pages/SettingsPages/MainSettingsPage.xaml.h"
+module winrt.OpenNet.UI.Shell.implementation.NotifyIconContextMenu;
 
+import winrt.OpenNet.implementation.MainWindow;
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.InfoOverlayWindow;
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.TorrentCheckModalWindow;
+import std;
+import winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Windows.UI;
+import winrt.Windows.UI.Xaml.Interop;
 import Core.Utils.Misc;
 import OpenNet.App;
 import OpenNet.Core.DownloadManager;
 import OpenNet.Core.P2PManager;
 import OpenNet.Core.TorrentSettings;
 import OpenNet.Helpers.WindowHelper;
-import winrt.WinUI3Package;
 import winrt.Windows.ApplicationModel;
 import winrt.Windows.ApplicationModel.DataTransfer;
 import winrt.Microsoft.UI.Xaml.Controls;
@@ -256,7 +258,7 @@ namespace winrt::OpenNet::UI::Shell::implementation
 			co_return;
 		}
 
-		auto mainWindow = winrt::OpenNet::implementation::App::window.try_as<winrt::OpenNet::MainWindow>();
+		auto mainWindow = winrt::OpenNet::implementation::App::window;
 		if (!mainWindow)
 		{
 			co_return;
@@ -583,7 +585,7 @@ namespace winrt::OpenNet::UI::Shell::implementation
 		{
 			return;
 		}
-		if (auto mainWindow = winrt::OpenNet::implementation::App::window.try_as<winrt::OpenNet::MainWindow>())
+		if (auto mainWindow = winrt::OpenNet::implementation::App::window)
 		{
 			mainWindow.Navigate(xaml_typename<winrt::OpenNet::UI::Xaml::View::Pages::SettingsPages::MainSettingsPage>());
 		}

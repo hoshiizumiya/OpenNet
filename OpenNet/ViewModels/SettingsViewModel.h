@@ -1,7 +1,8 @@
 ﻿#pragma once
 
+import OpenNet.Core.NetworkDetector;
+
 #include "ViewModels/SettingsViewModel.g.h"
-#include "Core/NetworkDetector.h"
 #include "../Models/NetworkInfo.h"
 
 // Use lightweight mixin instead of deriving from a WinRT runtimeclass to avoid multiple inheritance conflicts

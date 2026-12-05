@@ -1,11 +1,16 @@
-﻿#include "XamlWorkaround.h"
+﻿module;
 #include "UI/Xaml/Control/Theme/MaterialSwitch.h"
-#include "UI/Xaml/View/Pages/NetworkSettingsPage.xaml.h"
-#include "UI/Xaml/View/Pages/SettingsPages/SettingsPageTagRegister.h"
-#if __has_include("UI/Xaml/View/Pages/NetworkSettingsPage.g.cpp")
-#include "UI/Xaml/View/Pages/NetworkSettingsPage.g.cpp"
-#endif
 
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.NetworkSettingsPage;
+
+import OpenNet.UI.Xaml.View.Pages.SettingsPageTag;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.WinUI.LiquidGlass;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI.Xaml.Interop;
 import winrt.Microsoft.UI.Dispatching;
 import OpenNet.Core.P2PManager;
 import OpenNet.Core.TorrentSettings;

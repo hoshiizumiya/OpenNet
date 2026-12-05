@@ -1,6 +1,7 @@
 ﻿#pragma once
+
+import OpenNet.Core.NetworkDetector;
 #include "ViewModels/MainViewModel.g.h"
-#include "Core/NetworkDetector.h"
 
 import winrt.Windows.Foundation.Collections;
 import winrt.Microsoft.UI.Xaml.Data;

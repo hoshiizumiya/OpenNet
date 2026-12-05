@@ -1,9 +1,9 @@
-﻿#include "XamlWorkaround.h"
-#include "UI/Xaml/View/Dialog/CloseToTrayDialog.h"
-#if __has_include("UI/Xaml/View/Dialog/CloseToTrayDialog.g.cpp")
-#include "UI/Xaml/View/Dialog/CloseToTrayDialog.g.cpp"
-#endif
+﻿module winrt.OpenNet.UI.Xaml.View.Dialog.implementation.CloseToTrayDialog;
 
+import std;
+import winrt.Windows.Foundation;
+import winrt_base;
+import winrt.Microsoft.UI;
 import OpenNet.Helpers.ThemeHelper;
 import winrt.Microsoft.UI.Xaml;
 

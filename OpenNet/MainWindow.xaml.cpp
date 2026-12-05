@@ -1,20 +1,21 @@
-﻿#include <windows.h>
+﻿module;
+#include <windows.h>
 #include <Shlwapi.h>
-#include <algorithm>
-#include <sstream>
-#include <string>
-#include <vector>
 #include <wil/resource.h>
 #include <resource.h>
 
-#include "XamlWorkaround.h"
-#include "MainWindow.xaml.h"
-#include "UI/Xaml/View/Pages/MainView.xaml.h"
-#include "UI/Xaml/View/Pages/TasksPage.xaml.h"
-#if __has_include("MainWindow.g.cpp")
-#include "MainWindow.g.cpp"
-#endif
+module winrt.OpenNet.implementation.MainWindow;
 
+import winrt.OpenNet.UI.Xaml.View.Pages.implementation.MainView;
+import winrt.OpenNet.UI.Xaml.View.Pages.implementation.TasksPage;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt.XamlToolkit.Labs.WinUI;
 import Core.Utils.Misc;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.DownloadManager;

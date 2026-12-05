@@ -1,18 +1,20 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Microsoft.UI.Xaml.Hosting;
+import winrt.Windows.Foundation;
+import winrt.Windows.Foundation.Numerics;
+import winrt.Windows.UI;
+
 #include "LiveGraph.h"
 
-#if __has_include("UI/Xaml/Control/Graph/GraphPoint.g.cpp")
 #include "UI/Xaml/Control/Graph/GraphPoint.g.cpp"
-#endif
-#if __has_include("UI/Xaml/Control/Graph/GraphBrushData.g.cpp")
 #include "UI/Xaml/Control/Graph/GraphBrushData.g.cpp"
-#endif
-#if __has_include("UI/Xaml/Control/Graph/LiveGraphEventArgs.g.cpp")
 #include "UI/Xaml/Control/Graph/LiveGraphEventArgs.g.cpp"
-#endif
-#if __has_include("UI/Xaml/Control/Graph/LiveGraph.g.cpp")
 #include "UI/Xaml/Control/Graph/LiveGraph.g.cpp"
-#endif
 
 using namespace winrt;
 using namespace winrt::Windows::Foundation;

@@ -1,12 +1,16 @@
-﻿#include <Windows.h>
+﻿module;
+#include <Windows.h>
 
-#include "XamlWorkaround.h"
-#include "TaskSummaryPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/TaskSummaryPage.g.cpp")
-#include "UI/Xaml/View/Pages/TaskSummaryPage.g.cpp"
-#endif
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.TaskSummaryPage;
 
-
+import winrt.OpenNet.Controls.SpeedGraph.implementation.SpeedGraph;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
 import OpenNet.Core.DataGraph.SpeedGraphDatabase;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.Aria2.Aria2Models;

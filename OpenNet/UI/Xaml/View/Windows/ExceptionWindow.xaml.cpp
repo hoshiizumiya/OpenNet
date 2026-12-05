@@ -1,11 +1,13 @@
-﻿#include <sentry.h>
+﻿module;
+#include <sentry.h>
+#include <windows.h>
 
-#include "XamlWorkaround.h"
-#include "ExceptionWindow.xaml.h"
-#if __has_include("UI/Xaml/View/Windows/ExceptionWindow.g.cpp")
-#include "UI/Xaml/View/Windows/ExceptionWindow.g.cpp"
-#endif
+module winrt.OpenNet.UI.Xaml.View.Windows.implementation.ExceptionWindow;
 
+import std;
+import winrt_base;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import OpenNet.App;
 import OpenNet.Core.ExceptionService.ExceptionFormat;
 import OpenNet.Helpers.WindowHelper;

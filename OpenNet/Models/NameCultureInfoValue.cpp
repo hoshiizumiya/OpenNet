@@ -1,10 +1,12 @@
-﻿#include "XamlWorkaround.h"
-#include "NameCultureInfoValue.h"
-#if __has_include("Models/NameCultureInfoValue.g.cpp")
-#include "Models/NameCultureInfoValue.g.cpp"
-#endif
-
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
 import winrt.OpenNet.Models;
+
+#include "NameCultureInfoValue.h"
+#include "Models/NameCultureInfoValue.g.cpp"
+
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;

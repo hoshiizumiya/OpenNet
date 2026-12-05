@@ -1,9 +1,5 @@
 ﻿module;
-#include <Windows.h>
-#ifdef __INTELLISENSE__
-#include <winrt/Windows.Foundation.h>
-#include <winrt/Microsoft.UI.Xaml.h>
-#endif
+#include <winerror.h>
 
 export module OpenNet.UI.Xaml.Behavior;
 

@@ -1,12 +1,14 @@
-﻿#include <Windows.h>
+﻿module;
+#include <Windows.h>
 #include <Psapi.h>
 
-#include "XamlWorkaround.h"
-#include "TaskSpeedGraphPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/TaskSpeedGraphPage.g.cpp")
-#include "UI/Xaml/View/Pages/TaskSpeedGraphPage.g.cpp"
-#endif
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.TaskSpeedGraphPage;
 
+import std;
+import winrt.Windows.Foundation;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
 import OpenNet.Core.P2PManager;
 import OpenNet.Core.Utils.Message;
 import winrt.Microsoft.Graphics.Canvas;
@@ -70,7 +72,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::implementation
 
 	TaskSpeedGraphPage::TaskSpeedGraphPage()
 	{
-		m_settings = winrt::make<winrt::OpenNet::ViewModels::implementation::TaskSpeedGraphSettingsViewModel>();
+		m_settings = winrt::OpenNet::ViewModels::TaskSpeedGraphSettingsViewModel{};
 		m_settings.Initialize();
 		InitializeComponent();
 		m_isInitialized = true;

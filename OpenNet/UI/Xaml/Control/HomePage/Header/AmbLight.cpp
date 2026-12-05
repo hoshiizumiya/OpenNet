@@ -1,12 +1,13 @@
-﻿#include "XamlWorkaround.h"
-#include "AmbLight.h"
-#if __has_include("UI/Xaml/Control/HomePage/Header/AmbLight.g.cpp")
-#include "UI/Xaml/Control/HomePage/Header/AmbLight.g.cpp"
-#endif
-
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
 import winrt.Microsoft.UI.Composition;
 import winrt.Windows.UI;
 import winrt.Microsoft.UI.Xaml.Media;
+
+#include "AmbLight.h"
+#include "UI/Xaml/Control/HomePage/Header/AmbLight.g.cpp"
+
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Composition;

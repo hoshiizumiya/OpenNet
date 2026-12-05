@@ -1,5 +1,4 @@
-﻿#include "pch.h"
-#include "GithubRequest.h"
+﻿#include "GithubRequest.h"
 
 import winrt.Windows.Web.Http.Headers;
 

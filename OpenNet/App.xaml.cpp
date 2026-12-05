@@ -1,22 +1,20 @@
 ﻿module;
-#include "Core/WebUI/WebUIHost.h"
 #include "Core/NatMap/TcpMappingService.h"
 #include "Core/NatMap/UdpMappingService.h"
-#include "XamlWorkaround.h"
-#include "MainWindow.xaml.h"
-#include "UI/Shell/NotifyIconXamlHostWindow.xaml.h"
-#include "UI/Xaml/View/Dialog/CloseToTrayDialog.h"
-#include "UI/Xaml/View/Windows/DevWindow.xaml.h"
-#include "UI/Xaml/View/Windows/GuideWindow.xaml.h"
-#include "UI/Xaml/View/Windows/TorrentCheckModalWindow.xaml.h"
-#include "UI/Xaml/View/Pages/SettingsPages/IPFilterSettingsPage.xaml.h"
-#include "UI/Xaml/Control/Effect/TextMorphEffect.h"
+#include <windows.h>
 #include "UI/Xaml/Control/Theme/Typography.h"
 #include "UI/Xaml/Control/Theme/ControlAppearance.h"
-#include "Helpers/PageMemoryDiagnostics.h"
 
 module OpenNet.App;
 
+import OpenNet.Core.WebUI;
+import std;
+import OpenNet.Helpers.PageMemoryDiagnostics;
+import winrt_base;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Windowing;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI.Xaml.Interop;
 import OpenNet.Core.ExceptionService.ExceptionHandling;
 import OpenNet.XamlApplicationLifetime;
 import OpenNet.Core.AppSettingsDatabase;
@@ -43,6 +41,14 @@ import winrt.Microsoft.Windows.AppNotifications;
 import winrt.Microsoft.UI.Xaml.Controls;
 import winrt.WinUI3Package;
 
+import winrt.OpenNet.implementation.MainWindow;
+import winrt.OpenNet.UI.Shell.implementation.NotifyIconXamlHostWindow;
+import winrt.OpenNet.UI.Xaml.View.Dialog.implementation.CloseToTrayDialog;
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.DevWindow;
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.GuideWindow;
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.TorrentCheckModalWindow;
+import winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.IPFilterSettingsPage;
+
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;
 using namespace winrt::Microsoft::UI::Windowing;
@@ -50,6 +56,12 @@ using namespace winrt::Microsoft::Windows::AppLifecycle;
 
 namespace winrt::OpenNet::implementation
 {
+	namespace
+	{
+		using TrayWindow = winrt::OpenNet::UI::Shell::implementation::NotifyIconXamlHostWindow;
+		winrt::com_ptr<TrayWindow> trayIcon;
+	}
+
 	void App::RegisterNotifications()
 	{
 		if (s_notificationRegistered) return;
@@ -240,7 +252,7 @@ namespace winrt::OpenNet::implementation
 				return;
 			}
 
-			if (!App::trayIcon)
+			if (!trayIcon)
 			{
 				return;
 			}
@@ -299,8 +311,8 @@ namespace winrt::OpenNet::implementation
 
 		if (!trayIcon)
 		{
-			trayIcon = OpenNet::UI::Shell::NotifyIconXamlHostWindow();
-			trayIcon.Show();
+			trayIcon = winrt::make_self<TrayWindow>();
+			trayIcon->Show();
 		}
 
 		window.Activate();
@@ -557,7 +569,7 @@ namespace winrt::OpenNet::implementation
 			// Remove tray icon (UI operation, OK on UI thread)
 			if (trayIcon)
 			{
-				trayIcon.Remove();
+				trayIcon->Remove();
 				trayIcon = nullptr;
 			}
 
@@ -684,8 +696,8 @@ namespace winrt::OpenNet::implementation
 		{
 			if (trayIcon)
 			{
-				trayIcon.Remove();
-				trayIcon.Close();
+				trayIcon->Remove();
+				trayIcon->Close();
 				trayIcon = nullptr;
 			}
 		}

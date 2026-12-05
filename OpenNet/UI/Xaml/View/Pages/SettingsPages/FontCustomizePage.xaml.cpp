@@ -1,9 +1,13 @@
-#include "XamlWorkaround.h"
-#include "FontCustomizePage.xaml.h"
+module;
 #include "UI/Xaml/Control/Theme/Typography.h"
-#if __has_include("UI/Xaml/View/Pages/SettingsPages/FontCustomizePage.g.cpp")
-#include "UI/Xaml/View/Pages/SettingsPages/FontCustomizePage.g.cpp"
-#endif
+
+module winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.FontCustomizePage;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;

@@ -1,6 +1,6 @@
 ﻿module;
 
-#include "WindowsPlatform.h"
+#include <windows.h>
 #pragma push_macro("min")
 #pragma push_macro("max")
 #undef min

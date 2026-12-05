@@ -1,12 +1,13 @@
-﻿#include <Windows.h>
+﻿module;
+#include <Windows.h>
 
-#include "XamlWorkaround.h"
-#include "NATDetectorWindow.xaml.h"
-#if __has_include("UI/Xaml/View/Windows/NATDetectorWindow.g.cpp")
-#include "UI/Xaml/View/Windows/NATDetectorWindow.g.cpp"
-#endif
+module winrt.OpenNet.UI.Xaml.View.Windows.implementation.NATDetectorWindow;
 
-import OpenNet.App;
+import OpenNet.Core.NetworkDetector;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import OpenNet.Core.P2PManager;
 import OpenNet.Helpers.ThemeHelper;
 import OpenNet.Helpers.WindowHelper;

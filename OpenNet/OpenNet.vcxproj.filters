@@ -266,12 +266,6 @@
     <Midl Include="ViewModels\TransferViewModel.idl">
       <Filter>ViewModels</Filter>
     </Midl>
-    <Midl Include="ViewModels\PeerViewModel.idl">
-      <Filter>ViewModels</Filter>
-    </Midl>
-    <Midl Include="ViewModels\NetworkViewModel.idl">
-      <Filter>ViewModels</Filter>
-    </Midl>
     <Midl Include="ViewModels\ObservableObject.idl">
       <Filter>ViewModels</Filter>
     </Midl>
@@ -625,6 +619,9 @@
     <ClCompile Include="Core\Aria2\Aria2Engine.ixx">
       <Filter>Core\Aria2</Filter>
     </ClCompile>
+    <ClCompile Include="Core\HttpDownloadTypes.ixx">
+      <Filter>Core</Filter>
+    </ClCompile>
     <ClCompile Include="Core\DownloadManager.ixx">
       <Filter>Core</Filter>
     </ClCompile>
@@ -635,6 +632,12 @@
       <Filter>Helpers</Filter>
     </ClCompile>
     <ClCompile Include="Helpers\ThemeHelper.ixx">
+      <Filter>Helpers</Filter>
+    </ClCompile>
+    <ClCompile Include="Helpers\PageMemoryDiagnostics.ixx">
+      <Filter>Helpers</Filter>
+    </ClCompile>
+    <ClCompile Include="Helpers\ScopedButtonDisabler.ixx">
       <Filter>Helpers</Filter>
     </ClCompile>
     <ClCompile Include="Core\torrentCore\TorrentMetadataFetcher.ixx">
@@ -786,6 +789,10 @@
       <Filter>UI\Xaml\Behavior</Filter>
     </ClCompile>
     <ClCompile Include="Core\WebUI\WebUIHost.cpp" />
+    <ClCompile Include="Core\WebUI\WebUI.ixx" />
+    <ClCompile Include="Core\PortCheckSettings.ixx">
+      <Filter>Core</Filter>
+    </ClCompile>
     <ClCompile Include="Helpers\EnsureDependencyProperties.ixx" />
     <ClCompile Include="Helpers\TemplateControlHelper.ixx" />
     <ClCompile Include="Factory\ContentDialog\OperationProgressDialog.ixx">
@@ -802,6 +809,9 @@
       <Filter>UI\Xaml\View\Pages</Filter>
     </ClCompile>
     <ClCompile Include="UI\Xaml\View\Pages\TaskHttpConnectionsPage.xaml.cpp">
+      <Filter>UI\Xaml\View\Pages</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\ServersPage.xaml.ixx">
       <Filter>UI\Xaml\View\Pages</Filter>
     </ClCompile>
     <ClCompile Include="UI\Xaml\View\Pages\TaskHttpServersPage.xaml.cpp">
@@ -871,29 +881,25 @@
     <ClInclude Include="Service\Background\IBackgroundMediaService.h">
       <Filter>Service\Background</Filter>
     </ClInclude>
-    <ClInclude Include="Service\Update\UpdateService.h">
+    <ClCompile Include="Service\Update\UpdateService.ixx">
       <Filter>Service</Filter>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="Service\Notification\InfoBarOptions.h">
       <Filter>Service</Filter>
     </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\SettingsPageTag.h">
+    <ClCompile Include="UI\Xaml\View\Pages\SettingsPages\SettingsPageTag.ixx">
       <Filter>UI\Xaml\View\Pages\SettingsPages</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\SettingsPages\SettingsPageTagRegister.h">
-      <Filter>UI\Xaml\View\Pages\SettingsPages</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\Control\IpEndpointInput.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\Control\IpEndpointInput.xaml.ixx">
       <Filter>UI\Xaml\Control</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\Control\TaskStatusIndicator.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\Control\TaskStatusIndicator.xaml.ixx">
       <Filter>UI\Xaml\Control</Filter>
-    </ClInclude>
+    </ClCompile>
     <ClCompile Include="Core\Notification\HttpToastNotification.ixx" />
     <ClInclude Include="ThirdParty\boost\di.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="pch.h" />
     <ClInclude Include="ViewModels\MainViewModel.h" />
     <ClInclude Include="Core\CryptoManager.h">
       <Filter>Core</Filter>
@@ -901,12 +907,9 @@
     <ClInclude Include="Core\FileTransferEngine.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="Core\NetworkDetector.h">
+    <ClCompile Include="Core\NetworkDetector.ixx">
       <Filter>Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Core\PortCheckSettings.h">
-      <Filter>Core</Filter>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="Models\NetworkInfo.h">
       <Filter>Models</Filter>
     </ClInclude>
@@ -1016,9 +1019,9 @@
     <ClInclude Include="Helpers\ObjectConverter.hpp">
       <Filter>ViewModels</Filter>
     </ClInclude>
-    <ClInclude Include="Core\DataGraph\ReadableUnitConverter.h">
+    <ClCompile Include="Core\DataGraph\ReadableUnitConverter.ixx">
       <Filter>Core\DataGraph</Filter>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="Core\DataGraph\ReadableUnitConverterWinRT.h">
       <Filter>Core\DataGraph</Filter>
     </ClInclude>
@@ -1035,9 +1038,9 @@
       <Filter>Core\DataGraph</Filter>
     </ClCompile>
     <ClInclude Include="ViewModels\RSSViewModel.h" />
-    <ClInclude Include="UI\Xaml\Control\HomePage\Header\HeaderCarousel.xaml.h">
+    <ClCompile Include="UI\Xaml\Control\HomePage\Header\HeaderCarousel.xaml.ixx">
       <Filter>UI\Xaml\Control\HomePage\Header</Filter>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="UI\Xaml\Control\HomePage\Header\HeaderTile.h">
       <Filter>UI\Xaml\Control\HomePage\Header</Filter>
     </ClInclude>
@@ -1047,9 +1050,9 @@
     <ClInclude Include="UI\Xaml\Control\HomePage\Header\AmbLight.h">
       <Filter>UI\Xaml\Control\HomePage\Header</Filter>
     </ClInclude>
-    <ClInclude Include="UI\Xaml\Control\HomePage\Header\AnimatedImage.xaml.h">
+    <ClCompile Include="UI\Xaml\Control\HomePage\Header\AnimatedImage.xaml.ixx">
       <Filter>UI\Xaml\Control\HomePage\Header</Filter>
-    </ClInclude>
+    </ClCompile>
     <ClInclude Include="UI\Xaml\Media\AcrylicBrush.h">
       <Filter>UI\Xaml\Media</Filter>
     </ClInclude>
@@ -1087,22 +1090,18 @@
     <ClInclude Include="UI\Xaml\Control\Graph\LiveGraph.h">
       <Filter>UI\Xaml\Control\Graph</Filter>
     </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TaskSpeedGraphPage.xaml.h">
+    <ClCompile Include="UI\Xaml\View\Pages\TaskSpeedGraphPage.xaml.ixx">
       <Filter>UI\Xaml\View\Pages</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TaskPieceMapPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\TaskPieceMapPage.xaml.ixx">
       <Filter>UI\Xaml\View\Pages</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TaskHttpConnectionsPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\TaskHttpConnectionsPage.xaml.ixx">
       <Filter>UI\Xaml\View\Pages</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\Xaml\View\Pages\TaskHttpServersPage.xaml.h">
+    </ClCompile>
+    <ClCompile Include="UI\Xaml\View\Pages\TaskHttpServersPage.xaml.ixx">
       <Filter>UI\Xaml\View\Pages</Filter>
-    </ClInclude>
-    <ClInclude Include="XamlWorkaround.h" />
-    <ClInclude Include="XamlGeneratedWorkaround.h" />
-    <ClInclude Include="winrt_module_imports.h" />
-    <ClInclude Include="WindowsPlatform.h" />
+    </ClCompile>
     <ClInclude Include="LibtorrentIncludeGuard.h" />
     <ClInclude Include="LibtorrentIncludeRestore.h" />
     <ClInclude Include="Core\torrentCore\TorrentSettingsAdapter.h">
@@ -1111,8 +1110,6 @@
     <ClInclude Include="Web\WebView2\WebView2Version.h">
       <Filter>Web\WebView2</Filter>
     </ClInclude>
-    <ClInclude Include="Core\WebUI\WebUIHost.h" />
-    <ClInclude Include="Core\WebUI\WebUIControl.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Assets\AppIcons\SmallTile.scale-100.png">
@@ -1578,12 +1575,12 @@
     <ClInclude Include="UI\Xaml\Control\Theme\LiquidGlassProfile.h" />
     <ClCompile Include="UI\Xaml\Control\Theme\LiquidGlassProfile.cpp" />
     <Midl Include="UI\Xaml\Control\Theme\LiquidGlassProfile.idl" />
-    <ClInclude Include="UI\Xaml\View\Windows\LiquidGlassPreview.h" />
-    <ClInclude Include="UI\Xaml\View\Windows\LiquidGlassControlsWindow.xaml.h" />
+    <ClCompile Include="UI\Xaml\View\Windows\LiquidGlassPreview.ixx" />
+    <ClCompile Include="UI\Xaml\View\Windows\LiquidGlassControlsWindow.xaml.ixx" />
     <ClCompile Include="UI\Xaml\View\Windows\LiquidGlassControlsWindow.xaml.cpp" />
     <Page Include="UI\Xaml\View\Windows\LiquidGlassControlsWindow.xaml" />
     <Midl Include="UI\Xaml\View\Windows\LiquidGlassControlsWindow.idl" />
-    <ClInclude Include="UI\Xaml\View\Windows\LiquidGlassEffectsWindow.xaml.h" />
+    <ClCompile Include="UI\Xaml\View\Windows\LiquidGlassEffectsWindow.xaml.ixx" />
     <ClCompile Include="UI\Xaml\View\Windows\LiquidGlassEffectsWindow.xaml.cpp" />
     <Page Include="UI\Xaml\View\Windows\LiquidGlassEffectsWindow.xaml" />
     <Midl Include="UI\Xaml\View\Windows\LiquidGlassEffectsWindow.idl" />
@@ -1599,5 +1596,7 @@
     <ClInclude Include="UI\Xaml\Control\Theme\MaterialSwap.h" />
     <ClCompile Include="UI\Xaml\Control\Theme\MaterialSwap.cpp" />
     <Midl Include="UI\Xaml\Control\Theme\MaterialSwap.idl" />
+  </ItemGroup>
+  <ItemGroup>
   </ItemGroup>
 </Project>

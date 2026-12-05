@@ -1,8 +1,14 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
+
 #include "UI/Xaml/Control/Progress/HttpSegment/HttpSegmentProgressBar.h"
-#if __has_include("UI/Xaml/Control/Progress/HttpSegment/HttpSegmentProgressBar.g.cpp")
+#include "UI/Xaml/Control/Progress/HttpSegment/RangePieceBar.g.cpp"
 #include "UI/Xaml/Control/Progress/HttpSegment/HttpSegmentProgressBar.g.cpp"
-#endif
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;

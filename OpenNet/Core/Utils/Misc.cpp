@@ -27,7 +27,6 @@
  */
 module;
 
-#include <iomanip>
 #include <WinSock2.h>
 #include <windows.h>
 
@@ -44,6 +43,7 @@ module;
 
 module Core.Utils.Misc;
 
+import std;
 import winrt.Windows.System.UserProfile;
 import winrt.Windows.ApplicationModel.DataTransfer;
 import winrt.Windows.Globalization;
@@ -110,7 +110,7 @@ namespace
 	std::wstring toLower(std::wstring_view str)
 	{
 		std::wstring result(str);
-		std::transform(result.begin(), result.end(), result.begin(), ::towlower);
+		std::transform(result.begin(), result.end(), result.begin(), std::towlower);
 		return result;
 	}
 
@@ -140,7 +140,7 @@ namespace
 		{
 			winrt::Windows::Foundation::Uri const uri{ value };
 			auto scheme = std::wstring{ uri.SchemeName() };
-			std::ranges::transform(scheme, scheme.begin(), ::towlower);
+			std::ranges::transform(scheme, scheme.begin(), std::towlower);
 			if ((scheme == L"http"
 				 || scheme == L"https"
 				 || scheme == L"ftp")
@@ -171,7 +171,7 @@ namespace
 		}
 
 		auto extension = std::wstring{ name.substr(dot + 1) };
-		std::ranges::transform(extension, extension.begin(), ::towlower);
+		std::ranges::transform(extension, extension.begin(), std::towlower);
 		// Automatic clipboard capture requires a known file suffix. A host,
 		// query value, or arbitrary suffix can also belong to a normal page.
 		constexpr std::wstring_view extensions[] = {

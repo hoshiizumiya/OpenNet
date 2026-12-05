@@ -1,12 +1,18 @@
-﻿#include "XamlWorkaround.h"
-#include "SettingsViewModel.h"
-#include "ViewModels/SettingsViewModel.g.cpp"
-#include "ViewModels/TaskViewModel.h"
-
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Web.ServerDomain;
 import winrt.Windows.Data.Json;
 import winrt.Microsoft.Windows.ApplicationModel.Resources;
+
+#include "SettingsViewModel.h"
+#include "ViewModels/SettingsViewModel.g.cpp"
+#include "ViewModels/TaskViewModel.h"
+
 
 using namespace winrt;
 using namespace Windows::Foundation;

@@ -1,11 +1,14 @@
-﻿#include "XamlWorkaround.h"
+﻿module;
 #include "UI/Xaml/Control/Theme/MaterialSwitch.h"
 #include "UI/Xaml/Control/Theme/MaterialControlBridge.h"
-#include "FilterEditorDialog.xaml.h"
-#if __has_include("UI/Xaml/View/Dialog/FilterEditorDialog.g.cpp")
-#include "UI/Xaml/View/Dialog/FilterEditorDialog.g.cpp"
-#endif
 
+module winrt.OpenNet.UI.Xaml.View.Dialog.implementation.FilterEditorDialog;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import OpenNet.Helpers.ThemeHelper;
 import winrt.WinUI.LiquidGlass;
 

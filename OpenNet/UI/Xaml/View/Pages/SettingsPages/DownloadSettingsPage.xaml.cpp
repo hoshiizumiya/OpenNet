@@ -1,14 +1,19 @@
-﻿#include "XamlWorkaround.h"
+﻿module;
+#include <windows.h>
+
 #include "UI/Xaml/Control/Theme/MaterialSwitch.h"
 #include "UI/Xaml/Control/Theme/MaterialControlBridge.h"
-#include "DownloadSettingsPage.xaml.h"
-#include "SettingsPageTagRegister.h"
-#if __has_include("UI/Xaml/View/Pages/SettingsPages/DownloadSettingsPage.g.cpp")
-#include "UI/Xaml/View/Pages/SettingsPages/DownloadSettingsPage.g.cpp"
-#endif
 
-#include <include/ScopedButtonDisabler.hpp>
+module winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.DownloadSettingsPage;
 
+import OpenNet.UI.Xaml.View.Pages.SettingsPageTag;
+import std;
+import OpenNet.Helpers.ScopedButtonDisabler;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml.Shapes;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI.Xaml.Interop;
 import OpenNet.Core.TorrentSettings;
 import OpenNet.Core.AppSettingsDatabase;
 import winrt.Microsoft.UI.Xaml.Controls;
@@ -151,13 +156,13 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::SettingsPages::implementation
 
 	winrt::fire_and_forget DownloadSettingsPage::BrowseSavePathButton_Click(IInspectable const& sender, RoutedEventArgs const&)
 	{
-		ScopedButtonDisabler disabler{ sender };
+		::OpenNet::Helpers::ScopedButtonDisabler disabler{ sender };
 		co_await PickFolder(DefaultSavePathTextBox());
 	}
 
 	winrt::fire_and_forget DownloadSettingsPage::BrowseMovePathButton_Click(IInspectable const& sender, RoutedEventArgs const&)
 	{
-		ScopedButtonDisabler disabler{ sender };
+		::OpenNet::Helpers::ScopedButtonDisabler disabler{ sender };
 		co_await PickFolder(MoveCompletedPathTextBox());
 	}
 

@@ -1,12 +1,17 @@
-﻿#include "XamlWorkaround.h"
-import winrt.XamlToolkit.Labs.WinUI;
-#include "TaskTrackersPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/TaskTrackersPage.g.cpp")
-#include "UI/Xaml/View/Pages/TaskTrackersPage.g.cpp"
-#endif
-#include "ViewModels/DisplayItems.h"
-#include "../Windows/TrackerLogWindow.xaml.h"
+﻿module;
+#include <windows.h>
 
+#include "ViewModels/DisplayItems.h"
+
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.TaskTrackersPage;
+
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.TrackerLogWindow;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Windows.UI;
+import winrt.XamlToolkit.Labs.WinUI;
 import OpenNet.Core.P2PManager;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Helpers.ColumnWidthHelper;

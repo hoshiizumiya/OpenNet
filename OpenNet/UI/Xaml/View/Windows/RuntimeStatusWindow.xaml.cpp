@@ -1,22 +1,30 @@
+module;
 #include <WinSock2.h>
 #include <Windows.h>
 #include <Psapi.h>
 #include <netfw.h>
-#include "LibtorrentIncludeGuard.h"
 #include <libtorrent/sha1_hash.hpp>
 #include <libtorrent/settings_pack.hpp>
 #include <libtorrent/version.hpp>
+
+#include "LibtorrentIncludeGuard.h"
 #include "LibtorrentIncludeRestore.h"
 
-#include "XamlWorkaround.h"
-#include "RuntimeStatusWindow.xaml.h"
-#if __has_include("UI/Xaml/View/Windows/RuntimeStatusWindow.g.cpp")
-#include "UI/Xaml/View/Windows/RuntimeStatusWindow.g.cpp"
-#endif
-
-#include "Core/WebUI/WebUIControl.h"
 
 
+#pragma comment(lib, "Ole32.lib")
+#pragma comment(lib, "OleAut32.lib")
+
+module winrt.OpenNet.UI.Xaml.View.Windows.implementation.RuntimeStatusWindow;
+
+import OpenNet.Core.WebUI;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import winrt.OpenNet.ViewModels;
 import OpenNet.Core.IPFilter.IPFilterManager;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.DownloadManager;
@@ -34,9 +42,6 @@ import winrt.Windows.Globalization.DateTimeFormatting;
 import winrt.Windows.Networking;
 import winrt.Windows.Networking.Connectivity;
 import winrt.Windows.System.UserProfile;
-
-#pragma comment(lib, "Ole32.lib")
-#pragma comment(lib, "OleAut32.lib")
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;
@@ -443,9 +448,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Windows::implementation
 			}
 			else
 			{
-				group = make<
-					OpenNet::ViewModels::implementation::
-					RuntimeStatusDisplayItem>();
+				group = OpenNet::ViewModels::RuntimeStatusDisplayItem{};
 				group.IsExpanded(section.initiallyExpanded);
 				group.IsGroup(true);
 				m_statusItems.Append(group);
@@ -467,9 +470,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Windows::implementation
 				}
 				else
 				{
-					item = make<
-						OpenNet::ViewModels::implementation::
-						RuntimeStatusDisplayItem>();
+					item = OpenNet::ViewModels::RuntimeStatusDisplayItem{};
 					children.Append(item);
 				}
 				item.Name(row.name);

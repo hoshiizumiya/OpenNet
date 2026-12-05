@@ -1,8 +1,14 @@
-﻿#include "XamlWorkaround.h"
-#include "InfoBarView.xaml.h"
-#if __has_include("UI/Xaml/View/InfoBarView.g.cpp")
-#include "UI/Xaml/View/InfoBarView.g.cpp"
-#endif
+﻿module;
+#include <windows.h>
+
+module winrt.OpenNet.UI.Xaml.View.implementation.InfoBarView;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI;

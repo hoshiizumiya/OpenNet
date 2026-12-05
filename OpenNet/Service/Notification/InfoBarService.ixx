@@ -1,12 +1,11 @@
-﻿module;
-#include "XamlWorkaround.h"
+﻿export module OpenNet.Service.Notification.InfoBarService;
 
-export module OpenNet.Service.Notification.InfoBarService;
-
+import std;
 import winrt.Microsoft.UI.Dispatching;
 import winrt.Microsoft.UI.Xaml.Controls;
 import winrt.Microsoft.UI.Xaml.Input;
 import winrt.OpenNet.Service.Notification;
+import winrt.Windows.Foundation;
 import winrt.Windows.Foundation.Collections;
 
 export namespace OpenNet::Service::Notification

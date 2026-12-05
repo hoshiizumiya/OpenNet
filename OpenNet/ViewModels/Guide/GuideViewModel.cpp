@@ -1,14 +1,18 @@
-﻿#include "XamlWorkaround.h"
-#include "GuideViewModel.h"
-#if __has_include("ViewModels/Guide/GuideViewModel.g.cpp")
-#include "ViewModels/Guide/GuideViewModel.g.cpp"
-#endif
-
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import OpenNet.Core.Utils.Message;
 import OpenNet.ViewModels.Guide.GuideState;
 import OpenNet.Core.Setting.SettingKeys;
 import OpenNet.Core.Setting.LocalSetting;
 import winrt.Windows.Globalization;
+
+#include "GuideViewModel.h"
+#include "ViewModels/Guide/GuideViewModel.g.cpp"
+
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;

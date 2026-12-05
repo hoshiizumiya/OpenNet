@@ -1,15 +1,22 @@
-﻿#include "XamlWorkaround.h"
-#include "TextMorphEffect.h"
-#if __has_include("UI/Xaml/Control/Effect/TextMorphEffect.g.cpp")
-#include "UI/Xaml/Control/Effect/TextMorphEffect.g.cpp"
-#endif
-#undef DrawText
+﻿#include <windows.h>
+
+import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Windows.Foundation;
+import winrt.Windows.Foundation.Numerics;
+import winrt.XamlToolkit.WinUI;
 import OpenNet.Helpers.EnsureDependencyProperties;
 import winrt.Microsoft.Graphics.Canvas;
 import winrt.Microsoft.UI.Text;
 import winrt.Microsoft.UI.Xaml;
 import winrt.Microsoft.UI.Xaml.Controls;
 import winrt.Windows.UI;
+
+#include "TextMorphEffect.h"
+#include "UI/Xaml/Control/Effect/TextMorphEffect.g.cpp"
+#undef DrawText
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;

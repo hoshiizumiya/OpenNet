@@ -1,21 +1,20 @@
-﻿#include "XamlWorkaround.h"
-#include "MainView.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/MainView.g.cpp")
-#include "UI/Xaml/View/Pages/MainView.g.cpp"
-#endif
+﻿module;
+#include <windows.h>
 
-#include "UI/Xaml/View/Pages/HomePage.xaml.h"
-#include "UI/Xaml/View/Pages/ContactsPage.xaml.h"
-#include "UI/Xaml/View/Pages/TasksPage.xaml.h"
-#include "UI/Xaml/View/Pages/FilesPage.xaml.h"
-#include "UI/Xaml/View/Pages/NetworkSettingsPage.xaml.h"
-#include "UI/Xaml/View/Pages/ServersPage.xaml.h"
-#include "UI/Xaml/View/Pages/RSSPage.xaml.h"
-#include "UI/Xaml/View/Pages/NatToolsPage.xaml.h"
-#include "UI/Xaml/View/Windows/NATDetectorWindow.xaml.h"
-#include "UI/Xaml/View/Pages/SettingsPages/MainSettingsPage.xaml.h"
 #include "Service/Background/BackgroundMediaService.h"
 
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.MainView;
+
+import winrt.OpenNet.UI.Xaml.View.Windows.implementation.NATDetectorWindow;
+import std;
+import winrt.OpenNet.UI.Xaml.View.Pages;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
+import winrt.XamlToolkit.Labs.WinUI;
 import OpenNet.Helpers.WindowHelper;
 import OpenNet.Core.Utils.Message;
 import winrt.Microsoft.Windows.Storage;

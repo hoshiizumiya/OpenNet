@@ -1,17 +1,21 @@
-﻿#include <time.h>
+﻿module;
+#include <time.h>
 
-#include "XamlWorkaround.h"
+#include <windows.h>
+
 #include "UI/Xaml/Control/Theme/MaterialSwitch.h"
 #include "UI/Xaml/Control/Theme/MaterialControlBridge.h"
-#include "IPFilterSettingsPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/SettingsPages/IPFilterSettingsPage.g.cpp")
-#include "UI/Xaml/View/Pages/SettingsPages/IPFilterSettingsPage.g.cpp"
-#endif
 
-#include "SettingsPageTagRegister.h"
-#include <include/ScopedButtonDisabler.hpp>
+module winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.IPFilterSettingsPage;
 
-
+import OpenNet.UI.Xaml.View.Pages.SettingsPageTag;
+import std;
+import OpenNet.Helpers.ScopedButtonDisabler;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml.Shapes;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI.Xaml.Interop;
 import OpenNet.Core.IPFilter.IPFilterManager;
 import OpenNet.Core.IO.FileSystem;
 import OpenNet.Core.Utils.Message;
@@ -714,7 +718,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::SettingsPages::implementation
 
 	winrt::fire_and_forget IPFilterSettingsPage::OnImportClick(IInspectable const& sender, RoutedEventArgs const&)
 	{
-		ScopedButtonDisabler disabler{ sender };
+		::OpenNet::Helpers::ScopedButtonDisabler disabler{ sender };
 		auto strong = get_strong();
 
 		// Create file picker using the WinUI 3 AppWindow-based API

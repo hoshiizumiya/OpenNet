@@ -7,11 +7,12 @@
   <ItemGroup>
     <PackageVersion Include="Microsoft.Graphics.Win2D" Version="1.4.0" />
     <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
-    <PackageVersion Include="Microsoft.Windows.CppWinRT" Version="3.0.260818.1" />
+    <PackageVersion Include="Microsoft.Windows.CppWinRT" Version="3.1.261204.4-opennet.4" />
     <PackageVersion Include="Microsoft.Windows.ImplementationLibrary" Version="1.0.260126.7" />
     <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
     <PackageVersion Include="Microsoft.Windows.SDK.BuildTools.MSIX" Version="1.7.261119100" />
     <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+    <PackageVersion Include="Microsoft.WindowsAppSDK.WinUI" Version="3.0.0-dev.factories.7" />
     <PackageVersion Include="Mile.Aria2" Version="1.0.1050" />
     <PackageVersion Include="WinUI.Composition.Hlsl" Version="1.3.1" />
     <PackageVersion Include="WinUI.LiquidGlass" Version="1.3.1" />

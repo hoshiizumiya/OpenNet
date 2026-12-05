@@ -1,10 +1,13 @@
-﻿#include "XamlWorkaround.h"
-#include "NatToolsPage.xaml.h"
+﻿module;
 #include "Core/NatMap/UdpMappingService.h"
-#if __has_include("UI/Xaml/View/Pages/NatToolsPage.g.cpp")
-#include "UI/Xaml/View/Pages/NatToolsPage.g.cpp"
-#endif
 
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.NatToolsPage;
+
+import OpenNet.Core.NetworkDetector;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Windows.Foundation;
 import OpenNet.Core.P2PManager;
 import OpenNet.Core.TorrentSettings;
 import OpenNet.Core.Utils.Message;

@@ -1,9 +1,13 @@
-﻿#include "XamlWorkaround.h"
+﻿
+import OpenNet.Core.PortCheckSettings;
+import std;
+import winrt_base;
+import winrt.Windows.Foundation;
+import OpenNet.Core.AppSettingsDatabase;
+
 #include "NetworkSettingsViewModel.h"
-#include "Core/PortCheckSettings.h"
 #include "ViewModels/NetworkSettingsViewModel.g.cpp"
 
-import OpenNet.Core.AppSettingsDatabase;
 
 using namespace winrt;
 

@@ -1,5 +1,4 @@
-#include "XamlWorkaround.h"
-#include "UI/Xaml/View/Pages/SettingsPages/SettingsPageTag.h"
+module OpenNet.UI.Xaml.View.Pages.SettingsPageTag;
 
 std::vector<SettingsPageTag>& SettingsPageTag::Registry()
 {

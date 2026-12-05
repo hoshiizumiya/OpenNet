@@ -1,8 +1,15 @@
-#include "XamlWorkaround.h"
+#include <windows.h>
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+import OpenNet.Core.AppSettingsDatabase;
+
 #include "DataTableSortViewModel.h"
 #include "ViewModels/DataTableSortViewModel.g.cpp"
 
-import OpenNet.Core.AppSettingsDatabase;
 
 namespace winrt::OpenNet::ViewModels::implementation
 {

@@ -1,8 +1,10 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+
 #include "TransferViewModel.h"
-#if __has_include("ViewModels/TransferViewModel.g.cpp")
 #include "ViewModels/TransferViewModel.g.cpp"
-#endif
 
 namespace winrt::OpenNet::ViewModels::implementation
 {

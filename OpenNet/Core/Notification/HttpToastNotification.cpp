@@ -1,7 +1,6 @@
 ﻿module;
 
-#include "pch.h"
-#include "WindowsPlatform.h"
+#include <windows.h>
 #include <objbase.h>
 #include <Shlwapi.h>
 #pragma comment(lib, "Shlwapi.lib")

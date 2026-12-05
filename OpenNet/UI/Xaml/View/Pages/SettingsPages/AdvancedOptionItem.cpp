@@ -1,8 +1,10 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.UI;
+
 #include "AdvancedOptionItem.h"
-#if __has_include("UI/Xaml/View/Pages/SettingsPages/AdvancedOptionItem.g.cpp")
 #include "UI/Xaml/View/Pages/SettingsPages/AdvancedOptionItem.g.cpp"
-#endif
 
 namespace winrt::OpenNet::UI::Xaml::View::Pages::SettingsPages::implementation
 {

@@ -14,19 +14,10 @@ module;
 #include "LibtorrentIncludeRestore.h"
 #include <sqlite3.h>
 #include <Windows.h>
-#include <algorithm>
-#include <array>
-#include <chrono>
-#include <exception>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
-#include <sstream>
-#include <string_view>
-#include <utility>
 
 module OpenNet.Core.IPFilter.IPFilterManager;
 
+import std;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.IO.FileSystem;
 import OpenNet.Core.P2PManager;

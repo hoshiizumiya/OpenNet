@@ -1,11 +1,13 @@
-﻿#include "XamlWorkaround.h"
-#include "SpeedGraph.xaml.h"
-#if __has_include("Controls/SpeedGraph/SpeedGraph.g.cpp")
-#include "Controls/SpeedGraph/SpeedGraph.g.cpp"
-#endif
+﻿module;
 
-#include "Core/DataGraph/ReadableUnitConverter.h"
+module winrt.OpenNet.Controls.SpeedGraph.implementation.SpeedGraph;
 
+import std;
+import OpenNet.Core.DataGraph.ReadableUnitConverter;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
 import winrt.Microsoft.UI.Xaml.Media.Animation;
 
 using namespace winrt;

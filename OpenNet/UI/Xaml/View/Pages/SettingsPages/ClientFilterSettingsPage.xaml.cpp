@@ -1,14 +1,19 @@
-﻿#include "XamlWorkaround.h"
+﻿module;
+#include <windows.h>
+
 #include "UI/Xaml/Control/Theme/MaterialSwitch.h"
 #include "UI/Xaml/Control/Theme/MaterialControlBridge.h"
-#include "ClientFilterSettingsPage.xaml.h"
-#include "SettingsPageTagRegister.h"
-#if __has_include("UI/Xaml/View/Pages/SettingsPages/ClientFilterSettingsPage.g.cpp")
-#include "UI/Xaml/View/Pages/SettingsPages/ClientFilterSettingsPage.g.cpp"
-#endif
 
-#include <include/ScopedButtonDisabler.hpp>
+module winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.ClientFilterSettingsPage;
 
+import OpenNet.UI.Xaml.View.Pages.SettingsPageTag;
+import std;
+import OpenNet.Helpers.ScopedButtonDisabler;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml.Shapes;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI.Xaml.Interop;
 import winrt.Microsoft.UI.Dispatching;
 import winrt.Microsoft.UI.Content;
 import winrt.Microsoft.UI.Xaml.Controls;
@@ -530,7 +535,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::SettingsPages::implementation
 
 	winrt::fire_and_forget ClientFilterSettingsPage::OnImportClick(IInspectable const& sender, RoutedEventArgs const&)
 	{
-		ScopedButtonDisabler disabler{ sender };
+		::OpenNet::Helpers::ScopedButtonDisabler disabler{ sender };
 		auto strong = get_strong();
 
 		winrt::OpenNet::UI::Xaml::View::Dialog::FilterEditorDialog optionsDialog;
@@ -587,7 +592,7 @@ namespace winrt::OpenNet::UI::Xaml::View::Pages::SettingsPages::implementation
 
 	winrt::fire_and_forget ClientFilterSettingsPage::OnExportClick(IInspectable const& sender, RoutedEventArgs const&)
 	{
-		ScopedButtonDisabler disabler{ sender };
+		::OpenNet::Helpers::ScopedButtonDisabler disabler{ sender };
 		auto strong = get_strong();
 
 		FileSavePicker picker(XamlRoot().ContentIslandEnvironment().AppWindowId());

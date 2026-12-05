@@ -1,9 +1,13 @@
-﻿#include "XamlWorkaround.h"
-#include "TaskPieceMapPage.xaml.h"
-#if __has_include("UI/Xaml/View/Pages/TaskPieceMapPage.g.cpp")
-#include "UI/Xaml/View/Pages/TaskPieceMapPage.g.cpp"
-#endif
+﻿module;
+#include <windows.h>
 
+module winrt.OpenNet.UI.Xaml.View.Pages.implementation.TaskPieceMapPage;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Windows.Foundation;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.Aria2.Aria2Models;
 import OpenNet.Core.P2PManager;

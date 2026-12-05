@@ -1,12 +1,11 @@
-﻿#include "XamlWorkaround.h"
-#include "MaterialControlState.h"
-#include "ControlAppearance.h"
-#include "LiquidGlassProfile.h"
-#include "MaterialAppearance.h"
-#if __has_include("UI/Xaml/Control/Theme/MaterialControlState.g.cpp")
-#include "UI/Xaml/Control/Theme/MaterialControlState.g.cpp"
-#endif
+﻿#include <winerror.h>
+
 import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Windows.Foundation;
 import OpenNet.XamlApplicationLifetime;
 import OpenNet.Core.AppSettingsDatabase;
 import winrt.Microsoft.UI.Xaml.Controls;
@@ -15,6 +14,12 @@ import winrt.Microsoft.UI.Xaml.Data;
 import winrt.WinUI3Package;
 import winrt.WinUI.LiquidGlass;
 import winrt.WinUI.Composition.Hlsl;
+
+#include "MaterialControlState.h"
+#include "ControlAppearance.h"
+#include "LiquidGlassProfile.h"
+#include "MaterialAppearance.h"
+#include "UI/Xaml/Control/Theme/MaterialControlState.g.cpp"
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;

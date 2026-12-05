@@ -1,16 +1,22 @@
-﻿#include "LibtorrentIncludeGuard.h"
+﻿module;
 #include <libtorrent/sha1_hash.hpp>
 #include <libtorrent/settings_pack.hpp>
+#include <windows.h>
+
+#include "LibtorrentIncludeGuard.h"
 #include "LibtorrentIncludeRestore.h"
-
-#include "XamlWorkaround.h"
 #include "UI/Xaml/Control/Theme/MaterialSwitch.h"
-#include "BittorrentSettingsPage.xaml.h"
-#include "SettingsPageTagRegister.h"
-#if __has_include("UI/Xaml/View/Pages/SettingsPages/BittorrentSettingsPage.g.cpp")
-#include "UI/Xaml/View/Pages/SettingsPages/BittorrentSettingsPage.g.cpp"
-#endif
 
+module winrt.OpenNet.UI.Xaml.View.Pages.SettingsPages.implementation.BittorrentSettingsPage;
+
+import OpenNet.UI.Xaml.View.Pages.SettingsPageTag;
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.WinUI.LiquidGlass;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI.Xaml.Interop;
 import OpenNet.Core.P2PManager;
 import winrt.Microsoft.UI.Dispatching;
 import winrtplus_coroutine;

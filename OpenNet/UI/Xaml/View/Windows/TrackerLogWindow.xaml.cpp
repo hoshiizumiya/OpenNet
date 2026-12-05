@@ -1,13 +1,15 @@
-﻿#include "XamlWorkaround.h"
+﻿module;
 #include "UI/Xaml/Control/Theme/MaterialSwitch.h"
 #include "UI/Xaml/Control/Theme/MaterialControlBridge.h"
-import winrt.XamlToolkit.Labs.WinUI;
-#include "TrackerLogWindow.xaml.h"
-#if __has_include("UI/Xaml/View/Windows/TrackerLogWindow.g.cpp")
-#include "UI/Xaml/View/Windows/TrackerLogWindow.g.cpp"
-#endif
 #include "ViewModels/DisplayItems.h"
 
+module winrt.OpenNet.UI.Xaml.View.Windows.implementation.TrackerLogWindow;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Windows.Foundation;
+import winrt.XamlToolkit.Labs.WinUI;
 import OpenNet.Core.P2PManager;
 import OpenNet.Helpers.ThemeHelper;
 import OpenNet.Helpers.WindowHelper;

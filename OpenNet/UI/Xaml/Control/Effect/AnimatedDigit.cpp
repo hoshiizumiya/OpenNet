@@ -1,11 +1,12 @@
-﻿#include "XamlWorkaround.h"
-#include "AnimatedDigit.h"
-#if __has_include("UI/Xaml/Control/Effect/AnimatedDigit.g.cpp")
-#include "UI/Xaml/Control/Effect/AnimatedDigit.g.cpp"
-#endif
-
+﻿import std;
+import winrt_base;
+import winrt.Microsoft.UI;
 import OpenNet.Core.AppSettingsDatabase;
 import winrt.Microsoft.UI.Xaml;
+
+#include "AnimatedDigit.h"
+#include "UI/Xaml/Control/Effect/AnimatedDigit.g.cpp"
+
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;

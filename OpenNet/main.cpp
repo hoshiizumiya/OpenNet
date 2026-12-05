@@ -10,6 +10,7 @@ import winrt.Windows.ApplicationModel.Activation;
 import winrt.Windows.Foundation;
 import winrt.Microsoft.UI.Composition;
 import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml;
 import winrt.Microsoft.UI.Xaml.Settings;
 import winrt.Microsoft.Windows.ApplicationModel.WindowsAppRuntime;
 import winrt.Microsoft.Windows.AppLifecycle;

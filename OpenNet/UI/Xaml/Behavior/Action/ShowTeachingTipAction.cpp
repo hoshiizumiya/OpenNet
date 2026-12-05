@@ -1,8 +1,12 @@
-﻿#include "XamlWorkaround.h"
+﻿import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
+
 #include "ShowTeachingTipAction.h"
-#if __has_include("UI/Xaml/Behavior/Action/ShowTeachingTipAction.g.cpp")
 #include "UI/Xaml/Behavior/Action/ShowTeachingTipAction.g.cpp"
-#endif
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;

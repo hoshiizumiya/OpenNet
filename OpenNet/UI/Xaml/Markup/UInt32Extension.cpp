@@ -1,10 +1,14 @@
-﻿#include "XamlWorkaround.h"
-#include "UInt32Extension.h"
-#if __has_include("UI/Xaml/Markup/UInt32Extension.g.cpp")
-#include "UI/Xaml/Markup/UInt32Extension.g.cpp"
-#endif
-
+﻿import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import winrt.Microsoft.UI.Xaml.Markup;
+
+#include "UInt32Extension.h"
+#include "UI/Xaml/Markup/UInt32Extension.g.cpp"
+
 
 using namespace winrt;
 using namespace winrt::Microsoft::UI::Xaml;

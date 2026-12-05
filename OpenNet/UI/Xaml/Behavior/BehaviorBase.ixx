@@ -1,14 +1,9 @@
 ﻿module;
-#include <Windows.h>
-#ifdef __INTELLISENSE__
-#include <winrt/Windows.Foundation.h>
-#include <winrt/Microsoft.UI.Xaml.h>
-#include <winrt/Microsoft.UI.Xaml.Input.h>
-#include <string_view>
-#endif
+#include <winerror.h>
 
 export module OpenNet.UI.Xaml.BehaviorBase;
 
+import std;
 import OpenNet.UI.Xaml.Behavior;
 import winrt.Windows.Foundation;
 import winrt.Microsoft.UI.Xaml;

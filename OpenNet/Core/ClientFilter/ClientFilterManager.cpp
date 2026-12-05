@@ -1,20 +1,13 @@
 module;
 
 #include <Windows.h>
-#include <algorithm>
-#include <chrono>
-#include <cctype>
-#include <filesystem>
-#include <regex>
-#include <sstream>
-#include <stdexcept>
-#include <utility>
 #include <sqlite3.h>
 #include <nlohmann/json.hpp>
 
 
 module OpenNet.Core.ClientFilter.ClientFilterManager;
 
+import std;
 import OpenNet.Core.IPFilter.IPFilterManager;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.IO.FileSystem;

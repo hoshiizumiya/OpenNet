@@ -1,5 +1,12 @@
-﻿#include "XamlWorkaround.h"
-#include "MaterialControlBridge.h"
+﻿#include <windows.h>
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.WinUI.LiquidGlass;
+import winrt.Windows.Foundation;
+import winrt.XamlToolkit.WinUI.Controls;
 import winrt.Microsoft.UI.Xaml.Controls.Primitives;
 import winrt.Microsoft.UI.Xaml.Media;
 import winrt.Microsoft.UI.Xaml.Input;
@@ -8,6 +15,8 @@ import winrt.Microsoft.UI.Xaml.Automation.Peers;
 import winrt.Microsoft.UI.Xaml.Automation.Provider;
 import winrt.WinUI3Package;
 import winrt.OpenNet.UI.Xaml.Control.Theme;
+
+#include "MaterialControlBridge.h"
 namespace OpenNet::UI
 {
 	using namespace winrt;

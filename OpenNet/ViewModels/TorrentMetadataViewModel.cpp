@@ -1,18 +1,17 @@
-﻿#include "XamlWorkaround.h"
-#include "TorrentMetadataViewModel.h"
-#if __has_include("ViewModels/TorrentFileNodeViewModel.g.cpp")
-#include "ViewModels/TorrentFileNodeViewModel.g.cpp"
-#endif
-#if __has_include("ViewModels/TorrentFileInfoViewModel.g.cpp")
-#include "ViewModels/TorrentFileInfoViewModel.g.cpp"
-#endif
-#if __has_include("ViewModels/TorrentMetadataViewModel.g.cpp")
-#include "ViewModels/TorrentMetadataViewModel.g.cpp"
-#endif
+﻿#include <windows.h>
 
+import std;
+import winrt_base;
+import winrt.Microsoft.UI.Xaml;
+import winrt.Windows.Foundation;
 import Core.Utils.Misc;
 import OpenNet.Core.Utils.Message;
-import std;
+
+#include "TorrentMetadataViewModel.h"
+#include "ViewModels/TorrentFileNodeViewModel.g.cpp"
+#include "ViewModels/TorrentFileInfoViewModel.g.cpp"
+#include "ViewModels/TorrentMetadataViewModel.g.cpp"
+
 
 namespace winrt::OpenNet::ViewModels::implementation
 {

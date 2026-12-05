@@ -1,4 +1,6 @@
-﻿#ifndef WIN32_LEAN_AND_MEAN
+﻿module;
+
+#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
 #ifndef NOMINMAX
@@ -7,8 +9,6 @@
 
 #include "LibtorrentIncludeGuard.h"
 #include <libtorrent/sha1_hash.hpp>
-#include "WebUIHost.h"
-#include "WebUIControl.h"
 
 #include <Windows.h>
 
@@ -23,6 +23,9 @@
 
 
 
+module OpenNet.Core.WebUI;
+
+import std;
 import OpenNet.Core.IPFilter.IPFilterManager;
 import OpenNet.Core.AppSettingsDatabase;
 import OpenNet.Core.GeoIP.GeoIPManager;

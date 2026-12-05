@@ -1,9 +1,14 @@
-﻿#include "XamlWorkaround.h"
-#include "HttpDownloadDialog.xaml.h"
-#if __has_include("UI/Xaml/View/Dialog/HttpDownloadDialog.g.cpp")
-#include "UI/Xaml/View/Dialog/HttpDownloadDialog.g.cpp"
-#endif
+﻿module;
+#include <winerror.h>
 
+module winrt.OpenNet.UI.Xaml.View.Dialog.implementation.HttpDownloadDialog;
+
+import std;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Microsoft.UI.Xaml.Shapes;
+import winrt.Windows.Foundation;
 import Core.Utils.Misc;
 import OpenNet.Helpers.ThemeHelper;
 import OpenNet.Helpers.WindowHelper;

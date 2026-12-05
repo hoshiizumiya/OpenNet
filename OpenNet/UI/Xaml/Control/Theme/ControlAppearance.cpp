@@ -1,6 +1,21 @@
-﻿#include "WindowsPlatform.h"
+﻿#include <windows.h>
 #include <CommCtrl.h>
-#include "XamlWorkaround.h"
+
+import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.WinUI.Composition.Hlsl;
+import winrt.WinUI.LiquidGlass;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
+import winrt.Microsoft.UI.Content;
+import winrt.Microsoft.UI.Xaml.Media;
+import winrt.Microsoft.UI.Xaml.Data;
+import winrtplus.Microsoft.UI.Interop;
+import OpenNet.XamlApplicationLifetime;
+
 #include "ControlAppearance.h"
 #include "MaterialControlState.h"
 #include "Typography.h"
@@ -8,14 +23,7 @@
 #include "MaterialControlBridge.h"
 #include "MaterialAppearance.h"
 #include "LiquidGlassProfile.h"
-#if __has_include("UI/Xaml/Control/Theme/ControlAppearance.g.cpp")
 #include "UI/Xaml/Control/Theme/ControlAppearance.g.cpp"
-#endif
-import winrt.Microsoft.UI.Content;
-import winrt.Microsoft.UI.Xaml.Media;
-import winrt.Microsoft.UI.Xaml.Data;
-import winrtplus.Microsoft.UI.Interop;
-import OpenNet.XamlApplicationLifetime;
 
 #pragma comment(lib, "Comctl32.lib")
 

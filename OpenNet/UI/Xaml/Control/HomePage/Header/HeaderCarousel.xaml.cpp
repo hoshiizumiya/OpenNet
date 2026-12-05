@@ -1,16 +1,22 @@
-﻿#include "XamlWorkaround.h"
-#include "HeaderCarousel.xaml.h"
-#if __has_include("UI/Xaml/Control/HomePage/Header/HeaderCarousel.g.cpp")
-#include "UI/Xaml/Control/HomePage/Header/HeaderCarousel.g.cpp"
-#endif
+﻿module;
+#include <windows.h>
 
-#include "MainWindow.xaml.h"
-#include "UI/Xaml/View/Pages/HomePage.xaml.h"
-#include "UI/Xaml/View/Pages/ContactsPage.xaml.h"
-#include "UI/Xaml/View/Pages/TasksPage.xaml.h"
-#include "UI/Xaml/View/Pages/FilesPage.xaml.h"
-#include "UI/Xaml/View/Pages/NetworkSettingsPage.xaml.h"
+module winrt.OpenNet.UI.Xaml.Control.HomePage.Header.implementation.HeaderCarousel;
 
+import winrt.OpenNet.UI.Xaml.View.Pages.implementation.HomePage;
+import winrt.OpenNet.UI.Xaml.View.Pages.implementation.ContactsPage;
+import winrt.OpenNet.UI.Xaml.View.Pages.implementation.FilesPage;
+import winrt.OpenNet.UI.Xaml.View.Pages.implementation.NetworkSettingsPage;
+import std;
+import winrt.OpenNet.UI.Xaml.View.Pages;
+import winrt.OpenNet;
+import winrt_base;
+import winrt.Microsoft.UI;
+import winrt.Microsoft.UI.Dispatching;
+import winrt.Windows.Foundation;
+import winrt.Windows.UI;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt.XamlToolkit.Labs.WinUI;
 import OpenNet.App;
 import winrt.Microsoft.UI.Xaml.Media.Animation;
 
@@ -175,7 +181,7 @@ namespace winrt::OpenNet::UI::Xaml::Control::HomePage::Header::implementation
 				pageType = xaml_typename<winrt::OpenNet::UI::Xaml::View::Pages::FilesPage>();
 
 			// Navigate via MainWindow
-			if (auto mainWindow = winrt::OpenNet::implementation::App::window.try_as<winrt::OpenNet::MainWindow>())
+			if (auto mainWindow = winrt::OpenNet::implementation::App::window)
 			{
 				mainWindow.Navigate(pageType);
 			}

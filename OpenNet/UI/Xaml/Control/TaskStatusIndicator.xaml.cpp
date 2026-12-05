@@ -1,9 +1,10 @@
-﻿#include "XamlWorkaround.h"
-#include "TaskStatusIndicator.xaml.h"
-#if __has_include("UI/Xaml/Control/TaskStatusIndicator.g.cpp")
-#include "UI/Xaml/Control/TaskStatusIndicator.g.cpp"
-#endif
+﻿module winrt.OpenNet.UI.Xaml.Control.implementation.TaskStatusIndicator;
 
+import std;
+import winrt.Windows.UI.Xaml.Interop;
+import winrt.Windows.Foundation;
+import winrt_base;
+import winrt.Microsoft.UI;
 import winrt.Microsoft.UI.Xaml;
 import winrt.Microsoft.UI.Xaml.Automation;
 import winrt.Microsoft.UI.Xaml.Controls;
