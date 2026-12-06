@@ -1,7 +1,8 @@
 ﻿export module OpenNet.App;
 
+export import :Xaml;
+
 import std;
-import OpenNet.Application_Xaml.App;
 import winrt.Microsoft.UI.Xaml;
 import winrt.OpenNet;
 import winrt.OpenNet.UI.Xaml.View.Windows;
